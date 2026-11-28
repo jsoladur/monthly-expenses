@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-11-28
+
+### Fixed
+- Amounts can be typed on iPhones and other phones whose number keypad has a comma but no dot: a single comma is read as the decimal point and turns into a dot as you type, so `1,25` becomes `1.25` (1 euro 25 cents). Values that mix commas and dots are not guessed and still show the format hint (PRD C9).
+- Negative amounts can be entered on iPhones, whose number keypad has no minus key: every amount field has a ± button that switches the sign (PRD C9).
+
 ## [0.20.0] - 2026-11-27
 
 ### Added

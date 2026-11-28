@@ -63,9 +63,12 @@
     "signOut": "Cerrar sesión",
     "workspaces": "Espacios"
   },
+  "amountInput": {
+    "toggleSign": "Cambiar entre positivo y negativo"
+  },
   "validation": {
     "required": "Obligatorio.",
-    "amountFormat": "Usa el formato 1234.56 (punto decimal, dos decimales, puede ser negativo).",
+    "amountFormat": "Usa el formato 1234.56 (dos decimales, puede ser negativo). Una sola coma se lee como separador decimal.",
     "positiveAmount": "El importe no puede ser negativo.",
     "nameTooLong": "El nombre es demasiado largo.",
     "monthInvalid": "Elige un año y un mes entre 1 y 12.",

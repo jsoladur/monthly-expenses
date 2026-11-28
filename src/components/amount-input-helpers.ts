@@ -35,3 +35,22 @@ export function normalizeAmount(value: string): string {
   if (/^-?\d{1,12}\.\d$/.test(value)) return `${value}0`;
   return value;
 }
+
+// Phone decimal keypads show the REGION's decimal key — a comma on a
+// Spanish-region iPhone, which also has no dot key (PRD C9 / §11). A single
+// comma typed while the value has no dot is the decimal point, so it becomes
+// a dot as the user types. Anything with both separators or several commas
+// is ambiguous and stays as typed, so the format hint shows instead of a
+// silent guess about money. The wire format is unchanged.
+export function sanitizeAmountInput(raw: string): string {
+  if (raw.includes(".")) return raw;
+  const first = raw.indexOf(",");
+  if (first === -1 || first !== raw.lastIndexOf(",")) return raw;
+  return raw.replace(",", ".");
+}
+
+// iOS decimal keypads have no minus key, yet amounts may be negative
+// (PRD C9). The ± button next to the field flips the sign with this.
+export function toggleAmountSign(value: string): string {
+  return value.startsWith("-") ? value.slice(1) : `-${value}`;
+}

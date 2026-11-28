@@ -8,7 +8,7 @@ import { expect, test } from "@playwright/test";
 //   2. Browser `fr` → English fallback (locale not in `en`/`es`).
 //   3. Switching language persists across reloads via the cookie.
 //   4. 403 renders translated.
-//   5. Amount input rejects `1234,56` and accepts `1234.56` regardless of
+//   5. Amount input turns `1234,56` into `1234.56` and accepts `1234.56` regardless of
 //      locale (PRD C9).
 //
 // The auth screens (sign-in, 403) are reachable without an OAuth flow, so

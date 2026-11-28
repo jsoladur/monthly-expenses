@@ -35,7 +35,7 @@ Home can **export** created months to an Excel workbook (one sheet per month). I
 | C6 | Period = **calendar month + year**, created **only manually** (user picks month/year). Never auto-create a month. |
 | C7 | Unused grocery/estimate leftovers **die at month end** (no automatic rollover). Each month is a **separate instance**. |
 | C8 | Past months remain **editable**, with a **warning**. |
-| C9 | Currency is per **workspace** (C30; a new private workspace takes the user's `profile_settings` currency, **default EUR**), always **2 decimal places**. Amounts **may be negative**. Amount **input** format: `1234.56` (dot decimal). |
+| C9 | Currency is per **workspace** (C30; a new private workspace takes the user's `profile_settings` currency, **default EUR**), always **2 decimal places**. Amounts **may be negative**. Amount **input** format: `1234.56` (dot decimal). A single comma typed while there is no dot is read as the decimal point and shown as a dot as the user types (`1,25` → `1.25`); values with both separators or several commas are not guessed. A ± button flips the sign, since phone decimal keypads may have no dot or minus key (PO decision 2026-11-28). |
 | C10 | Categories are **per-workspace global catalogs**, not cloned as category definitions per month. **Logical (soft) delete** for categories and other catalog CRUDs. |
 | C11 | MVP is **online web**. Offline sync is out of scope. PWA install is still required. |
 | C12 | Home never invents a month. User opens an existing month or creates one. **Last opened month** is stored in a cookie. |
@@ -713,7 +713,7 @@ Mobile-first: add an actual from the month workspace. The add-actual name field 
 
 - All user-facing strings keyed. Locales `en`, `es`.
 - Month names follow locale.
-- Amount input: `1234.56` in both locales.
+- Amount input: `1234.56` in both locales. A single comma without a dot becomes the decimal dot as typed; a ± button flips the sign (C9).
 - Translate 403, validation, past-month warning, overspend warning, annual reminders, search idle/empty/too-short, actual-name autocomplete list label, pass-to-upcoming-month picker, export picker and workbook section labels, savings labels (Spending / Invested / Left over / Total saved), estimate check, move-to-month picker and notice, delete-month confirmation, annual reminder “Added” state. Workspaces: names, roles, member and leave copy, ownership offer copy, delete confirmation, workspace switcher, and the "Added by" label.
 
 ---
@@ -918,7 +918,7 @@ Mobile-first: add an actual from the month workspace. The add-actual name field 
 | Unlimited actuals per month | Yes. |
 | Undo after actual edit | Out of scope. |
 | Missing current month | Do not create. List + create. Cookie resumes last opened if it exists. |
-| Decimal input | `1234.56` only. |
+| Decimal input | `1234.56` on the wire; a single comma without a dot is converted to the decimal dot while typing, and a ± button flips the sign (2026-11-28). |
 | Deletes | Soft catalogs (including annuals); hard month money rows. |
 | Cookie | Language + last opened month. |
 | Annuals | Remind by month-number, any year. Never auto-create lines. |

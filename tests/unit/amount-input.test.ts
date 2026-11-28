@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { classifyAmount } from "@/components/amount-input-helpers";
+import {
+  classifyAmount,
+  sanitizeAmountInput,
+  toggleAmountSign,
+} from "@/components/amount-input-helpers";
 
 // ============================================================================
 // AmountInput classifier (UC-02, PRD C9, PRD §11).
@@ -53,5 +57,54 @@ describe("classifyAmount", () => {
     it("rejects values longer than 12 integer digits", () => {
       expect(classifyAmount("1234567890123.00", false)).toBe("invalid");
     });
+  });
+});
+
+// ============================================================================
+// Comma-as-decimal and sign toggle (PRD C9 / §11, 2026-11-28).
+//
+// Phone decimal keypads show the region's decimal key: a comma on Spanish
+// iPhones, and no minus key at all on iOS. A single comma typed while there
+// is no dot becomes the decimal dot; anything ambiguous is left alone so the
+// format hint still shows. The wire format never changes.
+// ============================================================================
+
+describe("sanitizeAmountInput", () => {
+  it.each([
+    ["1,25", "1.25"],
+    ["1,", "1."],
+    [",5", ".5"],
+    ["-12,3", "-12.3"],
+    ["1234,56", "1234.56"],
+  ])("turns a single decimal comma into a dot: %s -> %s", (raw, expected) => {
+    expect(sanitizeAmountInput(raw)).toBe(expected);
+  });
+
+  it.each(["1,234.56", "1.234,56", "1,234,567", "1.25", "", "abc"])(
+    "leaves %s unchanged",
+    (raw) => {
+      expect(sanitizeAmountInput(raw)).toBe(raw);
+    },
+  );
+
+  it("never makes an ambiguous thousands value silently valid", () => {
+    // `1,234` reads as 1.234 -> three decimals -> invalid, not 1234.00.
+    expect(classifyAmount(sanitizeAmountInput("1,234"), false)).toBe("invalid");
+  });
+
+  it("produces canonical amounts from comma input", () => {
+    expect(classifyAmount(sanitizeAmountInput("1,25"), true)).toBe("ok");
+  });
+});
+
+describe("toggleAmountSign", () => {
+  it.each([
+    ["", "-"],
+    ["-", ""],
+    ["12.50", "-12.50"],
+    ["-12.50", "12.50"],
+    ["0.00", "-0.00"],
+  ])("toggles %s -> %s", (value, expected) => {
+    expect(toggleAmountSign(value)).toBe(expected);
   });
 });
