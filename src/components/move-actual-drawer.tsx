@@ -86,7 +86,6 @@ export function MoveActualDrawer({
         <DrawerViewport>
           <DrawerPopup>
             <DrawerContent>
-              <div className="bg-muted mx-auto mb-1 h-1 w-10 rounded-full" aria-hidden />
               <DrawerTitle>{t("move.title")}</DrawerTitle>
               <DrawerDescription className="flex items-baseline gap-2">
                 <span className="text-foreground min-w-0 truncate font-medium">

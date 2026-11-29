@@ -186,7 +186,6 @@ export function ExportExpensesDrawer({
           <DrawerViewport>
             <DrawerPopup>
               <DrawerContent>
-                <div className="bg-muted mx-auto mb-1 h-1 w-10 rounded-full" aria-hidden />
                 <DrawerTitle>{t("title")}</DrawerTitle>
                 <DrawerDescription>{t("body")}</DrawerDescription>
                 <div

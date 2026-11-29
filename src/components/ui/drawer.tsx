@@ -30,7 +30,10 @@ function DrawerBackdrop({ className, ...props }: DrawerPrimitive.Backdrop.Props)
   );
 }
 
-function DrawerPopup({ className, ...props }: DrawerPrimitive.Popup.Props) {
+// Every bottom sheet shows the grab handle at the top. It lives here, outside
+// the scrolling `DrawerContent`, so no drawer can forget it and it stays put
+// while long content scrolls.
+function DrawerPopup({ className, children, ...props }: DrawerPrimitive.Popup.Props) {
   return (
     <DrawerPrimitive.Popup
       data-slot="drawer-popup"
@@ -39,7 +42,14 @@ function DrawerPopup({ className, ...props }: DrawerPrimitive.Popup.Props) {
         className,
       )}
       {...props}
-    />
+    >
+      <div
+        data-slot="drawer-handle"
+        className="bg-muted mx-auto mt-3 h-1 w-10 shrink-0 rounded-full"
+        aria-hidden
+      />
+      {children}
+    </DrawerPrimitive.Popup>
   );
 }
 

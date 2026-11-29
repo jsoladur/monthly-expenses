@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.2] - 2026-11-29
+
+### Fixed
+- Every sheet that slides up from the bottom of the screen now shows the grab handle at the top, like "Move to another month" already did: the "New …" forms (expenses, incomes, fixed expenses, categories, annuals, months, workspaces, members), the "More" menu and the workspace conversion sheet. The handle stays in place while long forms scroll.
+
 ## [0.20.1] - 2026-11-28
 
 ### Fixed

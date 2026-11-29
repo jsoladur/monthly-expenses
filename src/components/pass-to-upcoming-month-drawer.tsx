@@ -55,7 +55,6 @@ export function PassToUpcomingMonthDrawer({
         <DrawerViewport>
           <DrawerPopup>
             <DrawerContent>
-              <div className="bg-muted mx-auto mb-1 h-1 w-10 rounded-full" aria-hidden />
               <DrawerTitle>{t("actions.passToUpcomingTitle")}</DrawerTitle>
               <DrawerDescription>{t("actions.passToUpcomingBody")}</DrawerDescription>
               <div
