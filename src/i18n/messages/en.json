@@ -135,7 +135,8 @@
     "list": {
       "title": "Your months",
       "open": "Open",
-      "createNew": "Create month"
+      "createNew": "Create month",
+      "current": "Current"
     },
     "create": {
       "title": "Create month",

@@ -13,7 +13,8 @@ import { ExportExpensesDrawer } from "@/components/export-expenses-drawer";
 import { Link } from "@/i18n/navigation";
 import { uniqueYearsDescending } from "@/lib/export-selection";
 import { isHomeYear } from "@/lib/month-buckets";
-import { Lock, Trash2 } from "lucide-react";
+import { currentPeriod } from "@/lib/template-alignment";
+import { CalendarCheck, Lock, Trash2 } from "lucide-react";
 
 export default async function LocaleHome({
   params,
@@ -61,6 +62,9 @@ export default async function LocaleHome({
   // in History (PRD UC-14).
   const now = new Date();
   const months = allMonths.filter((m) => isHomeYear(m.year, now));
+  // The current calendar month (UTC, like the past-month warning) is marked
+  // so it is easy to spot among months created ahead of time.
+  const today = currentPeriod(now);
   const session = await auth();
   const email = session?.user?.email ?? "";
   const displayName = session?.user?.name ?? null;
@@ -167,17 +171,32 @@ export default async function LocaleHome({
               {tm("list.title")}
             </h2>
             <ul className="flex flex-col gap-2">
-              {months.map((m) => (
-                <li key={m.id}>
-                  <Link
-                    href={`/months/${m.year}/${m.month}`}
-                    className="bg-card text-card-foreground hover:bg-accent flex items-center justify-between rounded-lg border px-4 py-3 text-sm font-medium transition-colors"
-                  >
-                    <span>{monthYear(locale as AppLocale, m.year, m.month)}</span>
-                    <span className="text-muted-foreground" aria-hidden="true">→</span>
-                  </Link>
-                </li>
-              ))}
+              {months.map((m) => {
+                const isCurrent = m.year === today.year && m.month === today.month;
+                return (
+                  <li key={m.id}>
+                    <Link
+                      href={`/months/${m.year}/${m.month}`}
+                      aria-current={isCurrent ? "date" : undefined}
+                      data-testid={isCurrent ? "current-month" : undefined}
+                      className={`bg-card text-card-foreground hover:bg-accent flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm font-medium transition-colors ${
+                        isCurrent ? "border-l-ring border-l-4 pl-3" : ""
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span>{monthYear(locale as AppLocale, m.year, m.month)}</span>
+                        {isCurrent && (
+                          <span className="border-ring/40 bg-ring/15 text-ring inline-flex h-6 shrink-0 items-center gap-1 rounded-full border px-2 text-xs font-medium">
+                            <CalendarCheck className="size-3.5" aria-hidden />
+                            {tm("list.current")}
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-muted-foreground" aria-hidden="true">→</span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}
