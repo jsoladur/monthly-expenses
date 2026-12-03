@@ -485,6 +485,37 @@
       "year": "Year",
       "note": "Copied for the last time in {month}. Creating that month deactivates this fixed expense.",
       "rowLabel": "Last payment: {month}"
+    },
+    "align": {
+      "action": "Add to months already created",
+      "title": "Add {name} to months already created",
+      "savedTitle": "Saved. Add {name} to months already created?",
+      "help": "Picked months get this fixed expense as a new line, like when a month is created. Past months are not shown.",
+      "monthList": "Months already created",
+      "thisMonth": "This month",
+      "alreadyAdded": "Already added",
+      "selectAll": "Select all",
+      "clear": "Clear",
+      "submit": "{count, plural, =0 {Add to months} one {Add to # month} other {Add to # months}}",
+      "cancel": "Cancel",
+      "notNow": "Not now",
+      "success": "{count, plural, one {Added to # month.} other {Added to # months.}}",
+      "skipped": "{count, plural, one {# month already had it.} other {# months already had it.}}",
+      "nothingToAlign": "These months already have it.",
+      "inactive": "Reactivate this fixed expense first."
+    },
+    "removeCopies": {
+      "titleDeactivate": "Deactivate {name}?",
+      "titleDelete": "Delete {name}?",
+      "help": "These months already have {name}. Remove it from them too?",
+      "pastMonthsKept": "Past months keep their copy.",
+      "monthList": "Months with a copy",
+      "edited": "Edited",
+      "matchedByName": "Matched by name",
+      "submitDeactivate": "{count, plural, =0 {Deactivate only} one {Deactivate and remove # copy} other {Deactivate and remove # copies}}",
+      "submitDelete": "{count, plural, =0 {Delete only} one {Delete and remove # copy} other {Delete and remove # copies}}",
+      "cancel": "Cancel",
+      "removed": "{count, plural, one {Removed from # month.} other {Removed from # months.}}"
     }
   },
   "annuals": {

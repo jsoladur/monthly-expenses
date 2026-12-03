@@ -141,6 +141,7 @@ export async function createMonth(
           originalAmount: t.amount,
           kind: t.kind,
           origin: "cloned" as const,
+          templateId: t.id,
         })),
         tx,
       );

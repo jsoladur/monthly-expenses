@@ -224,3 +224,40 @@ export async function listMonthActuals(
     .where(sql`${monthActualExpense.monthId} ${inMonthOf(workspaceId, monthId)}`)
     .orderBy(monthActualExpense.createdAt);
 }
+
+// ----------------------------------------------------------------------------
+// UC-34 — months already created from a period on (current or upcoming).
+// ----------------------------------------------------------------------------
+
+/** Months of the workspace whose period is `from` or later, ascending. */
+export async function listMonthsFromPeriod(
+  workspaceId: string,
+  from: { year: number; month: number },
+  tx: Tx | typeof db = db,
+): Promise<Month[]> {
+  const fromIndex = from.year * 12 + (from.month - 1);
+  return tx
+    .select()
+    .from(month)
+    .where(
+      and(
+        eq(month.workspaceId, workspaceId),
+        sql`${month.year} * 12 + (${month.month} - 1) >= ${fromIndex}`,
+      ),
+    )
+    .orderBy(month.year, month.month);
+}
+
+/** `SELECT … FOR UPDATE` on one month of the workspace (null when not found). */
+export async function lockMonth(
+  workspaceId: string,
+  monthId: string,
+  tx: Tx,
+): Promise<Month | null> {
+  const rows = await tx
+    .select()
+    .from(month)
+    .where(and(eq(month.workspaceId, workspaceId), eq(month.id, monthId)))
+    .for("update");
+  return rows[0] ?? null;
+}

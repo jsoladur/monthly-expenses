@@ -2,7 +2,7 @@
 
 > **App:** Monthly Expenses PWA (`https://expenses.jmsola.dev`)
 > **Behavior source of truth:** `docs/prds/GLOBAL.md` · **Tech source of truth:** `docs/architecture/ARCHITECTURE.md`
-> **Database:** defined in `docs/database/database.dbml`. UC-00 creates everything in one migration — EXCEPT `annual` (UC-14, migration 0002), `template.months` (UC-20, migration 0005), `category.counts_as_savings` (UC-24, migration 0006) and `template.end_year` / `template.end_month` (UC-29, migration 0007), the `workspace` tables and `workspace_id` columns (UC-31, migration 0008), and `workspace_transfer` (UC-32, migration 0009).
+> **Database:** defined in `docs/database/database.dbml`. UC-00 creates everything in one migration — EXCEPT `annual` (UC-14, migration 0002), `template.months` (UC-20, migration 0005), `category.counts_as_savings` (UC-24, migration 0006) and `template.end_year` / `template.end_month` (UC-29, migration 0007), the `workspace` tables and `workspace_id` columns (UC-31, migration 0008), `workspace_transfer` (UC-32, migration 0009), and `month_fixed_line.template_id` (UC-34, migration 0010).
 
 ## How to work with these files
 
@@ -17,7 +17,7 @@
 - **Deletes:** soft delete for catalogs (`category`, `template`, `annual`); `template` also allows an explicit hard delete (UC-20 / C23); hard delete for month-scoped money rows (PRD §13).
 - **i18n:** every user-facing string is keyed (`en`/`es`), including errors and warnings (PRD §11).
 - **No auto-months:** nothing creates a month implicitly, anywhere (PRD C6/C12). Annuals (UC-14) also never auto-create lines — they only remind. The only catalog change month creation makes is deactivating committed fixed expenses that reached their last payment month (UC-29 / C29).
-- **Schema:** no slice changes the schema — the sole exception is UC-14, which adds the `annual` table via migration 0002. UC-15 (Global Stats), UC-16 (Search), UC-17 (actual name autocomplete), and UC-19 (Excel export) are read-only and add no tables. UC-18 (pass to upcoming month) mutates `month_fixed_line` only and adds no tables. UC-20 adds one nullable column, `template.months` (migration 0005, PO decision 2026-11-03). UC-21 (theme, shipped) added `profile_settings.theme` (migration 0001). UC-22 and UC-23 (shipped) add none. UC-24 adds `category.counts_as_savings` (migration 0006, PO decision 2026-11-03). UC-25…UC-28 add none. UC-29 adds two nullable columns, `template.end_year` / `template.end_month` (migration 0007, PO decision 2026-11-11). UC-30 (income name autocomplete) is read-only and adds none. UC-31 (collaborative workspaces, PO decision 2026-11-27) adds `workspace` and `workspace_member`, replaces `user_id` with `workspace_id` on `category`, `template`, `annual` and `month`, and adds `month_actual_expense.created_by_user_id` (migration 0008). UC-32 (ownership transfer) adds `workspace_transfer` (migration 0009). UC-33 (convert private ↔ shared) adds none.
+- **Schema:** no slice changes the schema — the sole exception is UC-14, which adds the `annual` table via migration 0002. UC-15 (Global Stats), UC-16 (Search), UC-17 (actual name autocomplete), and UC-19 (Excel export) are read-only and add no tables. UC-18 (pass to upcoming month) mutates `month_fixed_line` only and adds no tables. UC-20 adds one nullable column, `template.months` (migration 0005, PO decision 2026-11-03). UC-21 (theme, shipped) added `profile_settings.theme` (migration 0001). UC-22 and UC-23 (shipped) add none. UC-24 adds `category.counts_as_savings` (migration 0006, PO decision 2026-11-03). UC-25…UC-28 add none. UC-29 adds two nullable columns, `template.end_year` / `template.end_month` (migration 0007, PO decision 2026-11-11). UC-30 (income name autocomplete) is read-only and adds none. UC-31 (collaborative workspaces, PO decision 2026-11-27) adds `workspace` and `workspace_member`, replaces `user_id` with `workspace_id` on `category`, `template`, `annual` and `month`, and adds `month_actual_expense.created_by_user_id` (migration 0008). UC-32 (ownership transfer) adds `workspace_transfer` (migration 0009). UC-33 (convert private ↔ shared) adds none. UC-34 (align fixed expenses with created months) adds one nullable column, `month_fixed_line.template_id` (migration 0010, PO decision 2026-12-03).
 
 ## Build order and dependencies
 
@@ -57,6 +57,7 @@
 | UC-31 | Collaborative workspaces (private by default, shared with roles) | PRD **UC-33** / **C30**, **C31** (amends C1, C9, C10, §3, §5.1, §6, §13, §14). THIS file is the detailed slice. **Tenancy change**: adds `workspace` + `workspace_member`; `workspace_id` replaces `user_id` on `category`, `template`, `annual`, `month`; adds `month_actual_expense.created_by_user_id` (migration 0008) — PO decision 2026-11-27 | UC-00 … UC-30 (every tenant slice) |
 | UC-32 | Workspace ownership transfer | PRD **UC-34** / **C32**. THIS file is the detailed slice. **Adds `workspace_transfer`** (migration 0009) — PO decision 2026-11-27 | UC-31 |
 | UC-33 | Convert private workspace into shared (and back) | PRD **UC-35** / **C33**. THIS file is the detailed slice. **No schema change** — re-labels `workspace` rows; PO request 2026-11-27 | UC-31 (interacts with UC-32, either order) |
+| UC-34 | Align fixed expenses with months already created (add to upcoming months; remove copies on deactivate/delete) | PRD **UC-36** / **C34** (amends C17, §6.6, §7.8, §13, §16). THIS file is the detailed slice. **Adds `month_fixed_line.template_id`** (migration 0010, no backfill) — PO decision 2026-12-03 | UC-05, UC-06, UC-09, UC-10, UC-20, UC-29, UC-31 |
 
 ```mermaid
 flowchart TD
@@ -88,6 +89,7 @@ flowchart TD
     UC07 & UC17 --> UC30
     UC30 --> UC31 --> UC32
     UC31 --> UC33
+    UC20 & UC29 & UC31 --> UC34
 ```
 
 ## PRD §15 test-scenario map
@@ -144,5 +146,6 @@ flowchart TD
 | 78–93 Collaborative workspaces: backfill, private workspace per user, role matrix, membership and not-found answers, active workspace, single-workspace mode, cookie resume, currency per workspace | UC-31 |
 | 94–103 Ownership transfer: offer, accept, decline, cancel, one offer, automatic invalidation, former Owner becomes Admin, data untouched, private workspace not transferable | UC-32 |
 | 104–113 Convert private ↔ shared: share keeps data and ids and creates an empty private workspace, make-private replaces the private workspace and removes members, Owner only, confirmations enforced on the server, round trip, atomicity | UC-33 |
+| 114–125 Align with created months: offer after create, current/upcoming only, schedule and last payment month, link-first then folded-name match, no duplicates, remove copies on deactivate/delete (opt-in, unchecked, past kept, tickets untouched), roles, link lifecycle, atomicity | UC-34 (+ UC-06 for the clone link) |
 
 UC-15 has no PRD §15 scenario (it **is** the C16 reports feature, PO 2026-09-01); its acceptance tests live in the UC-15 file.

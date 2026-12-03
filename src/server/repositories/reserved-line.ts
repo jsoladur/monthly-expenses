@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/server/db/client";
 import {
   month,
@@ -60,6 +60,7 @@ export async function findMonthLineById(
       originalAmount: monthFixedLine.originalAmount,
       kind: monthFixedLine.kind,
       origin: monthFixedLine.origin,
+      templateId: monthFixedLine.templateId,
       createdAt: monthFixedLine.createdAt,
       updatedAt: monthFixedLine.updatedAt,
     })
@@ -119,4 +120,42 @@ export async function deleteMonthLine(
     RETURNING id
   `);
   return deleted.length > 0;
+}
+
+// ----------------------------------------------------------------------------
+// UC-34 — find and remove copies of a fixed expense in created months.
+// ----------------------------------------------------------------------------
+
+/** Lines of the given months; the join keeps other workspaces' months out. */
+export async function listLinesForMonths(
+  workspaceId: string,
+  monthIds: readonly string[],
+  tx: Tx | typeof db = db,
+): Promise<MonthFixedLine[]> {
+  if (monthIds.length === 0) return [];
+  const rows = await tx
+    .select({ line: monthFixedLine })
+    .from(monthFixedLine)
+    .innerJoin(month, eq(monthFixedLine.monthId, month.id))
+    .where(and(eq(month.workspaceId, workspaceId), inArray(monthFixedLine.monthId, [...monthIds])))
+    .orderBy(monthFixedLine.createdAt);
+  return rows.map((r) => r.line);
+}
+
+/** Hard delete (PRD §13) of the given lines of this workspace; returns the deleted ids. */
+export async function deleteMonthLines(
+  workspaceId: string,
+  ids: readonly string[],
+  tx: Tx | typeof db = db,
+): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const deleted = await tx.execute<{ id: string }>(sql`
+    DELETE FROM ${monthFixedLine}
+    WHERE ${monthFixedLine.id} IN (${sql.join(ids.map((id) => sql`${id}`), sql`, `)})
+      AND ${monthFixedLine.monthId} IN (
+        SELECT id FROM ${month} WHERE workspace_id = ${workspaceId}
+      )
+    RETURNING id
+  `);
+  return deleted.map((r) => r.id);
 }

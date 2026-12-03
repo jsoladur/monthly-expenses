@@ -166,7 +166,7 @@ Table template {
     category_id [name: 'template_category_idx']
   }
 
-  Note: 'Reusable fixed/estimated definitions (management form). CLONE SOURCE ONLY at month creation — never updated from month edits (PRD §6.3). Soft delete (deactivate) AND explicit hard delete (PRD §13 / C23); no FK references this table, month lines are snapshots.'
+  Note: 'Reusable fixed/estimated definitions (management form). CLONE SOURCE ONLY at month creation — never updated from month edits (PRD §6.3). Soft delete (deactivate) AND explicit hard delete (PRD §13 / C23). Only month_fixed_line.template_id references it, ON DELETE SET NULL (UC-34); month lines stay snapshots.'
 }
 
 Table annual {
@@ -231,12 +231,14 @@ Table month_fixed_line {
   original_amount numeric(14,2) [not null, note: 'Amount at clone/insert time (PRD §6.6)']
   kind line_kind [not null, note: 'Only committed lines allow pass-to-actual (PRD §7.5)']
   origin line_origin [not null, default: 'cloned', note: 'cloned | month_only (PRD §6.6, UC-18)']
+  template_id uuid [ref: > template.id, note: 'Fixed expense this line was copied from (PRD C34, UC-34, migration 0010). ON DELETE SET NULL. Set by the createMonth clone and by UC-34 align; NULL for one-offs, carry-overs (UC-18), undo-restored lines (UC-10) and every row older than 0010 (no backfill). Used only to find copies; never syncs.']
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
 
   indexes {
     month_id [name: 'month_fixed_line_month_idx']
     (month_id, kind) [name: 'month_fixed_line_kind_idx']
+    template_id [name: 'month_fixed_line_template_idx', note: 'UC-34: find current/upcoming copies of a fixed expense']
   }
 
   Note: 'Reserved lines of one month instance (clone result + one-offs). HARD delete — never touches templates (PRD §6.6). Feeds potential savings via SUM(remaining_amount) (PRD §7.1).'

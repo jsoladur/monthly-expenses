@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { IconButton } from "@/components/ui/icon-button";
-import { Pencil, CircleOff, RotateCcw, Check, X, Trash2 } from "lucide-react";
+import { Pencil, CircleOff, RotateCcw, Check, X, Trash2, CalendarPlus } from "lucide-react";
 import { AmountInput } from "@/components/amount-input";
 import { formatMoney, isAppLocale, monthYear } from "@/i18n/format";
 import { routing } from "@/i18n/routing";
@@ -18,6 +18,8 @@ import {
 import type { CategoryOption, TemplateRowData } from "./templates-screen";
 import { MonthScheduleField, ScheduleRail } from "./month-schedule";
 import { EndMonthField, EndMonthNote } from "./end-month";
+import { AlignMonthsDrawer } from "./align-months-drawer";
+import { RemoveCopiesDrawer } from "./remove-copies-drawer";
 
 // ============================================================================
 // Template row (UC-05).
@@ -32,6 +34,10 @@ import { EndMonthField, EndMonthNote } from "./end-month";
 //   - Committed rows also edit and show the UC-29 last payment month;
 //     Reactivate clears it, so it asks first when one is set
 //   - reacting: while the server action is in flight, the buttons disable
+//   - UC-34: active rows with current/upcoming months that would take the
+//     fixed expense offer "Add to months already created" (calendar-plus).
+//     Deactivate / Delete open the remove-copies sheet instead of the plain
+//     flow when current/upcoming months hold a copy.
 //
 // All mutations go through server actions invoked via `formAction`. We use
 // `useTransition` so the form submits without a hard navigation and the
@@ -47,11 +53,13 @@ export function TemplateRow({
   currency,
   expenseCategories,
   canManage = true,
+  today,
 }: {
   template: TemplateRowData;
   currency: string;
   expenseCategories: CategoryOption[];
   canManage?: boolean;
+  today: { year: number; month: number };
 }) {
   const t = useTranslations("templates");
   const tv = useTranslations("validation");
@@ -63,26 +71,53 @@ export function TemplateRow({
   const [draftEnd, setDraftEnd] = useState<EndMonth | null>(template.endMonth);
   const rawLocale = useLocale();
   const locale = isAppLocale(rawLocale) ? rawLocale : routing.defaultLocale;
+  const [alignOpen, setAlignOpen] = useState(false);
+  // Mode survives closing so the sheet keeps its wording while it animates out.
+  const [removeMode, setRemoveMode] = useState<"deactivate" | "delete">("deactivate");
+  const [removeOpen, setRemoveOpen] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const alignment = template.alignment;
+  const copies = alignment?.copies ?? [];
+  const canAlign = canManage && template.active && (alignment?.offered.length ?? 0) > 0;
 
-  const handleDelete = () => {
-    if (!window.confirm(t("actions.confirmDelete"))) return;
+  const runRemoval = (mode: "deactivate" | "delete", removeLineIds: string[]) => {
     setError(null);
+    setRemoveError(null);
+    setNotice(null);
     startTransition(async () => {
-      const result = await deleteTemplateAction({ id: template.id });
-      if (!result.ok) {
-        setError(mapError(result.error, tv));
+      const action = mode === "delete" ? deleteTemplateAction : deactivateTemplateAction;
+      const result = await action({ id: template.id, removeLineIds });
+      if (result.ok) {
+        setRemoveOpen(false);
+        if (result.removed > 0) setNotice(t("removeCopies.removed", { count: result.removed }));
+        return;
       }
+      const message = mapError(result.error, tv);
+      if (removeOpen) setRemoveError(message);
+      else setError(message);
     });
   };
 
+  const handleDelete = () => {
+    if (copies.length > 0) {
+      setRemoveError(null);
+      setRemoveMode("delete");
+      setRemoveOpen(true);
+      return;
+    }
+    if (!window.confirm(t("actions.confirmDelete"))) return;
+    runRemoval("delete", []);
+  };
+
   const handleDeactivate = () => {
-    setError(null);
-    startTransition(async () => {
-      const result = await deactivateTemplateAction({ id: template.id });
-      if (!result.ok) {
-        setError(mapError(result.error, tv));
-      }
-    });
+    if (copies.length > 0) {
+      setRemoveError(null);
+      setRemoveMode("deactivate");
+      setRemoveOpen(true);
+      return;
+    }
+    runRemoval("deactivate", []);
   };
 
   const handleReactivate = () => {
@@ -264,6 +299,18 @@ export function TemplateRow({
             {t("inactive")}
           </span>
         )}
+        {canAlign && (
+          <IconButton
+            icon={<CalendarPlus className="size-4" />}
+            label={t("align.action")}
+            disabled={pending}
+            onClick={() => {
+              setNotice(null);
+              setAlignOpen(true);
+            }}
+            data-testid="align-template"
+          />
+        )}
         {canManage && (
           <IconButton
             icon={<Pencil className="size-4" />}
@@ -307,6 +354,42 @@ export function TemplateRow({
         <p role="alert" className="text-destructive basis-full text-xs">
           {error}
         </p>
+      )}
+      {notice && (
+        <p role="status" className="text-success-foreground basis-full text-xs">
+          {notice}
+        </p>
+      )}
+      {canManage && alignment && (
+        <>
+          <AlignMonthsDrawer
+            open={alignOpen}
+            onOpenChange={setAlignOpen}
+            target={{
+              templateId: template.id,
+              name: template.name,
+              kind: template.kind,
+              amountCents: template.amountCents,
+              offered: alignment.offered,
+              alreadyAdded: alignment.alreadyAdded,
+            }}
+            currency={currency}
+            today={today}
+            preselect={false}
+            onAligned={setNotice}
+          />
+          <RemoveCopiesDrawer
+            open={removeOpen}
+            onOpenChange={setRemoveOpen}
+            mode={removeMode}
+            name={template.name}
+            copies={copies}
+            currency={currency}
+            pending={pending}
+            error={removeError}
+            onConfirm={(ids) => runRemoval(removeMode, ids)}
+          />
+        </>
       )}
     </li>
   );

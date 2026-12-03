@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
-import { AddTemplateForm } from "./add-template-form";
+import { AddTemplateForm, type CreatedTemplate } from "./add-template-form";
+import { AlignMonthsDrawer, type AlignTarget } from "./align-months-drawer";
 import { TemplateRow } from "./template-row";
 import { formatMoney } from "@/i18n/format";
 import { Collapsible } from "@/components/ui/collapsible";
@@ -29,6 +30,32 @@ export interface TemplateRowData {
   // UC-29 last payment month (committed only): null = none.
   endMonth: { year: number; month: number } | null;
   active: boolean;
+  // UC-34: current/upcoming months already created. null = not loaded
+  // (Reader / Editor never see the align or remove-copies controls).
+  alignment: RowAlignment | null;
+}
+
+export interface MonthOption {
+  id: string;
+  year: number;
+  month: number;
+}
+
+export interface CopyOption {
+  lineId: string;
+  monthId: string;
+  year: number;
+  month: number;
+  remainingCents: number;
+  /** remaining ≠ original amount */
+  edited: boolean;
+  matchedBy: "link" | "name";
+}
+
+export interface RowAlignment {
+  offered: MonthOption[];
+  alreadyAdded: MonthOption[];
+  copies: CopyOption[];
 }
 
 export interface CategoryOption {
@@ -52,6 +79,7 @@ export function TemplatesScreen({
   expenseCategories,
   currency,
   canManage = true,
+  today,
 }: {
   locale: string;
   currency: string;
@@ -59,9 +87,29 @@ export function TemplatesScreen({
   expenseCategories: CategoryOption[];
   /** UC-31 §3: the fixed/estimated catalog is Admin+. */
   canManage?: boolean;
+  /** UC-34: the current calendar month (server, UTC). */
+  today: { year: number; month: number };
 }) {
   const t = useTranslations("templates");
   const [kind, setKind] = useState<Kind>("committed");
+  // UC-34: right after a create, offer the new fixed expense to the months
+  // already created that would take it (all pre-checked).
+  const [offer, setOffer] = useState<AlignTarget | null>(null);
+  const [offerOpen, setOfferOpen] = useState(false);
+  const [offerNotice, setOfferNotice] = useState<string | null>(null);
+  const handleCreated = (created: CreatedTemplate) => {
+    setOfferNotice(null);
+    if (created.alignOffer.length === 0) return;
+    setOffer({
+      templateId: created.id,
+      name: created.name,
+      kind: created.kind,
+      amountCents: wireAmountToCents(created.amount),
+      offered: created.alignOffer,
+      alreadyAdded: [],
+    });
+    setOfferOpen(true);
+  };
   const rows = initialTemplates.filter((row) => row.kind === kind);
   const activeTemplates = initialTemplates.filter((row) => row.active);
 
@@ -200,11 +248,31 @@ export function TemplatesScreen({
               kind={kind}
               currency={currency}
               expenseCategories={expenseCategories}
-              onCreated={close}
+              onCreated={(created) => {
+                close();
+                handleCreated(created);
+              }}
             />
           )}
         </CreateDrawer>
         )
+      )}
+
+      {canManage && (
+        <AlignMonthsDrawer
+          open={offerOpen}
+          onOpenChange={setOfferOpen}
+          target={offer}
+          currency={currency}
+          today={today}
+          preselect
+          onAligned={setOfferNotice}
+        />
+      )}
+      {offerNotice && (
+        <p role="status" className="text-success-foreground px-1 text-sm">
+          {offerNotice}
+        </p>
       )}
 
       {rows.length === 0 ? (
@@ -220,6 +288,7 @@ export function TemplatesScreen({
               currency={currency}
               expenseCategories={expenseCategories}
               canManage={canManage}
+              today={today}
             />
           ))}
         </ul>
@@ -246,4 +315,12 @@ function toPercentages(data: { name: string; value: number }[]) {
     ...d,
     percent: (d.value / total) * 100,
   }));
+}
+
+// "15.99" / "-20.00" (wire format, PRD C9) → integer cents (ADR-5).
+function wireAmountToCents(amount: string): number {
+  const negative = amount.startsWith("-");
+  const [whole = "0", frac = "00"] = (negative ? amount.slice(1) : amount).split(".");
+  const cents = Number.parseInt(whole, 10) * 100 + Number.parseInt(frac.padEnd(2, "0").slice(0, 2), 10);
+  return negative ? -cents : cents;
 }

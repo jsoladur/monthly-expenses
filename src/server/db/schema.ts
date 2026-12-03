@@ -337,12 +337,18 @@ export const monthFixedLine = pgTable(
     originalAmount: numeric("original_amount", { precision: 14, scale: 2 }).notNull(),
     kind: lineKindEnum("kind").notNull(),
     origin: lineOriginEnum("origin").notNull().default("cloned"),
+    // UC-34 (PRD C34, migration 0010): the fixed expense this line was copied
+    // from. Set by the createMonth clone and by "Add to months already
+    // created"; NULL for one-offs, carry-overs, undo-restored lines and every
+    // row older than 0010. Used only to find copies — never syncs.
+    templateId: uuid("template_id").references(() => template.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("month_fixed_line_month_idx").on(table.monthId),
     index("month_fixed_line_kind_idx").on(table.monthId, table.kind),
+    index("month_fixed_line_template_idx").on(table.templateId),
   ],
 );
 

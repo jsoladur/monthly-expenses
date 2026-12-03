@@ -6,6 +6,8 @@ import { roleAllows } from "@/lib/workspace-roles";
 import { listTemplatesForManagement } from "@/server/services/templates";
 import { listActiveCategoriesForPicker } from "@/server/services/categories";
 import { getWorkspaceCurrency } from "@/server/services/workspaces";
+import { getAlignmentOverview } from "@/server/services/template-alignment";
+import { currentPeriod } from "@/lib/template-alignment";
 import { TemplatesScreen } from "./templates-screen";
 import { routing } from "@/i18n/routing";
 import { AppShell } from "@/components/app-shell";
@@ -23,12 +25,16 @@ export default async function TemplatesPage({
   setRequestLocale(locale);
 
   const access = await resolveActiveWorkspace(locale);
-  const [templates, expenseCategories, profileSettings, t, session] = await Promise.all([
+  const canManage = roleAllows(access.role, "manageTemplates");
+  // UC-34: one "now" for the whole render, so offers and copies agree.
+  const now = new Date();
+  const [templates, expenseCategories, profileSettings, t, session, alignment] = await Promise.all([
     listTemplatesForManagement(access, undefined),
     listActiveCategoriesForPicker(access, "expense"),
     getWorkspaceCurrency(access),
     getTranslations({ locale, namespace: "templates" }),
     auth(),
+    canManage ? getAlignmentOverview(access, now) : Promise.resolve(null),
   ]);
 
   const currency = profileSettings;
@@ -48,7 +54,8 @@ export default async function TemplatesPage({
         <TemplatesScreen
           locale={locale}
           currency={currency}
-          canManage={roleAllows(access.role, "manageTemplates")}
+          canManage={canManage}
+          today={currentPeriod(now)}
           initialTemplates={templates.map((row) => ({
             id: row.id,
             categoryId: row.categoryId,
@@ -63,12 +70,46 @@ export default async function TemplatesPage({
                 ? { year: row.endYear, month: row.endMonth }
                 : null,
             active: row.active,
+            alignment: toRowAlignment(alignment?.get(row.id)),
           }))}
           expenseCategories={expenseCategories.map((row) => ({ id: row.id, name: row.name }))}
         />
       </div>
     </AppShell>
   );
+}
+
+function toRowAlignment(
+  entry:
+    | {
+        offered: { id: string; year: number; month: number }[];
+        alreadyAdded: { id: string; year: number; month: number }[];
+        copies: {
+          lineId: string;
+          monthId: string;
+          year: number;
+          month: number;
+          remainingAmount: string;
+          originalAmount: string;
+          matchedBy: "link" | "name";
+        }[];
+      }
+    | undefined,
+) {
+  if (!entry) return null;
+  return {
+    offered: entry.offered,
+    alreadyAdded: entry.alreadyAdded,
+    copies: entry.copies.map((c) => ({
+      lineId: c.lineId,
+      monthId: c.monthId,
+      year: c.year,
+      month: c.month,
+      remainingCents: amountStringToCents(c.remainingAmount),
+      edited: c.remainingAmount !== c.originalAmount,
+      matchedBy: c.matchedBy,
+    })),
+  };
 }
 
 function resolveCategoryName(

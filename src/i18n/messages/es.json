@@ -485,6 +485,37 @@
       "year": "Año",
       "note": "Se copia por última vez en {month}. Al crear ese mes, este gasto fijo se desactiva.",
       "rowLabel": "Último pago: {month}"
+    },
+    "align": {
+      "action": "Añadir a meses ya creados",
+      "title": "Añadir {name} a meses ya creados",
+      "savedTitle": "Guardado. ¿Añadir {name} a los meses ya creados?",
+      "help": "Los meses elegidos reciben este gasto fijo como una línea nueva, igual que al crear un mes. Los meses pasados no aparecen.",
+      "monthList": "Meses ya creados",
+      "thisMonth": "Este mes",
+      "alreadyAdded": "Ya añadido",
+      "selectAll": "Seleccionar todos",
+      "clear": "Quitar todos",
+      "submit": "{count, plural, =0 {Añadir a meses} one {Añadir a # mes} other {Añadir a # meses}}",
+      "cancel": "Cancelar",
+      "notNow": "Ahora no",
+      "success": "{count, plural, one {Añadido a # mes.} other {Añadido a # meses.}}",
+      "skipped": "{count, plural, one {# mes ya lo tenía.} other {# meses ya lo tenían.}}",
+      "nothingToAlign": "Estos meses ya lo tienen.",
+      "inactive": "Reactiva antes este gasto fijo."
+    },
+    "removeCopies": {
+      "titleDeactivate": "¿Desactivar {name}?",
+      "titleDelete": "¿Eliminar {name}?",
+      "help": "Estos meses ya tienen {name}. ¿Quitarlo también de ellos?",
+      "pastMonthsKept": "Los meses pasados conservan su copia.",
+      "monthList": "Meses con una copia",
+      "edited": "Editado",
+      "matchedByName": "Coincide por nombre",
+      "submitDeactivate": "{count, plural, =0 {Solo desactivar} one {Desactivar y quitar # copia} other {Desactivar y quitar # copias}}",
+      "submitDelete": "{count, plural, =0 {Solo eliminar} one {Eliminar y quitar # copia} other {Eliminar y quitar # copias}}",
+      "cancel": "Cancelar",
+      "removed": "{count, plural, one {Quitado de # mes.} other {Quitado de # meses.}}"
     }
   },
   "annuals": {

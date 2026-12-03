@@ -19,6 +19,8 @@ import { CategoryNotFoundError } from "@/server/services/categories";
 import type { Tx } from "@/server/repositories/user";
 import { normalizeMonths } from "@/lib/template-schedule";
 import { normalizeEndMonth, type EndMonth } from "@/lib/template-end";
+import type { AlignMonth } from "@/lib/template-alignment";
+import { removeCurrentCopies } from "@/server/services/template-alignment";
 
 export {
   EmptyScheduleError,
@@ -236,24 +238,45 @@ export async function updateTemplate(
   return updated;
 }
 
+// UC-34: deactivate and delete may also remove the fixed expense's copies in
+// current/upcoming months (`removeLineIds`, confirmed by the user). Copies are
+// re-checked and deleted in the SAME transaction, before the template changes.
+export interface RemoveCopiesInput {
+  id: string;
+  removeLineIds?: readonly string[];
+  now?: Date;
+}
+
+export type TemplateWithRemovedCopies = Template & { removedFrom: AlignMonth[] };
+
 export async function deactivateTemplate(
   access: WorkspaceAccess,
-  input: { id: string },
-  tx: Tx | typeof db = db,
-): Promise<Template> {
+  input: RemoveCopiesInput,
+  tx?: Tx,
+): Promise<TemplateWithRemovedCopies> {
   const workspaceId = authorize(access, "manageTemplates");
-  const existing = await findTemplateById(workspaceId, input.id, tx);
-  if (!existing) {
-    throw new TemplateNotFoundError();
-  }
-  if (!existing.active) {
-    throw new TemplateAlreadyInactiveError();
-  }
-  const updated = await repoDeactivate(workspaceId, input.id, tx);
-  if (!updated) {
-    throw new TemplateAlreadyInactiveError();
-  }
-  return updated;
+  const run = async (t: Tx): Promise<TemplateWithRemovedCopies> => {
+    const existing = await findTemplateById(workspaceId, input.id, t);
+    if (!existing) {
+      throw new TemplateNotFoundError();
+    }
+    if (!existing.active) {
+      throw new TemplateAlreadyInactiveError();
+    }
+    const removedFrom = await removeCurrentCopies(
+      workspaceId,
+      existing,
+      input.removeLineIds ?? [],
+      input.now ?? new Date(),
+      t,
+    );
+    const updated = await repoDeactivate(workspaceId, input.id, t);
+    if (!updated) {
+      throw new TemplateAlreadyInactiveError();
+    }
+    return { ...updated, removedFrom };
+  };
+  return tx ? run(tx) : db.transaction(run);
 }
 
 export async function reactivateTemplate(
@@ -278,15 +301,31 @@ export async function reactivateTemplate(
 
 export async function deleteTemplate(
   access: WorkspaceAccess,
-  input: { id: string },
-  tx: Tx | typeof db = db,
-): Promise<Template> {
+  input: RemoveCopiesInput,
+  tx?: Tx,
+): Promise<TemplateWithRemovedCopies> {
   const workspaceId = authorize(access, "manageTemplates");
-  const deleted = await repoDelete(workspaceId, input.id, tx);
-  if (!deleted) {
-    throw new TemplateNotFoundError();
-  }
-  return deleted;
+  const run = async (t: Tx): Promise<TemplateWithRemovedCopies> => {
+    const existing = await findTemplateById(workspaceId, input.id, t);
+    if (!existing) {
+      throw new TemplateNotFoundError();
+    }
+    // Copies are matched while the template still exists; the FK
+    // `ON DELETE SET NULL` then clears the link on the copies that stay.
+    const removedFrom = await removeCurrentCopies(
+      workspaceId,
+      existing,
+      input.removeLineIds ?? [],
+      input.now ?? new Date(),
+      t,
+    );
+    const deleted = await repoDelete(workspaceId, input.id, t);
+    if (!deleted) {
+      throw new TemplateNotFoundError();
+    }
+    return { ...deleted, removedFrom };
+  };
+  return tx ? run(tx) : db.transaction(run);
 }
 
 // ----------------------------------------------------------------------------

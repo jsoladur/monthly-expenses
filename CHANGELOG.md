@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Add a fixed expense to months you already created: on Fixed expenses, a calendar icon on the row lists this month and the later months that exist and don't have it yet (respecting its schedule and last payment month), plus the ones that already have it. Right after creating a fixed expense, the same sheet opens with those months pre-checked; "Not now" adds nothing. Past months are never shown or changed (UC-34).
+- Deactivating or deleting a fixed expense whose copy is already in this month or later months now lists those months, unchecked, with the amount left and an "Edited" badge when it was changed; check the copies you want gone and they are removed in the same step. Past months keep their copy and tickets are never touched (UC-34).
+
+### Changed
+- Month lines now remember which fixed expense they were copied from (migration 0010), so the app can find copies; lines created before this release are matched by category, kind and name (UC-34).
+
 ## [0.20.2] - 2026-11-29
 
 ### Fixed

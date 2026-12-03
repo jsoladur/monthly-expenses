@@ -31,6 +31,14 @@ import {
   reactivateTemplate as serviceReactivate,
   updateTemplate as serviceUpdate,
 } from "@/server/services/templates";
+import {
+  NothingToAlignError,
+  TemplateInactiveError,
+  TemplateNotFoundForAlignError,
+  alignTemplate as serviceAlign,
+  getAlignmentOffer,
+} from "@/server/services/template-alignment";
+import type { AlignMonth } from "@/lib/template-alignment";
 
 // ============================================================================
 // Templates server actions (UC-05, ADR-6).
@@ -89,6 +97,17 @@ const idSchema = z.object({
   id: uuidSchema,
 });
 
+// UC-34: deactivate / delete may also remove confirmed current/upcoming copies.
+const removeSchema = z.object({
+  id: uuidSchema,
+  removeLineIds: z.array(uuidSchema).max(60).optional(),
+});
+
+const alignSchema = z.object({
+  templateId: uuidSchema,
+  monthIds: z.array(uuidSchema).min(1).max(24),
+});
+
 // Stable error codes — the client maps these to i18n keys.
 export type TemplateActionError =
   | "incomeCategory"
@@ -108,6 +127,28 @@ export type TemplateActionResult =
   | { ok: true }
   | { ok: false; error: TemplateActionError };
 
+/** UC-34: a month offered to the fixed expense just created. */
+export type AlignOfferMonth = AlignMonth;
+
+export type CreateTemplateActionResult =
+  | { ok: true; templateId: string; alignOffer: AlignOfferMonth[] }
+  | { ok: false; error: TemplateActionError };
+
+export type RemoveCopiesActionResult =
+  | { ok: true; removed: number }
+  | { ok: false; error: TemplateActionError };
+
+export type AlignActionError =
+  | "notFound"
+  | "inactive"
+  | "nothingToAlign"
+  | "validation"
+  | "workspaceForbidden";
+
+export type AlignActionResult =
+  | { ok: true; added: number; skipped: number }
+  | { ok: false; error: AlignActionError };
+
 export async function createTemplateAction(input: {
   categoryId: string;
   name: string;
@@ -116,14 +157,15 @@ export async function createTemplateAction(input: {
   kind: "committed" | "estimated";
   months: number[] | null;
   endMonth: { year: number; month: number } | null;
-}): Promise<TemplateActionResult> {
+}): Promise<CreateTemplateActionResult> {
   const parsed = createSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: "validation" };
   }
   const access = await resolveActiveWorkspace(await getLocaleFromHeaders());
+  let created;
   try {
-    await serviceCreate(access, {
+    created = await serviceCreate(access, {
       categoryId: parsed.data.categoryId,
       name: parsed.data.name,
       observations: parsed.data.observations ?? null,
@@ -163,7 +205,9 @@ export async function createTemplateAction(input: {
     throw err;
   }
   revalidatePath("/[locale]/templates", "page");
-  return { ok: true };
+  // UC-34: months already created that would take it (offered right away).
+  const alignOffer = await getAlignmentOffer(access, created.id);
+  return { ok: true, templateId: created.id, alignOffer };
 }
 
 export async function updateTemplateAction(input: {
@@ -231,14 +275,17 @@ export async function updateTemplateAction(input: {
 
 export async function deactivateTemplateAction(input: {
   id: string;
-}): Promise<TemplateActionResult> {
-  const parsed = idSchema.safeParse(input);
+  removeLineIds?: string[];
+}): Promise<RemoveCopiesActionResult> {
+  const parsed = removeSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: "validation" };
   }
-  const access = await resolveActiveWorkspace(await getLocaleFromHeaders());
+  const locale = await getLocaleFromHeaders();
+  const access = await resolveActiveWorkspace(locale);
+  let removedFrom: AlignMonth[];
   try {
-    await serviceDeactivate(access, parsed.data);
+    ({ removedFrom } = await serviceDeactivate(access, parsed.data));
   } catch (err) {
     if (err instanceof WorkspaceForbiddenError) {
       return { ok: false, error: "workspaceForbidden" };
@@ -252,7 +299,8 @@ export async function deactivateTemplateAction(input: {
     throw err;
   }
   revalidatePath("/[locale]/templates", "page");
-  return { ok: true };
+  revalidateMonths(locale, removedFrom);
+  return { ok: true, removed: removedFrom.length };
 }
 
 export async function reactivateTemplateAction(input: {
@@ -286,14 +334,17 @@ export async function reactivateTemplateAction(input: {
 
 export async function deleteTemplateAction(input: {
   id: string;
-}): Promise<TemplateActionResult> {
-  const parsed = idSchema.safeParse(input);
+  removeLineIds?: string[];
+}): Promise<RemoveCopiesActionResult> {
+  const parsed = removeSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: "validation" };
   }
-  const access = await resolveActiveWorkspace(await getLocaleFromHeaders());
+  const locale = await getLocaleFromHeaders();
+  const access = await resolveActiveWorkspace(locale);
+  let removedFrom: AlignMonth[];
   try {
-    await serviceDelete(access, parsed.data);
+    ({ removedFrom } = await serviceDelete(access, parsed.data));
   } catch (err) {
     if (err instanceof WorkspaceForbiddenError) {
       return { ok: false, error: "workspaceForbidden" };
@@ -304,7 +355,52 @@ export async function deleteTemplateAction(input: {
     throw err;
   }
   revalidatePath("/[locale]/templates", "page");
-  return { ok: true };
+  revalidateMonths(locale, removedFrom);
+  return { ok: true, removed: removedFrom.length };
+}
+
+// UC-34: copy one fixed expense into months already created (current or later).
+export async function alignTemplateAction(input: {
+  templateId: string;
+  monthIds: string[];
+}): Promise<AlignActionResult> {
+  const parsed = alignSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "validation" };
+  }
+  const locale = await getLocaleFromHeaders();
+  const access = await resolveActiveWorkspace(locale);
+  let result;
+  try {
+    result = await serviceAlign(access, parsed.data);
+  } catch (err) {
+    if (err instanceof WorkspaceForbiddenError) {
+      return { ok: false, error: "workspaceForbidden" };
+    }
+    if (err instanceof TemplateNotFoundForAlignError) {
+      return { ok: false, error: "notFound" };
+    }
+    if (err instanceof TemplateInactiveError) {
+      return { ok: false, error: "inactive" };
+    }
+    if (err instanceof NothingToAlignError) {
+      return { ok: false, error: "nothingToAlign" };
+    }
+    throw err;
+  }
+  revalidatePath("/[locale]/templates", "page");
+  revalidateMonths(locale, result.added);
+  return { ok: true, added: result.added.length, skipped: result.skipped };
+}
+
+function revalidateMonths(
+  locale: string,
+  months: ReadonlyArray<{ year: number; month: number }>,
+): void {
+  for (const m of months) {
+    revalidatePath(`/[locale]/months/${m.year}/${m.month}`, "page");
+    revalidatePath(`/${locale}/months/${m.year}/${m.month}`, "page");
+  }
 }
 
 // The edge middleware sets `x-next-intl-locale` on every request it

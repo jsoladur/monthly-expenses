@@ -4,7 +4,8 @@ import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   createTemplateAction,
-  type TemplateActionResult,
+  type CreateTemplateActionResult,
+  type AlignOfferMonth,
 } from "@/actions/templates";
 import { Button } from "@/components/ui/button";
 import { AmountInput } from "@/components/amount-input";
@@ -27,6 +28,16 @@ import { isValidEndMonth, type EndMonth } from "@/lib/template-end";
 // ============================================================================
 
 type Kind = "committed" | "estimated";
+type TemplateActionResult = CreateTemplateActionResult;
+
+/** UC-34: what the screen needs to offer the new fixed expense to created months. */
+export interface CreatedTemplate {
+  id: string;
+  name: string;
+  kind: Kind;
+  amount: string;
+  alignOffer: AlignOfferMonth[];
+}
 
 export function AddTemplateForm({
   onCreated,
@@ -35,7 +46,7 @@ export function AddTemplateForm({
   expenseCategories,
 }: {
   /** Called after a successful create (closes the CreateDrawer). */
-  onCreated?: () => void;
+  onCreated?: (created: CreatedTemplate) => void;
   kind: Kind;
   currency: string;
   expenseCategories: CategoryOption[];
@@ -75,7 +86,7 @@ function AddTemplateFormBody({
   tv,
 }: {
   /** Called after a successful create (closes the CreateDrawer). */
-  onCreated?: () => void;
+  onCreated?: (created: CreatedTemplate) => void;
   kind: Kind;
   currency: string;
   expenseCategories: CategoryOption[];
@@ -109,7 +120,13 @@ function AddTemplateFormBody({
       const result = await boundAction(payload);
       if (result.ok) {
         setBumpOnSuccess((k) => k + 1);
-        onCreated?.();
+        onCreated?.({
+          id: result.templateId,
+          name: payload.name,
+          kind,
+          amount: payload.amount,
+          alignOffer: result.alignOffer,
+        });
         setDraftAmount("");
         setDraftMonths(null);
         setDraftEnd(null);

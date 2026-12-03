@@ -43,7 +43,7 @@ Home can **export** created months to an Excel workbook (one sheet per month). I
 | C14 | Attachments, merchant, payment method = **future**, not MVP. |
 | C15 | **Hard delete** for month-scoped money rows (incomes, actual expenses, month fixed/estimated lines). |
 | C16 | Reports (year view, category totals) = **not V1**, planned later. |
-| C17 | At **create month**, active fixed + estimated **templates that apply to that month-number** (C23) **are cloned** into that month instance. After that, the month lives on its own. |
+| C17 | At **create month**, active fixed + estimated **templates that apply to that month-number** (C23) **are cloned** into that month instance. After that, the month lives on its own: only the explicit, confirmed align and remove-copies actions of C34 add or remove a fixed expense's copy in a month that already exists. |
 | C18 | Overspend warning: actuals in a category vs **sum of active template amounts** (committed + estimated) **that apply to the open month-number** (C23) in that category. Warn only, never block. |
 | C19 | **Annuals** are a per-user catalog of yearly expenses. They **remind** in the matching calendar month (any year) and **never** auto-create month lines (same philosophy as C6/C12). |
 | C20 | **Search** finds the user’s own `month_actual_expense` rows by **name or observations** across every created month. Read-only. Explicit submit (not the add-actual autocomplete — that is C13 / UC-22). |
@@ -60,6 +60,7 @@ Home can **export** created months to an Excel workbook (one sheet per month). I
 | C31 | **Shared workspace roles & membership.** The creator of a shared workspace is its **Owner**. Members are added only from `ALLOWED_EMAILS`, picked from that list. A person who has not signed in yet gets a **pending invitation** that becomes a membership at their first sign-in (PO decision 2026-11-27). Roles: **Reader** reads everything; **Editor** (Read/Write) creates months, categories and expenses and deletes or edits only the expenses they created; **Admin** has full access except deleting the workspace and transferring ownership, and manages every member except the Owner; **Owner** has full access, deletes the workspace and offers ownership. The matrix in slice UC-31 §3 is normative. Deleting a shared workspace is a hard delete behind a typed name and removes only that workspace's rows. |
 | C32 | **Ownership transfer.** The Owner may offer ownership to one current member. Nothing changes until the member accepts. On acceptance the member becomes Owner and the previous Owner becomes Admin, in one transaction; no data changes. An offer is cancelled when its target leaves, is removed, or is no longer allowlisted. Private workspaces cannot be transferred (UC-34). |
 | C33 | **Convert private ↔ shared.** The user may turn their **private** workspace into a shared workspace they own: all its data stays with it (same ids), and they get a new, empty private workspace. The **Owner** of a shared workspace may turn it into their private workspace: their current private workspace and all its data are permanently deleted and every other member loses access. Owner only; Admin, Editor and Reader cannot. Sharing needs two confirmations, making private three (UC-35). |
+| C34 | **Align fixed expenses with months already created.** Months created ahead of time miss a fixed expense added later, and keep the copy of one deactivated or deleted later. On Fixed expenses, an Admin+ may add an **active** fixed expense to the **current or later** months that already exist, apply to it (C23, C29) and do not hold its copy yet; this is offered right after creating a fixed expense and as a row action. Deactivating or deleting a fixed expense whose copies exist in current or later months offers to delete those copies in the same step (none checked by default; the user picks them). A copy is the month line linked to the fixed expense (`template_id`) or, when no linked line exists in that month, a cloned line with the same category, kind and folded name. Past months are never touched; tickets are never touched; nothing runs without confirmation (UC-36). |
 
 ---
 
@@ -199,6 +200,7 @@ No observations. **Hard delete.** Not cloned from templates.
 | original_amount | Amount at insert/clone time |
 | kind | `committed` \| `estimated` |
 | origin | `cloned` \| `month_only` (optional but useful) |
+| template | Optional reference to the fixed/estimated template the line was copied from (set by clone and by C34 align; absent for one-offs and for lines created before UC-36). Used only to find copies for C34; never syncs. |
 
 **Hard delete** of a month line does not change templates.
 
@@ -348,7 +350,7 @@ Rules:
 - After create, August and September never sync to each other or back to templates.
 - User may add **any number of actual expenses** on a month.
 - User may add or hard-delete reserved lines **only on that month** (one-offs). They are not written to the template and will not appear in the next month unless added to the template before that month is created.
-- Changing, rescheduling, soft-deleting, or hard-deleting a template does **not** rewrite months that already exist.
+- Changing, rescheduling, soft-deleting, or hard-deleting a template does **not** rewrite months that already exist **by itself**. The user may explicitly add a fixed expense to current or later created months, and remove its current or later copies when deactivating or deleting it (UC-36 / C34). Past months are never rewritten.
 - Unused remaining in August does **not** roll into September automatically (C7). The user may **manually** pass an estimated line to a later created month of the current year (UC-23 / C21).
 
 ### 7.10 Pass estimated line to an upcoming month (confirmed)
@@ -687,6 +689,18 @@ Implementation slice: `docs/usecases/UC-33-convert-private-workspace.md`. Produc
 - Admin, Editor and Reader cannot do either. Non-members get not-found.
 - Each operation is one transaction; nothing is copied, the workspace changes kind.
 
+### UC-36 — Align fixed expenses with months already created
+
+Implementation slice: `docs/usecases/UC-34-align-fixed-expenses-with-created-months.md`. Product Owner request 2026-12-03 (C34).
+
+- **Current or later** = a month that already exists in the active workspace, in the current calendar month or after it. Past months are never listed or changed.
+- **Add to months already created:** each active fixed expense row offers it when at least one current or later month applies to it (schedule, last payment month) and does not hold its copy. A sheet lists those months (checkboxes) plus the ones that already have it (disabled, "Already added"). Confirming copies the fixed expense into each picked month exactly as month creation would.
+- **Right after creating** a fixed expense, if any month would take it, the same sheet opens with those months pre-checked. "Not now" adds nothing.
+- **Deactivate / Delete:** if current or later months hold a copy, a sheet lists them, none checked, with the remaining amount and an "Edited" badge when it differs from the original. The user checks the copies to remove; confirming deactivates or deletes the fixed expense and deletes the checked copies in one step. With no such copies the flow is unchanged.
+- **Copy** = the line linked to the fixed expense; when the month has no linked line, a cloned line with the same category, kind and folded name. One-off lines never match by name. Lines passed to actual are tickets and are never touched.
+- Admin and Owner only. Editor and Reader cannot; non-members get not-found. Each operation is one transaction.
+- Editing a fixed expense never updates its copies.
+
 ## 10. Screens (logical)
 
 1. Sign-in  
@@ -736,7 +750,7 @@ Mobile-first: add an actual from the month workspace. The add-actual name field 
 | Other catalog/settings CRUDs | Soft |
 | Month incomes | Hard |
 | Month actual expenses | Hard |
-| Month fixed/estimated lines | Hard |
+| Month fixed/estimated lines | Hard (also, when confirmed, the current/upcoming copies of a fixed expense being deactivated or deleted, C34) |
 | Month header | Hard, explicit **Delete month** with typed confirmation; children cascade (C27) |
 | Shared workspace | Hard, by its Owner, behind a typed name; children cascade (C31). Private workspaces are never deleted |
 | Workspace member | Hard remove by Admin+ or by the member leaving (C31). Their created tickets stay |
@@ -892,6 +906,18 @@ Mobile-first: add an actual from the month workspace. The add-actual name field 
 111. After making private, former members lose access on their next request, fall back to their own private workspace, and their tickets stay attributed to them; “Added by” is not shown.
 112. Share, then make the same workspace private again: the private workspace holds the original data with the same ids, and the empty private workspace created by sharing is gone.
 113. A failure in the middle of either operation leaves both workspaces and all memberships as before.
+114. Today Dec 2026, months Nov 2026, Dec 2026, Jan 2027, Feb 2027 exist. Create "HBO 15.99" → the offer lists Dec, Jan, Feb pre-checked (not Nov); confirming adds one linked HBO line (remaining = original = 15.99, origin cloned) to each.
+115. "Not now" on the offer adds nothing; the HBO row then offers "Add to created months".
+116. Align respects the schedule and the last payment month: months {1, 3} → only Jan offered among Dec–Feb; committed ending Dec 2026 → only Dec offered.
+117. A month with a linked copy, or with an unlinked cloned line of the same category, kind and folded name, is "Already added" and never receives a second copy.
+118. A one-off line, or a cloned line of another category or kind, with the same name does not count as a copy.
+119. Concurrent align of the same month inserts one line; a month that stopped being eligible or gained the copy is skipped, not an error.
+120. Deactivate Gym with copies in Nov, Dec, Jan, Feb → the sheet lists Dec, Jan, Feb unchecked; checking all three and confirming deactivates Gym and deletes those three lines; Nov keeps its copy.
+121. Unchecked months keep their copy; zero checked deactivates or deletes the fixed expense only.
+122. A copy already passed to actual is not listed and its ticket is untouched; a fixed expense with no current/upcoming copies keeps the unchanged deactivate/delete flow.
+123. Editor and Reader get forbidden on align and remove copies; non-members get not-found; line ids of another workspace are ignored.
+124. Hard-deleting a fixed expense keeps past copies and clears their link; new months cloned after migration 0010 carry the link; rows that existed before it stay unlinked and are found by name.
+125. A failure during align, or during deactivate/delete with copy removal, leaves the catalog and every month as before.
 
 ---
 
@@ -901,7 +927,7 @@ Mobile-first: add an actual from the month workspace. The add-actual name field 
 - Pass-to-actual and undo in **one transaction**.
 - Never auto-balance envelopes.
 - Overspend uses **active template amounts** (committed + estimated), not month remaining.
-- Clone is a **snapshot write** at create; no live link to templates.
+- Clone is a **snapshot write** at create; no live link to templates. The line keeps a `template_id` reference used only to find copies for the explicit C34 actions; it never syncs amounts or names.
 - Docker Compose: **app + PostgreSQL**.
 - Keep domain words aligned with this glossary.
 
@@ -933,6 +959,7 @@ Mobile-first: add an actual from the month workspace. The add-actual name field 
 | Annual reminder added | Read-time match: same category + folded name prefix. Collapses to Added; never dismissed; nothing stored. |
 | Excel export | Home picker. All / one or more years with data / specific created months. One sheet per month. No charts. Tenant-scoped. |
 | Tenancy | Workspace, not user (C30). Every user has a private workspace; shared workspaces carry roles (C31); ownership moves only by an offer the target accepts (C32). |
+| Align fixed expenses with created months | Explicit only: row action + offer after create; remove copies on deactivate/delete (opt-in, nothing checked). Current calendar month and later only. Linked copy first, folded-name fallback for cloned lines. Edits never sync (C34, 2026-12-03). |
 | Workspace in the UI | Hidden while a user has only their private workspace. With several, the header dropdown carries it; forms never get a workspace field (slice UC-31 §4.11–4.12). |
 
 No blocking product questions remain for V1 money behavior.
@@ -964,6 +991,8 @@ No blocking product questions remain for V1 money behavior.
 21. Annual reminder “Added” state
 22. Collaborative workspaces (UC-33; migration 0008; backfill every user into a private workspace before anything else moves)
 23. Ownership transfer (UC-34; migration 0009)
+24. Convert private ↔ shared (UC-35; no schema change)
+25. Align fixed expenses with created months (UC-36; migration 0010)
 
 ---
 
@@ -1000,3 +1029,7 @@ No blocking product questions remain for V1 money behavior.
 - Ownership offer sent: “Offered to {name}. Nothing changes until they accept.”
 - Ownership offer received: “{owner} offers you ownership of {workspace}. As Owner you can delete it.”
 - Owner cannot leave: “Transfer ownership or delete this workspace first.”
+- Align offer after create: “Saved. Add {name} to the months you already created?”
+- Align row action: “Add to months already created.”
+- Already added: “Already added.”
+- Remove copies on deactivate/delete: “These upcoming months already have {name}. Remove it from them too? Past months keep their copy.”
