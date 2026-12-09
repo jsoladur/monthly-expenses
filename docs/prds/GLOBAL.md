@@ -1053,5 +1053,5 @@ No blocking product questions remain for V1 money behavior.
 - Align row action: “Add to months already created.”
 - Already added: “Already added.”
 - Remove copies on deactivate/delete: “These upcoming months already have {name}. Remove it from them too? Past months keep their copy.”
-- Sum amounts button: “Add another amount.”
+- Sum amounts button: “Sum another amount.”
 - Sum amounts hint: “Use amounts like 15.14+17.00.”

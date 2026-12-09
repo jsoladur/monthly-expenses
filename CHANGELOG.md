@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Actual expense amounts can be typed as a sum such as `15.14+17.00`, on the add form and when editing a ticket; only the result is saved. A + button next to ± helps on phone keypads, and ± flips the sign of the last amount (UC-35).
+
 ## [0.21.1] - 2026-12-03
 
 ### Changed

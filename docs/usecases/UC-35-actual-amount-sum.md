@@ -36,7 +36,7 @@ Editing an existing ticket is the main case: the field starts with the stored am
 | Arithmetic | Each amount is parsed to **integer cents** from its digits (no `parseFloat`, no `Number` on the decimal string), summed as integers, formatted back with exactly two decimals (ADR-5). |
 | Result | Must match the wire format `^-?\d{1,12}\.\d{2}$`. A result that does not fit is invalid. Zero and negative results are allowed, exactly as for a typed amount (§7.6). |
 | When it is computed | On **blur** and on **submit** (Save button or Enter). While typing, a hint under the field shows the running result (`= 32.14`) once the sum is complete. |
-| After computing | The field holds only the result. The sum is gone; there is no undo other than retyping. |
+| After computing | The field holds only the result. Until the user changes it, the hint line under the field keeps showing what was added up (`15.14+17 = 32.14`). That line must not disappear on blur: a layout shift between press and release makes the tap on Save / Add miss on phones. The sum itself is never stored. |
 | Invalid sum | `15.14+`, `15.14++2`, `+3`, `1.234+1`, `abc` — the field is not replaced; the existing format hint shows (incomplete while typing, invalid after blur) and the form does not submit. |
 | Server | Unchanged. The action still receives one amount string validated by `amountSchema` (`^-?\d{1,12}\.\d{2}$`). A request carrying `15.14+17.00` is rejected as `amountFormat`, as today. |
 | Pass-to-actual tickets | Unchanged: saving a different amount on a converted ticket marks it edited after conversion and removes the undo, exactly as typing the new amount would (UC-10). |
@@ -93,8 +93,9 @@ No helper ever converts an amount through floating point.
 
 | Key | en | es |
 | --- | --- | --- |
-| `amountInput.addTerm` | Add another amount | Sumar otro importe |
+| `amountInput.addTerm` | Sum another amount | Sumar otro importe |
 | `amountInput.sumResult` | = {amount} | = {amount} |
+| `amountInput.sumApplied` | {expression} = {amount} | {expression} = {amount} |
 | `validation.amountSumFormat` | Use amounts like 15.14+17.00 (dot decimal, at most 20 amounts). | Usa importes como 15.14+17.00 (punto decimal, 20 importes como máximo). |
 
 `validation.amountSumFormat` replaces `validation.amountFormat` as the hint only on fields with `allowSum`. `{amount}` is the plain dot-decimal result (the input format), not the locale-formatted currency.
