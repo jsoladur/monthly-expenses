@@ -61,7 +61,7 @@ Home can **export** created months to an Excel workbook (one sheet per month). I
 | C32 | **Ownership transfer.** The Owner may offer ownership to one current member. Nothing changes until the member accepts. On acceptance the member becomes Owner and the previous Owner becomes Admin, in one transaction; no data changes. An offer is cancelled when its target leaves, is removed, or is no longer allowlisted. Private workspaces cannot be transferred (UC-34). |
 | C33 | **Convert private ↔ shared.** The user may turn their **private** workspace into a shared workspace they own: all its data stays with it (same ids), and they get a new, empty private workspace. The **Owner** of a shared workspace may turn it into their private workspace: their current private workspace and all its data are permanently deleted and every other member loses access. Owner only; Admin, Editor and Reader cannot. Sharing needs two confirmations, making private three (UC-35). |
 | C34 | **Align fixed expenses with months already created.** Months created ahead of time miss a fixed expense added later, and keep the copy of one deactivated or deleted later. On Fixed expenses, an Admin+ may add an **active** fixed expense to the **current or later** months that already exist, apply to it (C23, C29) and do not hold its copy yet; this is offered right after creating a fixed expense and as a row action. Deactivating or deleting a fixed expense whose copies exist in current or later months offers to delete those copies in the same step (none checked by default; the user picks them). A copy is the month line linked to the fixed expense (`template_id`) or, when no linked line exists in that month, a cloned line with the same category, kind and folded name. Past months are never touched; tickets are never touched; nothing runs without confirmation (UC-36). |
-| C35 | **Sum amounts into one actual expense.** The add and edit amount fields of an **actual expense** accept a sum of amounts with `+` and `-` (e.g. `15.14+17.00`), at most 20 amounts. On leaving the field or saving, the field shows the result (`32.14`) and only the result is saved; the sum is never stored. Each amount follows C9 (dot decimal, comma-to-dot per amount); the arithmetic is in integer cents. A **+** button sits next to ± because phone decimal keypads have no plus key; on a sum, ± flips the sign of the last amount. Other amount fields are unchanged (UC-37, PO request 2026-12-09). |
+| C35 | **Sum amounts into one actual expense.** The add and edit amount fields of an **actual expense** accept amounts joined by `+` and `-` (add several receipts, take off a discount or refund, or top up an existing ticket), at most 20 amounts. On leaving the field or saving, the field shows the result and only the result is saved; the expression is never stored. Each amount follows C9 (dot decimal, comma-to-dot per amount); the arithmetic is in integer cents. **+** and **−** buttons sit next to ± because phone decimal keypads have no plus or minus key; on an expression, ± flips the sign of the last amount. Other amount fields are unchanged (UC-37, PO request 2026-12-09). |
 
 ---
 
@@ -213,7 +213,7 @@ No observations. **Hard delete.** Not cloned from templates.
 | expense_category | Mandatory; must be active at **creation** |
 | name | Mandatory. Free text. Add-form autocomplete: see UC-22. |
 | observations | Optional, may be empty |
-| amount | Mandatory, 2 decimals, may be negative. The add and edit fields accept a sum such as `15.14+17.00`; only the result is stored (C35, UC-37). |
+| amount | Mandatory, 2 decimals, may be negative. The add and edit fields accept amounts joined by `+` and `-`; only the result is stored (C35, UC-37). |
 | created_by | The member who added it (C31). Editors may edit or delete only their own. Shown as "Added by" in shared workspaces only. |
 
 **Hard delete.** Unlimited actuals per month. Never cloned.
@@ -706,11 +706,11 @@ Implementation slice: `docs/usecases/UC-34-align-fixed-expenses-with-created-mon
 
 Implementation slice: `docs/usecases/UC-35-actual-amount-sum.md`. Product Owner request 2026-12-09 (C35).
 
-- On the add-ticket and the inline edit-ticket forms, the amount may be typed as a sum: `15.14+17.00`. Editing a ticket of `15.14` and appending `+17.00` saves `32.14` on the same ticket.
-- `+` and `-` between amounts, at most 20 amounts; the first may be negative. Each amount is the C9 format with one or two decimals optional (`17` = `17.00`).
-- While typing, a hint shows the running result (`= 32.14`). On leaving the field or saving, the field is replaced by the result; the result is what is saved. An incomplete or invalid sum shows the amount hint and saves nothing.
-- A **+** button next to ± appends `+` (phone keypads have no plus key). On a sum, ± flips the sign of the last amount.
-- Integer-cent arithmetic only; the result must fit the amount format. The server still accepts only a single amount; the sum is never stored.
+- On the add-ticket and the inline edit-ticket forms, the amount may be typed as amounts joined by `+` and `-` (written here as `A+B`, `A-B`). Uses: several receipts in one ticket, a discount or refund taken off, or topping up an existing ticket by appending `+B` / `-B` to its amount — the same ticket is updated, no new one is created.
+- At most 20 amounts; the first may be negative. Each amount is the C9 format with decimals optional (a whole number is padded to two decimals).
+- While typing, a hint shows the running result. On leaving the field or saving, the field is replaced by the result, which is what is saved; the hint keeps showing the expression and its result. An incomplete or invalid expression shows the amount hint and saves nothing.
+- **+** and **−** buttons next to ± append `+` / `-` (phone keypads have neither key); after an operator they replace it. On an expression, ± flips the sign of the last amount.
+- Integer-cent arithmetic only; the result must fit the amount format. The server still accepts only a single amount; the expression is never stored.
 - Incomes, reserved lines, templates and annuals are unchanged.
 
 ## 10. Screens (logical)
@@ -739,7 +739,7 @@ Mobile-first: add an actual from the month workspace. The add-actual name field 
 
 - All user-facing strings keyed. Locales `en`, `es`.
 - Month names follow locale.
-- Amount input: `1234.56` in both locales. A single comma without a dot becomes the decimal dot as typed; a ± button flips the sign (C9). Actual-expense amounts also accept a sum such as `15.14+17.00`, with a + button; the sum hint and the + button label are translated (C35).
+- Amount input: `1234.56` in both locales. A single comma without a dot becomes the decimal dot as typed; a ± button flips the sign (C9). Actual-expense amounts also accept amounts joined by `+` and `-`, with + and − buttons; the result hint, the format hint and the button labels are translated (C35).
 - Translate 403, validation, past-month warning, overspend warning, annual reminders, search idle/empty/too-short, actual-name autocomplete list label, pass-to-upcoming-month picker, export picker and workbook section labels, savings labels (Spending / Invested / Left over / Total saved), estimate check, move-to-month picker and notice, delete-month confirmation, annual reminder “Added” state. Workspaces: names, roles, member and leave copy, ownership offer copy, delete confirmation, workspace switcher, and the "Added by" label.
 
 ---
@@ -930,13 +930,13 @@ Mobile-first: add an actual from the month workspace. The add-actual name field 
 123. Editor and Reader get forbidden on align and remove copies; non-members get not-found; line ids of another workspace are ignored.
 124. Hard-deleting a fixed expense keeps past copies and clears their link; new months cloned after migration 0010 carry the link; rows that existed before it stay unlinked and are found by name.
 125. A failure during align, or during deactivate/delete with copy removal, leaves the catalog and every month as before.
-126. Add a ticket with amount `15.14+17.00` → one ticket of 32.14 is saved; `0.10+0.20` gives exactly 0.30 (integer cents).
-127. `20.00-5.50` gives 14.50; `-5+2` gives -3.00; `5.00-5.00` gives 0.00 and is saved like a typed 0.00.
-128. `15,14+17,00` is read as `15.14+17.00` (comma-to-dot per amount); spaces are dropped.
-129. `15.14+`, `15.14++2`, `+3`, `1.234+1`, a result outside the amount format, or more than 20 amounts → nothing is saved and the amount hint shows; the server rejects a raw sum string as an amount-format error.
-130. Edit a ticket of 15.14, append `+17.00`, save → the same ticket (same id) is 32.14; no new ticket.
-131. Phone: `20`, tap +, `5.5`, tap ± → `20-5.5`, saved as 14.50.
-132. Income, reserved-line, template and annual amount fields have no + button and still reject `1+1`.
+126. Add a ticket typed as `A+B` → one ticket holding the sum is saved; the result is exact to the cent (integer cents).
+127. `A-B`, a negative first amount, and an expression that results in zero are saved like a typed amount; subtraction works on add and on edit.
+128. Comma decimals are read per amount (comma-to-dot); spaces are dropped.
+129. A trailing operator, two operators in a row, a leading `+`, more than two decimals in an amount, a result outside the amount format, or more than 20 amounts → nothing is saved and the amount hint shows; the server rejects a raw expression as an amount-format error.
+130. Edit a ticket, append `+B`, save → the same ticket (same id) holds the new total; no new ticket.
+131. Phone: the + and − buttons build an expression without a keyboard (after an operator they replace it), ± flips the sign of the last amount, and the result is saved.
+132. Income, reserved-line, template and annual amount fields have no + / − buttons and still reject `1+1`.
 
 ---
 
@@ -1053,5 +1053,5 @@ No blocking product questions remain for V1 money behavior.
 - Align row action: “Add to months already created.”
 - Already added: “Already added.”
 - Remove copies on deactivate/delete: “These upcoming months already have {name}. Remove it from them too? Past months keep their copy.”
-- Sum amounts button: “Add another amount.”
-- Sum amounts hint: “Use amounts like 15.14+17.00.”
+- Sum amounts buttons: “Sum another amount.” / “Subtract an amount.”
+- Sum amounts hint: “Join amounts with + or -, dot decimal.”

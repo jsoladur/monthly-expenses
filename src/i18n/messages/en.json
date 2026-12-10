@@ -64,11 +64,16 @@
     "workspaces": "Workspaces"
   },
   "amountInput": {
-    "toggleSign": "Switch between positive and negative"
+    "toggleSign": "Switch between positive and negative",
+    "addTerm": "Sum another amount",
+    "subtractTerm": "Subtract an amount",
+    "expressionResult": "= {amount}",
+    "expressionApplied": "{expression} = {amount}"
   },
   "validation": {
     "required": "Required.",
     "amountFormat": "Use the format 1234.56 (two decimals, may be negative). A single comma is read as the decimal point.",
+    "amountExpressionFormat": "Join amounts with + or - (dot decimal, at most 20 amounts).",
     "positiveAmount": "Amount cannot be negative.",
     "nameTooLong": "Name is too long.",
     "monthInvalid": "Pick a year and month 1–12.",

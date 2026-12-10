@@ -4,7 +4,10 @@ import { useId, useState, type ChangeEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
+  appendAmountOperator,
   classifyAmount,
+  evaluateAmountExpression,
+  isAmountExpression,
   normalizeAmount,
   sanitizeAmountInput,
   toggleAmountSign,
@@ -24,6 +27,14 @@ import {
 // The component is fully controlled (`value` + `onChange`). Server actions
 // receive the string and validate via `amountSchema` (Zod) so this client
 // check is a UX hint, not the security boundary.
+//
+// `allowExpression` (UC-35, PRD C35) — actual expenses only: the field also accepts
+// amounts joined by `+` / `-` (`A+B`, `A-B`). A `= result` hint shows while the expression is
+// complete, blur replaces the expression with its result, and `+` / `−` buttons append
+// an operator (phone decimal keypads have no plus or minus key). After blur the hint
+// line keeps showing the expression that produced the value (`A+B = result`). On an expression, ± flips the
+// sign of the last amount. The form still submits one amount; callers run
+// `resolveSubmittedAmount` before calling their action.
 // ============================================================================
 
 interface AmountInputProps {
@@ -37,6 +48,7 @@ interface AmountInputProps {
   placeholder?: string;
   ariaLabel?: string;
   inputClassName?: string;
+  allowExpression?: boolean;
 }
 
 export function AmountInput({
@@ -50,21 +62,35 @@ export function AmountInput({
   placeholder = "1234.56",
   ariaLabel,
   inputClassName,
+  allowExpression = false,
 }: AmountInputProps) {
   const t = useTranslations("validation");
   const tAmount = useTranslations("amountInput");
   const errorId = useId();
   const [touched, setTouched] = useState(false);
-  const validity: AmountValidity = classifyAmount(value, required);
+  const options = { allowExpression };
+  const validity: AmountValidity = classifyAmount(value, required, options);
+  const evaluated = allowExpression && isAmountExpression(value) ? evaluateAmountExpression(value) : null;
+  // The expression that produced the current value. Its hint stays after blur so the
+  // line under the field never disappears mid-tap (a layout shift would make
+  // the tap on the submit button miss) and the user sees what was added up.
+  const [appliedExpression, setAppliedExpression] = useState<{ expression: string; amount: string } | null>(
+    null,
+  );
+  const shownExpression = appliedExpression && appliedExpression.amount === value ? appliedExpression : null;
   const showError = touched && validity === "invalid";
   const showHint = touched && validity === "incomplete";
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    onChange(sanitizeAmountInput(event.target.value));
+    onChange(sanitizeAmountInput(event.target.value, options));
   };
 
   const handleToggleSign = () => {
-    onChange(toggleAmountSign(value));
+    onChange(toggleAmountSign(value, options));
+  };
+
+  const handleAppend = (operator: "+" | "-") => () => {
+    onChange(appendAmountOperator(value, operator));
   };
 
   return (
@@ -86,6 +112,13 @@ export function AmountInput({
           onChange={handleChange}
           onBlur={() => {
             setTouched(true);
+            if (evaluated) {
+              if (evaluated.ok) {
+                setAppliedExpression({ expression: value, amount: evaluated.amount });
+                onChange(evaluated.amount);
+              }
+              return;
+            }
             const normalized = normalizeAmount(value);
             if (normalized !== value) {
               onChange(normalized);
@@ -110,7 +143,47 @@ export function AmountInput({
         >
           ±
         </Button>
+        {allowExpression && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            disabled={disabled}
+            aria-label={tAmount("addTerm")}
+            title={tAmount("addTerm")}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={handleAppend("+")}
+            className="shrink-0 cursor-pointer text-base"
+          >
+            +
+          </Button>
+        )}
+        {allowExpression && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            disabled={disabled}
+            aria-label={tAmount("subtractTerm")}
+            title={tAmount("subtractTerm")}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={handleAppend("-")}
+            className="shrink-0 cursor-pointer text-base"
+          >
+            −
+          </Button>
+        )}
       </div>
+      {evaluated?.ok && !showError && (
+        <p className="text-muted-foreground text-xs" aria-live="polite">
+          {tAmount("expressionResult", { amount: evaluated.amount })}
+        </p>
+      )}
+      {!evaluated && shownExpression && (
+        <p className="text-muted-foreground text-xs">
+          {tAmount("expressionApplied", shownExpression)}
+        </p>
+      )}
       {(showError || showHint) && (
         <p
           id={errorId}
@@ -121,7 +194,7 @@ export function AmountInput({
               : "text-muted-foreground text-xs"
           }
         >
-          {t("amountFormat")}
+          {allowExpression ? t("amountExpressionFormat") : t("amountFormat")}
         </p>
       )}
     </div>

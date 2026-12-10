@@ -3,6 +3,7 @@
 import { useActionState, useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AmountInput } from "@/components/amount-input";
+import { resolveSubmittedAmount } from "@/components/amount-input-helpers";
 import { NameAutocomplete } from "@/components/name-autocomplete";
 import { centsToInputString, formatMoney } from "@/i18n/format";
 import {
@@ -277,6 +278,11 @@ function AddActualFormBody({
   const [draftAmount, setDraftAmount] = useState("");
   const [state, formAction, pending] = useActionState<ActualActionResult | null, FormData>(
     async (_prev, formData) => {
+      // UC-35: an expression such as `A+B` or `A-B` is resolved to its result here; the
+      // action only ever receives one amount.
+      const resolved = resolveSubmittedAmount(draftAmount, { allowExpression: true });
+      if (!resolved.ok) return { ok: false, error: "amountFormat" };
+      setDraftAmount(resolved.amount);
       const payload = {
         monthId,
         year,
@@ -284,7 +290,7 @@ function AddActualFormBody({
         categoryId: String(formData.get("categoryId") ?? ""),
         name: String(formData.get("name") ?? "").trim(),
         observations: readObservations(formData),
-        amount: draftAmount.trim(),
+        amount: resolved.amount,
       };
       const result = await addActualAction(payload);
       if (result.ok) {
@@ -356,6 +362,7 @@ function AddActualFormBody({
             onChange={setDraftAmount}
             id="new-actual-amount"
             name="amount-shim"
+            allowExpression
             ariaLabel={t("amount")}
             inputClassName="h-9"
             placeholder="1234.56"
@@ -625,6 +632,9 @@ function EditActualForm({
 
   const [state, formAction, pending] = useActionState<ActualActionResult | null, FormData>(
     async (_prev, formData) => {
+      const resolved = resolveSubmittedAmount(draftAmount, { allowExpression: true });
+      if (!resolved.ok) return { ok: false, error: "amountFormat" };
+      setDraftAmount(resolved.amount);
       const payload = {
         id: row.id,
         monthId,
@@ -633,7 +643,7 @@ function EditActualForm({
         categoryId: String(formData.get("categoryId") ?? ""),
         name: String(formData.get("name") ?? "").trim(),
         observations: readObservations(formData),
-        amount: draftAmount.trim(),
+        amount: resolved.amount,
       };
       const result = await editActualAction(payload);
       if (result.ok) {
@@ -711,6 +721,7 @@ function EditActualForm({
               onChange={setDraftAmount}
               id={`edit-actual-amount-${row.id}`}
               name="amount-shim"
+              allowExpression
               ariaLabel={t("amount")}
               inputClassName="h-9"
               placeholder="1234.56"
@@ -755,7 +766,7 @@ function errorToMessage(
     case "monthNotFound":
       return tv("monthNotFound");
     case "amountFormat":
-      return tv("amountFormat");
+      return tv("amountExpressionFormat");
     case "validation":
       return tv("required");
     case "workspaceForbidden":

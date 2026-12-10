@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-10
+
+### Added
+- Actual expense amounts can be typed as several amounts joined by + and − (add up receipts, take off a discount or refund, or top up an existing ticket), on the add form and when editing a ticket; only the result is saved. + and − buttons next to ± help on phone keypads, which have neither key (UC-35).
+
 ## [0.21.1] - 2026-12-03
 
 ### Changed

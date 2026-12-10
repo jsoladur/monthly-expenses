@@ -58,7 +58,7 @@
 | UC-32 | Workspace ownership transfer | PRD **UC-34** / **C32**. THIS file is the detailed slice. **Adds `workspace_transfer`** (migration 0009) — PO decision 2026-11-27 | UC-31 |
 | UC-33 | Convert private workspace into shared (and back) | PRD **UC-35** / **C33**. THIS file is the detailed slice. **No schema change** — re-labels `workspace` rows; PO request 2026-11-27 | UC-31 (interacts with UC-32, either order) |
 | UC-34 | Align fixed expenses with months already created (add to upcoming months; remove copies on deactivate/delete) | PRD **UC-36** / **C34** (amends C17, §6.6, §7.8, §13, §16). THIS file is the detailed slice. **Adds `month_fixed_line.template_id`** (migration 0010, no backfill) — PO decision 2026-12-03 | UC-05, UC-06, UC-09, UC-10, UC-20, UC-29, UC-31 |
-| UC-35 | Sum several amounts into one actual expense (`15.14+17.00` → `32.14`, add and edit) | PRD **UC-37** / **C35** (amends C9, §6.7, §11). THIS file is the detailed slice. **No schema change**, no server change — client-side amount input only; PO request 2026-12-09 | UC-08, UC-23 |
+| UC-35 | Sum several amounts into one actual expense (amounts joined by `+` / `-`, add and edit; only the result is saved) | PRD **UC-37** / **C35** (amends C9, §6.7, §11). THIS file is the detailed slice. **No schema change**, no server change — client-side amount input only; PO request 2026-12-09 | UC-08, UC-23 |
 
 ```mermaid
 flowchart TD
