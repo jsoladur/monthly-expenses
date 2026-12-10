@@ -19,18 +19,18 @@ const sum = { allowSum: true };
 
 describe("evaluateAmountSum", () => {
   it.each([
-    ["15.14+17.00", "32.14"],
-    ["15.14+17", "32.14"],
-    ["15.14+17.0", "32.14"],
+    ["12.30+8.45", "20.75"],
+    ["12.30+8", "20.30"],
+    ["12.30+8.4", "20.70"],
     ["0.10+0.20", "0.30"],
     ["0.1+0.2+0.3", "0.60"],
-    ["17", "17.00"],
+    ["8", "8.00"],
   ])("adds %s = %s (#126)", (value, expected) => {
     expect(evaluateAmountSum(value)).toEqual({ ok: true, amount: expected });
   });
 
   it.each([
-    ["25-4", "21.00"],
+    ["40-6", "34.00"],
     ["20.00-5.50", "14.50"],
     ["-5+2", "-3.00"],
     ["5.00-5.00", "0.00"],
@@ -39,14 +39,14 @@ describe("evaluateAmountSum", () => {
     expect(evaluateAmountSum(value)).toEqual({ ok: true, amount: expected });
   });
 
-  it.each(["15.14+", "15.14+17.", "15.14-", "15.14+.", "-"])(
+  it.each(["12.30+", "12.30+8.", "12.30-", "12.30+.", "-"])(
     "flags %s as incomplete (#129)",
     (value) => {
       expect(evaluateAmountSum(value)).toEqual({ ok: false, reason: "incomplete" });
     },
   );
 
-  it.each(["15.14++2", "+3", "1.234+1", "abc+1", "1+abc", "15.+2", "1*2"])(
+  it.each(["12.30++2", "+3", "1.234+1", "abc+1", "1+abc", "15.+2", "1*2"])(
     "flags %s as invalid (#129)",
     (value) => {
       expect(evaluateAmountSum(value)).toEqual({ ok: false, reason: "invalid" });
@@ -82,11 +82,11 @@ describe("evaluateAmountSum", () => {
 
 describe("isAmountSum", () => {
   it.each([
-    ["15.14+17", true],
+    ["12.30+8", true],
     ["-5+2", true],
-    ["15.14-", true],
+    ["12.30-", true],
     ["-5", false],
-    ["15.14", false],
+    ["12.30", false],
     ["", false],
   ])("%s -> %s", (value, expected) => {
     expect(isAmountSum(value)).toBe(expected);
@@ -95,9 +95,9 @@ describe("isAmountSum", () => {
 
 describe("sanitizeAmountInput with sums (#128)", () => {
   it.each([
-    ["15,14+17,00", "15.14+17.00"],
-    ["15.14+17,5", "15.14+17.5"],
-    ["1 5.14 + 2", "15.14+2"],
+    ["12,30+8,45", "12.30+8.45"],
+    ["12.30+8,5", "12.30+8.5"],
+    ["1 2.30 + 2", "12.30+2"],
     ["-3,5-1,25", "-3.5-1.25"],
   ])("%s -> %s", (raw, expected) => {
     expect(sanitizeAmountInput(raw, sum)).toBe(expected);
@@ -110,14 +110,14 @@ describe("sanitizeAmountInput with sums (#128)", () => {
 
 describe("toggleAmountSign with sums (#131)", () => {
   it("flips the sign of the last amount", () => {
-    expect(toggleAmountSign("15.14+17", sum)).toBe("15.14-17");
-    expect(toggleAmountSign("15.14-17", sum)).toBe("15.14+17");
+    expect(toggleAmountSign("12.30+8", sum)).toBe("12.30-8");
+    expect(toggleAmountSign("12.30-8", sum)).toBe("12.30+8");
     expect(toggleAmountSign("-1+2+3", sum)).toBe("-1+2-3");
   });
 
   it("keeps single-amount behavior", () => {
-    expect(toggleAmountSign("15.14", sum)).toBe("-15.14");
-    expect(toggleAmountSign("-15.14", sum)).toBe("15.14");
+    expect(toggleAmountSign("12.30", sum)).toBe("-12.30");
+    expect(toggleAmountSign("-12.30", sum)).toBe("12.30");
     expect(toggleAmountSign("", sum)).toBe("-");
   });
 });
@@ -129,61 +129,61 @@ describe("appendSumOperator (#131)", () => {
   });
 
   it("appends + after an amount", () => {
-    expect(appendSumOperator("15.14")).toBe("15.14+");
+    expect(appendSumOperator("12.30")).toBe("12.30+");
     expect(appendSumOperator("20")).toBe("20+");
   });
 
-  it("appends - after an amount, so a phone can type 25-4", () => {
-    expect(appendSumOperator("25", "-")).toBe("25-");
-    expect(evaluateAmountSum(`${appendSumOperator("25", "-")}4`)).toEqual({
+  it("appends - after an amount, so a phone can subtract", () => {
+    expect(appendSumOperator("40", "-")).toBe("40-");
+    expect(evaluateAmountSum(`${appendSumOperator("40", "-")}6`)).toEqual({
       ok: true,
-      amount: "21.00",
+      amount: "34.00",
     });
   });
 
   it("replaces a trailing operator instead of doubling it", () => {
-    expect(appendSumOperator("15.14+", "-")).toBe("15.14-");
-    expect(appendSumOperator("15.14-")).toBe("15.14+");
-    expect(appendSumOperator("15.14+")).toBe("15.14+");
+    expect(appendSumOperator("12.30+", "-")).toBe("12.30-");
+    expect(appendSumOperator("12.30-")).toBe("12.30+");
+    expect(appendSumOperator("12.30+")).toBe("12.30+");
   });
 });
 
 describe("classifyAmount with sums", () => {
   it("classifies sums when allowed", () => {
-    expect(classifyAmount("15.14+17.00", true, sum)).toBe("ok");
-    expect(classifyAmount("15.14+", true, sum)).toBe("incomplete");
-    expect(classifyAmount("15.14++2", true, sum)).toBe("invalid");
+    expect(classifyAmount("12.30+8.45", true, sum)).toBe("ok");
+    expect(classifyAmount("12.30+", true, sum)).toBe("incomplete");
+    expect(classifyAmount("12.30++2", true, sum)).toBe("invalid");
     expect(classifyAmount("999999999999.99+1", true, sum)).toBe("invalid");
   });
 
   it("keeps single-amount classification when allowed", () => {
-    expect(classifyAmount("15.14", true, sum)).toBe("ok");
+    expect(classifyAmount("12.30", true, sum)).toBe("ok");
     expect(classifyAmount("15.1", true, sum)).toBe("incomplete");
     expect(classifyAmount("", true, sum)).toBe("incomplete");
   });
 
   it("rejects sums on fields without allowSum (#132)", () => {
-    expect(classifyAmount("15.14+17.00", true)).toBe("invalid");
+    expect(classifyAmount("12.30+8.45", true)).toBe("invalid");
     expect(classifyAmount("1+1", false)).toBe("invalid");
     expect(sanitizeAmountInput("1 + 1")).toBe("1 + 1");
-    expect(toggleAmountSign("15.14+17")).toBe("-15.14+17");
+    expect(toggleAmountSign("12.30+8")).toBe("-12.30+8");
   });
 });
 
 describe("resolveSubmittedAmount", () => {
   it("submits the result of a sum", () => {
-    expect(resolveSubmittedAmount("15.14+17.00", sum)).toEqual({
+    expect(resolveSubmittedAmount("12.30+8.45", sum)).toEqual({
       ok: true,
-      amount: "32.14",
+      amount: "20.75",
     });
   });
 
   it("refuses an unfinished sum", () => {
-    expect(resolveSubmittedAmount("15.14+", sum)).toEqual({ ok: false });
+    expect(resolveSubmittedAmount("12.30+", sum)).toEqual({ ok: false });
   });
 
   it("passes a single amount through untouched for the server to validate", () => {
-    expect(resolveSubmittedAmount(" 15.14 ", sum)).toEqual({ ok: true, amount: "15.14" });
+    expect(resolveSubmittedAmount(" 12.30 ", sum)).toEqual({ ok: true, amount: "12.30" });
     expect(resolveSubmittedAmount("15.1", sum)).toEqual({ ok: true, amount: "15.1" });
   });
 

@@ -6,7 +6,7 @@ import { uniqueId } from "./_helpers/unique";
 // ============================================================================
 // UC-35 — Sum several amounts into one actual expense (PRD C35 / UC-37,
 // scenarios #126, #129–#132). The add and edit amount fields of an actual
-// accept `15.14+17.00`; only the result reaches the server and the DB.
+// accept amounts joined by `+` / `-`; only the result reaches the server and the DB.
 // ============================================================================
 
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
@@ -23,17 +23,17 @@ test.describe("UC-35 sum amounts into one actual expense", () => {
     await page.getByTestId("new-actual").click();
     await page.locator("#new-actual-name").fill("Groceries x2");
     const amount = page.locator("#new-actual-amount");
-    await amount.fill("15.14+17");
-    await expect(page.getByText("= 32.14", { exact: true })).toBeVisible();
+    await amount.fill("12.30+8.45");
+    await expect(page.getByText("= 20.75", { exact: true })).toBeVisible();
     await amount.blur();
-    await expect(amount).toHaveValue("32.14");
-    await expect(page.getByText("15.14+17 = 32.14", { exact: true })).toBeVisible();
+    await expect(amount).toHaveValue("20.75");
+    await expect(page.getByText("12.30+8.45 = 20.75", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Add", exact: true }).click();
 
     const panel = page.locator("#tabpanel-actuals");
-    await expect(panel.getByText("32.14 €", { exact: true })).toBeVisible();
-    await expect(page.getByTestId("summary-actuals")).toHaveText("32.14 €");
-    expect(await loadActualAmounts(user)).toEqual(["32.14"]);
+    await expect(panel.getByText("20.75 €", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("summary-actuals")).toHaveText("20.75 €");
+    expect(await loadActualAmounts(user)).toEqual(["20.75"]);
   });
 
   test("submitting without leaving the field still sends the result", async ({
@@ -44,12 +44,12 @@ test.describe("UC-35 sum amounts into one actual expense", () => {
     await page.goto(`${BASE_URL}/en/months/2026/8`);
     await page.getByTestId("new-actual").click();
     await page.locator("#new-actual-name").fill("Two tickets");
-    await page.locator("#new-actual-amount").fill("15.14+17.00");
+    await page.locator("#new-actual-amount").fill("12.30+8.45");
     await page.locator("#new-actual-amount").press("Enter");
     await expect(
-      page.locator("#tabpanel-actuals").getByText("32.14 €", { exact: true }),
+      page.locator("#tabpanel-actuals").getByText("20.75 €", { exact: true }),
     ).toBeVisible();
-    expect(await loadActualAmounts(user)).toEqual(["32.14"]);
+    expect(await loadActualAmounts(user)).toEqual(["20.75"]);
   });
 
   test("edit an existing ticket by appending an amount keeps the same row (#130)", async ({
@@ -57,21 +57,21 @@ test.describe("UC-35 sum amounts into one actual expense", () => {
     page,
   }) => {
     const user = await setup(context, "edit");
-    const id = await seedActual(user, "Goseried", "15.14");
+    const id = await seedActual(user, "Market", "9.99");
     await page.goto(`${BASE_URL}/en/months/2026/8`);
 
     await page.getByRole("button", { name: "Edit", exact: true }).click();
     const amount = page.locator(`#edit-actual-amount-${id}`);
-    await expect(amount).toHaveValue("15.14");
+    await expect(amount).toHaveValue("9.99");
     await amount.press("End");
-    await amount.pressSequentially("+17.00");
+    await amount.pressSequentially("+5.01");
     await page.getByRole("button", { name: "Save" }).click();
 
     await expect(
-      page.locator("#tabpanel-actuals").getByText("32.14 €", { exact: true }),
+      page.locator("#tabpanel-actuals").getByText("15.00 €", { exact: true }),
     ).toBeVisible();
     const rows = await loadActuals(user);
-    expect(rows).toEqual([{ id, amount: "32.14" }]);
+    expect(rows).toEqual([{ id, amount: "15.00" }]);
   });
 
   test("a plain subtraction typed on the keyboard saves the difference (#127)", async ({
@@ -82,29 +82,29 @@ test.describe("UC-35 sum amounts into one actual expense", () => {
     const id = await seedActual(user, "Market", "10.00");
     await page.goto(`${BASE_URL}/en/months/2026/8`);
 
-    // Add: 25-4 -> 21.00
+    // Add: 40-6 -> 34.00
     await page.getByTestId("new-actual").click();
     await page.locator("#new-actual-name").fill("Discounted");
     const amount = page.locator("#new-actual-amount");
-    await amount.pressSequentially("25-4");
-    await expect(amount).toHaveValue("25-4");
-    await expect(page.getByText("= 21.00", { exact: true })).toBeVisible();
+    await amount.pressSequentially("40-6");
+    await expect(amount).toHaveValue("40-6");
+    await expect(page.getByText("= 34.00", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect(
-      page.locator("#tabpanel-actuals").getByText("21.00 €", { exact: true }),
+      page.locator("#tabpanel-actuals").getByText("34.00 €", { exact: true }),
     ).toBeVisible();
 
-    // Edit: 10.00 -> 10.00-4 -> 6.00
+    // Edit: 10.00 -> 10.00-3 -> 7.00
     await page.getByRole("button", { name: "Edit", exact: true }).first().click();
     const edit = page.locator(`#edit-actual-amount-${id}`);
     await edit.press("End");
-    await edit.pressSequentially("-4");
+    await edit.pressSequentially("-3");
     await page.getByRole("button", { name: "Save" }).click();
     await expect(
-      page.locator("#tabpanel-actuals").getByText("6.00 €", { exact: true }),
+      page.locator("#tabpanel-actuals").getByText("7.00 €", { exact: true }),
     ).toBeVisible();
 
-    expect((await loadActualAmounts(user)).sort()).toEqual(["21.00", "6.00"]);
+    expect((await loadActualAmounts(user)).sort()).toEqual(["34.00", "7.00"]);
   });
 
   test("an unfinished sum saves nothing (#129)", async ({ context, page }) => {
@@ -112,9 +112,9 @@ test.describe("UC-35 sum amounts into one actual expense", () => {
     await page.goto(`${BASE_URL}/en/months/2026/8`);
     await page.getByTestId("new-actual").click();
     await page.locator("#new-actual-name").fill("Broken");
-    await page.locator("#new-actual-amount").fill("15.14+");
+    await page.locator("#new-actual-amount").fill("12.30+");
     await page.getByRole("button", { name: "Add", exact: true }).click();
-    await expect(page.getByText(/^Use amounts like 15\.14\+17\.00/).first()).toBeVisible();
+    await expect(page.getByText(/^Join amounts with \+ or -/).first()).toBeVisible();
     expect(await loadActualAmounts(user)).toEqual([]);
   });
 
@@ -141,24 +141,24 @@ test.describe("UC-35 sum amounts into one actual expense", () => {
     expect(await loadActualAmounts(user)).toEqual(["14.50"]);
   });
 
-  test("phone − button: 25 − 4 saves 21.00 (#131)", async ({ context, page }) => {
+  test("phone − button builds a subtraction (#131)", async ({ context, page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const user = await setup(context, "phone-minus");
     await page.goto(`${BASE_URL}/en/months/2026/8`);
     await page.getByTestId("new-actual").click();
     await page.locator("#new-actual-name").fill("Coupon");
     const amount = page.locator("#new-actual-amount");
-    await amount.fill("25");
+    await amount.fill("40");
     await page.getByRole("button", { name: "Subtract an amount" }).click();
     await expect(amount).toBeFocused();
-    await amount.pressSequentially("4");
-    await expect(amount).toHaveValue("25-4");
-    await expect(page.getByText("= 21.00", { exact: true })).toBeVisible();
+    await amount.pressSequentially("6");
+    await expect(amount).toHaveValue("40-6");
+    await expect(page.getByText("= 34.00", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect(
-      page.locator("#tabpanel-actuals").getByText("21.00 €", { exact: true }),
+      page.locator("#tabpanel-actuals").getByText("34.00 €", { exact: true }),
     ).toBeVisible();
-    expect(await loadActualAmounts(user)).toEqual(["21.00"]);
+    expect(await loadActualAmounts(user)).toEqual(["34.00"]);
   });
 
   test("the income amount field has no sum button (#132)", async ({ context, page }) => {

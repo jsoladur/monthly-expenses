@@ -29,10 +29,10 @@ import {
 // check is a UX hint, not the security boundary.
 //
 // `allowSum` (UC-35, PRD C35) — actual expenses only: the field also accepts
-// a sum such as `15.14+17.00`. A `= 32.14` hint shows while the sum is
+// amounts joined by `+` / `-` (`A+B`, `A-B`). A `= result` hint shows while the sum is
 // complete, blur replaces the sum with its result, and `+` / `−` buttons append
 // an operator (phone decimal keypads have no plus or minus key). After blur the hint
-// line keeps showing the sum that produced the value (`15.14+17 = 32.14`). On a sum, ± flips the
+// line keeps showing the sum that produced the value (`A+B = result`). On a sum, ± flips the
 // sign of the last amount. The form still submits one amount; callers run
 // `resolveSubmittedAmount` before calling their action.
 // ============================================================================

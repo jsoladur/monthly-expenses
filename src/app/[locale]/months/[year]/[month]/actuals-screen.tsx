@@ -278,7 +278,7 @@ function AddActualFormBody({
   const [draftAmount, setDraftAmount] = useState("");
   const [state, formAction, pending] = useActionState<ActualActionResult | null, FormData>(
     async (_prev, formData) => {
-      // UC-35: a sum such as `15.14+17.00` is resolved to its result here; the
+      // UC-35: an expression such as `A+B` or `A-B` is resolved to its result here; the
       // action only ever receives one amount.
       const resolved = resolveSubmittedAmount(draftAmount, { allowSum: true });
       if (!resolved.ok) return { ok: false, error: "amountFormat" };

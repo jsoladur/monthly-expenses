@@ -22,7 +22,7 @@ const PARTIAL_RE = /^-?\d{0,12}(\.\d{0,2})?$/;
 export type AmountValidity = "ok" | "incomplete" | "invalid";
 
 export interface AmountInputOptions {
-  /** UC-35 / C35: accept a sum such as `15.14+17.00` (actual expenses only). */
+  /** UC-35 / C35: accept amounts joined by `+` / `-` (actual expenses only). */
   allowSum?: boolean;
 }
 
@@ -62,7 +62,7 @@ export function sanitizeAmountInput(
 ): string {
   if (!options.allowSum) return sanitizeSingleAmount(raw);
   // UC-35: spaces are dropped and the comma rule applies to each amount of
-  // the sum on its own (`15,14+17,00` -> `15.14+17.00`).
+  // the sum on its own (each `A,BC` becomes `A.BC`).
   return raw
     .replace(/\s+/g, "")
     .split(/([+-])/)
@@ -80,7 +80,7 @@ function sanitizeSingleAmount(raw: string): string {
 // iOS decimal keypads have no minus key, yet amounts may be negative
 // (PRD C9). The ± button next to the field flips the sign with this.
 // On a sum (UC-35) it flips the operator before the LAST amount instead, so a
-// phone can subtract without a minus key: `15.14+17` -> `15.14-17`.
+// phone can subtract without a minus key: `A+B` -> `A-B`.
 export function toggleAmountSign(
   value: string,
   options: AmountInputOptions = {},
@@ -96,7 +96,7 @@ export function toggleAmountSign(
 // ============================================================================
 // Sum of amounts (UC-35, PRD C35 / UC-37).
 //
-// The actual-expense amount fields accept `15.14+17.00`; only the result is
+// The actual-expense amount fields accept amounts joined by `+` / `-`; only the result is
 // sent and stored (the server keeps accepting a single amount). Each amount
 // is parsed to INTEGER CENTS from its digits and summed as integers — never
 // through floating point (ADR-5, ARCH §8).

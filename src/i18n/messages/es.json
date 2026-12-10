@@ -73,7 +73,7 @@
   "validation": {
     "required": "Obligatorio.",
     "amountFormat": "Usa el formato 1234.56 (dos decimales, puede ser negativo). Una sola coma se lee como separador decimal.",
-    "amountSumFormat": "Usa importes como 15.14+17.00 (punto decimal, 20 importes como máximo).",
+    "amountSumFormat": "Une importes con + o - (punto decimal, 20 importes como máximo).",
     "positiveAmount": "El importe no puede ser negativo.",
     "nameTooLong": "El nombre es demasiado largo.",
     "monthInvalid": "Elige un año y un mes entre 1 y 12.",

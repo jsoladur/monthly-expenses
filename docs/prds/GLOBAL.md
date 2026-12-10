@@ -1054,4 +1054,4 @@ No blocking product questions remain for V1 money behavior.
 - Already added: “Already added.”
 - Remove copies on deactivate/delete: “These upcoming months already have {name}. Remove it from them too? Past months keep their copy.”
 - Sum amounts buttons: “Sum another amount.” / “Subtract an amount.”
-- Sum amounts hint: “Join amounts with + or −, dot decimal.”
+- Sum amounts hint: “Join amounts with + or -, dot decimal.”
