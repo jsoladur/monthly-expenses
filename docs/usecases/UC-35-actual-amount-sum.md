@@ -75,13 +75,13 @@ New pure functions in `src/components/amount-input-helpers.ts` (next to `classif
 
 | Function | Contract |
 | --- | --- |
-| `isAmountSum(value)` | `true` when the value contains an operator after its first character (a leading `-` alone is not an expression). |
-| `evaluateAmountSum(value)` | Returns `{ ok: true, amount }` (wire format) or `{ ok: false, reason: "incomplete" \| "invalid" \| "tooLarge" \| "tooManyTerms" }`. Integer cents only. `incomplete` = would become valid with more typing (trailing operator, trailing dot). |
-| `sanitizeAmountInput(raw, { allowSum })` | Extended: strips spaces; applies the existing comma-to-dot rule **per amount** when expressions are allowed. |
-| `toggleAmountSign(value, { allowSum })` | Extended: flips the last amount's operator when the value is an expression (§2.1). |
-| `appendSumOperator(value, operator = "+")` | Appends `+` or `-` after an amount; replaces a trailing operator; returns the value unchanged when it is empty, a lone `-` or ends with `.`. |
-| `classifyAmount(value, required, { allowSum })` | With `allowSum`, a complete valid expression is `"ok"`, a partial one `"incomplete"`, anything else `"invalid"`. Without it, behavior is unchanged. |
-| `resolveSubmittedAmount(value, { allowSum })` | The amount a form submits: an expression is evaluated to its result; a single amount passes through for the server to validate. |
+| `isAmountExpression(value)` | `true` when the value contains an operator after its first character (a leading `-` alone is not an expression). |
+| `evaluateAmountExpression(value)` | Returns `{ ok: true, amount }` (wire format) or `{ ok: false, reason: "incomplete" \| "invalid" \| "tooLarge" \| "tooManyTerms" }`. Integer cents only. `incomplete` = would become valid with more typing (trailing operator, trailing dot). |
+| `sanitizeAmountInput(raw, { allowExpression })` | Extended: strips spaces; applies the existing comma-to-dot rule **per amount** when expressions are allowed. |
+| `toggleAmountSign(value, { allowExpression })` | Extended: flips the last amount's operator when the value is an expression (§2.1). |
+| `appendAmountOperator(value, operator = "+")` | Appends `+` or `-` after an amount; replaces a trailing operator; returns the value unchanged when it is empty, a lone `-` or ends with `.`. |
+| `classifyAmount(value, required, { allowExpression })` | With `allowExpression`, a complete valid expression is `"ok"`, a partial one `"incomplete"`, anything else `"invalid"`. Without it, behavior is unchanged. |
+| `resolveSubmittedAmount(value, { allowExpression })` | The amount a form submits: an expression is evaluated to its result; a single amount passes through for the server to validate. |
 
 No helper ever converts an amount through floating point.
 
@@ -91,8 +91,8 @@ No helper ever converts an amount through floating point.
 
 | Layer | Responsibility |
 | --- | --- |
-| `AmountInput` | New optional prop `allowSum?: boolean` (default `false`). When on: renders the **+** and **−** buttons, shows the `= result` hint while the expression is complete, replaces the value with the result on blur. When off, the component behaves exactly as before. |
-| `actuals-screen.tsx` | Passes `allowSum` to the add and edit `AmountInput`. Both submit handlers call `resolveSubmittedAmount` on `draftAmount` before building the payload; on success they send (and set) the result; on failure they keep the form open and show the format hint. |
+| `AmountInput` | New optional prop `allowExpression?: boolean` (default `false`). When on: renders the **+** and **−** buttons, shows the `= result` hint while the expression is complete, replaces the value with the result on blur. When off, the component behaves exactly as before. |
+| `actuals-screen.tsx` | Passes `allowExpression` to the add and edit `AmountInput`. Both submit handlers call `resolveSubmittedAmount` on `draftAmount` before building the payload; on success they send (and set) the result; on failure they keep the form open and show the format hint. |
 | Server action / service / repository | **No change.** |
 
 ---
@@ -103,11 +103,11 @@ No helper ever converts an amount through floating point.
 | --- | --- |
 | `amountInput.addTerm` | Label of the **+** button ("Sum another amount" / "Sumar otro importe"). Must not start with "Add", so it never matches the form's "Add" button by name. |
 | `amountInput.subtractTerm` | Label of the **−** button ("Subtract an amount" / "Restar un importe"). |
-| `amountInput.sumResult` | Running result while typing: `= {amount}`. |
-| `amountInput.sumApplied` | Hint kept after blur: `{expression} = {amount}`. |
-| `validation.amountSumFormat` | Format hint for expression fields: amounts joined by `+` / `-`, dot decimal, at most 20 amounts. |
+| `amountInput.expressionResult` | Running result while typing: `= {amount}`. |
+| `amountInput.expressionApplied` | Hint kept after blur: `{expression} = {amount}`. |
+| `validation.amountExpressionFormat` | Format hint for expression fields: amounts joined by `+` / `-`, dot decimal, at most 20 amounts. |
 
-`validation.amountSumFormat` replaces `validation.amountFormat` as the hint only on fields with `allowSum`. `{amount}` is the plain dot-decimal result (the input format), not the locale-formatted currency.
+`validation.amountExpressionFormat` replaces `validation.amountFormat` as the hint only on fields with `allowExpression`. `{amount}` is the plain dot-decimal result (the input format), not the locale-formatted currency.
 
 ---
 
@@ -115,7 +115,7 @@ No helper ever converts an amount through floating point.
 
 Mapped PRD §15 scenarios: **#126 – #132**. Concrete values live in the test files.
 
-### Unit (Vitest) — `tests/unit/amount-sum.test.ts`
+### Unit (Vitest) — `tests/unit/amount-expression.test.ts`
 
 1. `A+B` and longer additions give the exact sum; amounts without decimals or with one decimal are padded; results that would drift in floating point are exact to the cent (**#126**).
 2. `A-B`, a negative first amount, and an expression whose result is zero (**#127**).
@@ -123,10 +123,10 @@ Mapped PRD §15 scenarios: **#126 – #132**. Concrete values live in the test f
 4. Trailing operator / trailing dot → `incomplete`; double operator, leading `+`, three decimals, text → `invalid` (**#129**).
 5. A result past the largest amount is `tooLarge`; 21 amounts is `tooManyTerms`; 20 is accepted (**#129**).
 6. `toggleAmountSign` flips the last operator of an expression and keeps single-amount behavior (**#131**).
-7. `appendSumOperator` appends `+` / `-`, replaces a trailing operator, and leaves empty, lone `-` and trailing-dot values unchanged (**#131**).
-8. Without `allowSum`, an expression is `invalid` and every existing amount-input test stays green (**#132**).
+7. `appendAmountOperator` appends `+` / `-`, replaces a trailing operator, and leaves empty, lone `-` and trailing-dot values unchanged (**#131**).
+8. Without `allowExpression`, an expression is `invalid` and every existing amount-input test stays green (**#132**).
 
-### E2E (Playwright) — `tests/e2e/actual-amount-sum.spec.ts`
+### E2E (Playwright) — `tests/e2e/actual-amount-expression.spec.ts`
 
 9. Add a ticket typed as `A+B` → one ticket with the sum; the month summary moves by the sum; the running hint and the kept hint show (**#126**).
 10. Submitting with Enter, without leaving the field, still sends the result (**#126**).

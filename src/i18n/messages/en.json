@@ -67,13 +67,13 @@
     "toggleSign": "Switch between positive and negative",
     "addTerm": "Sum another amount",
     "subtractTerm": "Subtract an amount",
-    "sumResult": "= {amount}",
-    "sumApplied": "{expression} = {amount}"
+    "expressionResult": "= {amount}",
+    "expressionApplied": "{expression} = {amount}"
   },
   "validation": {
     "required": "Required.",
     "amountFormat": "Use the format 1234.56 (two decimals, may be negative). A single comma is read as the decimal point.",
-    "amountSumFormat": "Join amounts with + or - (dot decimal, at most 20 amounts).",
+    "amountExpressionFormat": "Join amounts with + or - (dot decimal, at most 20 amounts).",
     "positiveAmount": "Amount cannot be negative.",
     "nameTooLong": "Name is too long.",
     "monthInvalid": "Pick a year and month 1–12.",

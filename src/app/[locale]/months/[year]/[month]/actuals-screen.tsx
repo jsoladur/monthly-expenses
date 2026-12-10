@@ -280,7 +280,7 @@ function AddActualFormBody({
     async (_prev, formData) => {
       // UC-35: an expression such as `A+B` or `A-B` is resolved to its result here; the
       // action only ever receives one amount.
-      const resolved = resolveSubmittedAmount(draftAmount, { allowSum: true });
+      const resolved = resolveSubmittedAmount(draftAmount, { allowExpression: true });
       if (!resolved.ok) return { ok: false, error: "amountFormat" };
       setDraftAmount(resolved.amount);
       const payload = {
@@ -362,7 +362,7 @@ function AddActualFormBody({
             onChange={setDraftAmount}
             id="new-actual-amount"
             name="amount-shim"
-            allowSum
+            allowExpression
             ariaLabel={t("amount")}
             inputClassName="h-9"
             placeholder="1234.56"
@@ -632,7 +632,7 @@ function EditActualForm({
 
   const [state, formAction, pending] = useActionState<ActualActionResult | null, FormData>(
     async (_prev, formData) => {
-      const resolved = resolveSubmittedAmount(draftAmount, { allowSum: true });
+      const resolved = resolveSubmittedAmount(draftAmount, { allowExpression: true });
       if (!resolved.ok) return { ok: false, error: "amountFormat" };
       setDraftAmount(resolved.amount);
       const payload = {
@@ -721,7 +721,7 @@ function EditActualForm({
               onChange={setDraftAmount}
               id={`edit-actual-amount-${row.id}`}
               name="amount-shim"
-              allowSum
+              allowExpression
               ariaLabel={t("amount")}
               inputClassName="h-9"
               placeholder="1234.56"
@@ -766,7 +766,7 @@ function errorToMessage(
     case "monthNotFound":
       return tv("monthNotFound");
     case "amountFormat":
-      return tv("amountSumFormat");
+      return tv("amountExpressionFormat");
     case "validation":
       return tv("required");
     case "workspaceForbidden":

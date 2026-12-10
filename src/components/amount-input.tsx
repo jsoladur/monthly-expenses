@@ -4,10 +4,10 @@ import { useId, useState, type ChangeEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
-  appendSumOperator,
+  appendAmountOperator,
   classifyAmount,
-  evaluateAmountSum,
-  isAmountSum,
+  evaluateAmountExpression,
+  isAmountExpression,
   normalizeAmount,
   sanitizeAmountInput,
   toggleAmountSign,
@@ -28,11 +28,11 @@ import {
 // receive the string and validate via `amountSchema` (Zod) so this client
 // check is a UX hint, not the security boundary.
 //
-// `allowSum` (UC-35, PRD C35) — actual expenses only: the field also accepts
-// amounts joined by `+` / `-` (`A+B`, `A-B`). A `= result` hint shows while the sum is
-// complete, blur replaces the sum with its result, and `+` / `−` buttons append
+// `allowExpression` (UC-35, PRD C35) — actual expenses only: the field also accepts
+// amounts joined by `+` / `-` (`A+B`, `A-B`). A `= result` hint shows while the expression is
+// complete, blur replaces the expression with its result, and `+` / `−` buttons append
 // an operator (phone decimal keypads have no plus or minus key). After blur the hint
-// line keeps showing the sum that produced the value (`A+B = result`). On a sum, ± flips the
+// line keeps showing the expression that produced the value (`A+B = result`). On an expression, ± flips the
 // sign of the last amount. The form still submits one amount; callers run
 // `resolveSubmittedAmount` before calling their action.
 // ============================================================================
@@ -48,7 +48,7 @@ interface AmountInputProps {
   placeholder?: string;
   ariaLabel?: string;
   inputClassName?: string;
-  allowSum?: boolean;
+  allowExpression?: boolean;
 }
 
 export function AmountInput({
@@ -62,22 +62,22 @@ export function AmountInput({
   placeholder = "1234.56",
   ariaLabel,
   inputClassName,
-  allowSum = false,
+  allowExpression = false,
 }: AmountInputProps) {
   const t = useTranslations("validation");
   const tAmount = useTranslations("amountInput");
   const errorId = useId();
   const [touched, setTouched] = useState(false);
-  const options = { allowSum };
+  const options = { allowExpression };
   const validity: AmountValidity = classifyAmount(value, required, options);
-  const sum = allowSum && isAmountSum(value) ? evaluateAmountSum(value) : null;
-  // The sum that produced the current value. Its hint stays after blur so the
+  const evaluated = allowExpression && isAmountExpression(value) ? evaluateAmountExpression(value) : null;
+  // The expression that produced the current value. Its hint stays after blur so the
   // line under the field never disappears mid-tap (a layout shift would make
   // the tap on the submit button miss) and the user sees what was added up.
-  const [appliedSum, setAppliedSum] = useState<{ expression: string; amount: string } | null>(
+  const [appliedExpression, setAppliedExpression] = useState<{ expression: string; amount: string } | null>(
     null,
   );
-  const shownSum = appliedSum && appliedSum.amount === value ? appliedSum : null;
+  const shownExpression = appliedExpression && appliedExpression.amount === value ? appliedExpression : null;
   const showError = touched && validity === "invalid";
   const showHint = touched && validity === "incomplete";
 
@@ -90,7 +90,7 @@ export function AmountInput({
   };
 
   const handleAppend = (operator: "+" | "-") => () => {
-    onChange(appendSumOperator(value, operator));
+    onChange(appendAmountOperator(value, operator));
   };
 
   return (
@@ -112,10 +112,10 @@ export function AmountInput({
           onChange={handleChange}
           onBlur={() => {
             setTouched(true);
-            if (sum) {
-              if (sum.ok) {
-                setAppliedSum({ expression: value, amount: sum.amount });
-                onChange(sum.amount);
+            if (evaluated) {
+              if (evaluated.ok) {
+                setAppliedExpression({ expression: value, amount: evaluated.amount });
+                onChange(evaluated.amount);
               }
               return;
             }
@@ -143,7 +143,7 @@ export function AmountInput({
         >
           ±
         </Button>
-        {allowSum && (
+        {allowExpression && (
           <Button
             type="button"
             variant="outline"
@@ -158,7 +158,7 @@ export function AmountInput({
             +
           </Button>
         )}
-        {allowSum && (
+        {allowExpression && (
           <Button
             type="button"
             variant="outline"
@@ -174,14 +174,14 @@ export function AmountInput({
           </Button>
         )}
       </div>
-      {sum?.ok && !showError && (
+      {evaluated?.ok && !showError && (
         <p className="text-muted-foreground text-xs" aria-live="polite">
-          {tAmount("sumResult", { amount: sum.amount })}
+          {tAmount("expressionResult", { amount: evaluated.amount })}
         </p>
       )}
-      {!sum && shownSum && (
+      {!evaluated && shownExpression && (
         <p className="text-muted-foreground text-xs">
-          {tAmount("sumApplied", shownSum)}
+          {tAmount("expressionApplied", shownExpression)}
         </p>
       )}
       {(showError || showHint) && (
@@ -194,7 +194,7 @@ export function AmountInput({
               : "text-muted-foreground text-xs"
           }
         >
-          {allowSum ? t("amountSumFormat") : t("amountFormat")}
+          {allowExpression ? t("amountExpressionFormat") : t("amountFormat")}
         </p>
       )}
     </div>

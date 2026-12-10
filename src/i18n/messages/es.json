@@ -67,13 +67,13 @@
     "toggleSign": "Cambiar entre positivo y negativo",
     "addTerm": "Sumar otro importe",
     "subtractTerm": "Restar un importe",
-    "sumResult": "= {amount}",
-    "sumApplied": "{expression} = {amount}"
+    "expressionResult": "= {amount}",
+    "expressionApplied": "{expression} = {amount}"
   },
   "validation": {
     "required": "Obligatorio.",
     "amountFormat": "Usa el formato 1234.56 (dos decimales, puede ser negativo). Una sola coma se lee como separador decimal.",
-    "amountSumFormat": "Une importes con + o - (punto decimal, 20 importes como máximo).",
+    "amountExpressionFormat": "Une importes con + o - (punto decimal, 20 importes como máximo).",
     "positiveAmount": "El importe no puede ser negativo.",
     "nameTooLong": "El nombre es demasiado largo.",
     "monthInvalid": "Elige un año y un mes entre 1 y 12.",

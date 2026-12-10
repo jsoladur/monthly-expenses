@@ -23,7 +23,7 @@ export type AmountValidity = "ok" | "incomplete" | "invalid";
 
 export interface AmountInputOptions {
   /** UC-35 / C35: accept amounts joined by `+` / `-` (actual expenses only). */
-  allowSum?: boolean;
+  allowExpression?: boolean;
 }
 
 export function classifyAmount(
@@ -32,8 +32,8 @@ export function classifyAmount(
   options: AmountInputOptions = {},
 ): AmountValidity {
   if (value === "") return required ? "incomplete" : "ok";
-  if (options.allowSum && isAmountSum(value)) {
-    const result = evaluateAmountSum(value);
+  if (options.allowExpression && isAmountExpression(value)) {
+    const result = evaluateAmountExpression(value);
     if (result.ok) return "ok";
     return result.reason === "incomplete" ? "incomplete" : "invalid";
   }
@@ -60,9 +60,9 @@ export function sanitizeAmountInput(
   raw: string,
   options: AmountInputOptions = {},
 ): string {
-  if (!options.allowSum) return sanitizeSingleAmount(raw);
+  if (!options.allowExpression) return sanitizeSingleAmount(raw);
   // UC-35: spaces are dropped and the comma rule applies to each amount of
-  // the sum on its own (each `A,BC` becomes `A.BC`).
+  // the expression on its own (each `A,BC` becomes `A.BC`).
   return raw
     .replace(/\s+/g, "")
     .split(/([+-])/)
@@ -79,13 +79,13 @@ function sanitizeSingleAmount(raw: string): string {
 
 // iOS decimal keypads have no minus key, yet amounts may be negative
 // (PRD C9). The ± button next to the field flips the sign with this.
-// On a sum (UC-35) it flips the operator before the LAST amount instead, so a
+// On an expression (UC-35) it flips the operator before the LAST amount instead, so a
 // phone can subtract without a minus key: `A+B` -> `A-B`.
 export function toggleAmountSign(
   value: string,
   options: AmountInputOptions = {},
 ): string {
-  if (options.allowSum && isAmountSum(value)) {
+  if (options.allowExpression && isAmountExpression(value)) {
     const index = Math.max(value.lastIndexOf("+"), value.lastIndexOf("-"));
     const flipped = value[index] === "+" ? "-" : "+";
     return `${value.slice(0, index)}${flipped}${value.slice(index + 1)}`;
@@ -94,7 +94,7 @@ export function toggleAmountSign(
 }
 
 // ============================================================================
-// Sum of amounts (UC-35, PRD C35 / UC-37).
+// Amount expressions: sums and subtractions (UC-35, PRD C35 / UC-37).
 //
 // The actual-expense amount fields accept amounts joined by `+` / `-`; only the result is
 // sent and stored (the server keeps accepting a single amount). Each amount
@@ -102,21 +102,21 @@ export function toggleAmountSign(
 // through floating point (ADR-5, ARCH §8).
 // ============================================================================
 
-export const MAX_SUM_TERMS = 20;
+export const MAX_EXPRESSION_TERMS = 20;
 const MAX_AMOUNT_CENTS = 99_999_999_999_999; // 999999999999.99
 const TERM_RE = /^(\d{1,12})(?:\.(\d{1,2}))?$/;
 const PARTIAL_TERM_RE = /^\d{0,12}(?:\.\d{0,2})?$/;
 
-export type AmountSumResult =
+export type AmountExpressionResult =
   | { ok: true; amount: string }
   | { ok: false; reason: "incomplete" | "invalid" | "tooLarge" | "tooManyTerms" };
 
 /** True when the value has an operator after its first character. */
-export function isAmountSum(value: string): boolean {
+export function isAmountExpression(value: string): boolean {
   return /[+-]/.test(value.slice(1));
 }
 
-export function evaluateAmountSum(value: string): AmountSumResult {
+export function evaluateAmountExpression(value: string): AmountExpressionResult {
   if (value === "" || value.startsWith("+")) {
     return { ok: false, reason: value === "" ? "incomplete" : "invalid" };
   }
@@ -142,7 +142,7 @@ export function evaluateAmountSum(value: string): AmountSumResult {
     const cents = Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
     total += signs[i]! * cents;
   }
-  if (terms.length > MAX_SUM_TERMS) return { ok: false, reason: "tooManyTerms" };
+  if (terms.length > MAX_EXPRESSION_TERMS) return { ok: false, reason: "tooManyTerms" };
   if (Math.abs(total) > MAX_AMOUNT_CENTS) return { ok: false, reason: "tooLarge" };
   return { ok: true, amount: formatCents(total) };
 }
@@ -153,14 +153,14 @@ export function evaluateAmountSum(value: string): AmountSumResult {
  * mistaken tap is fixed by tapping the other button). Nothing happens on an
  * empty value, a lone `-` or a trailing dot.
  */
-export function appendSumOperator(value: string, operator: "+" | "-" = "+"): string {
+export function appendAmountOperator(value: string, operator: "+" | "-" = "+"): string {
   if (value === "" || value === "-" || value.endsWith(".")) return value;
   if (/[+-]$/.test(value)) return `${value.slice(0, -1)}${operator}`;
   return `${value}${operator}`;
 }
 
 /**
- * The amount a form submits. A sum is evaluated to its result; a single amount
+ * The amount a form submits. An expression is evaluated to its result; a single amount
  * passes through untouched (the server validates it, as before UC-35).
  */
 export function resolveSubmittedAmount(
@@ -168,7 +168,7 @@ export function resolveSubmittedAmount(
   options: AmountInputOptions = {},
 ): { ok: true; amount: string } | { ok: false } {
   const trimmed = value.trim();
-  if (!options.allowSum || !isAmountSum(trimmed)) return { ok: true, amount: trimmed };
-  const result = evaluateAmountSum(trimmed);
+  if (!options.allowExpression || !isAmountExpression(trimmed)) return { ok: true, amount: trimmed };
+  const result = evaluateAmountExpression(trimmed);
   return result.ok ? { ok: true, amount: result.amount } : { ok: false };
 }
