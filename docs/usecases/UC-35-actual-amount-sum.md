@@ -43,10 +43,10 @@ Editing an existing ticket is the main case: the field starts with the stored am
 
 ### 2.1 Phone keypads
 
-`inputMode="decimal"` keypads (iOS in particular) have **no `+` key and no `-` key**. Next to the existing ± button, the field gets a **+** button:
+`inputMode="decimal"` keypads (iOS in particular) have **no `+` key and no `-` key**. Next to the existing ± button, the field gets a **+** and a **−** button (PO 2026-12-10: `25-4` must be typeable on a phone and save `21.00`):
 
-- **+** appends `+` to the value (nothing happens if the value is empty or already ends with an operator). Focus and the keyboard stay on the field (same `onMouseDown` prevent-default as ±).
-- **±**, when the value is a sum, flips the sign of the **last** amount: `15.14+17` → `15.14-17` → `15.14+17`. With a single amount it keeps its current behavior (flip the whole value). This gives phones subtraction without a minus key (a refund on one of the tickets).
+- **+** / **−** append `+` / `-` after an amount. Right after another operator they replace it (`15.14+` → tap − → `15.14-`), so a mistaken tap is fixed with the other button. Nothing happens on an empty value, a lone `-` or a trailing dot. Focus and the keyboard stay on the field (same `onMouseDown` prevent-default as ±).
+- **±**, when the value is a sum, flips the sign of the **last** amount: `15.14+17` → `15.14-17` → `15.14+17`. With a single amount it keeps its current behavior (flip the whole value).
 
 Desktop keyboards can type `+` and `-` directly.
 
@@ -72,7 +72,7 @@ New pure functions in `src/components/amount-input-helpers.ts` (next to `classif
 | `evaluateAmountSum(value)` | Returns `{ ok: true, amount: "32.14" }` or `{ ok: false, reason: "incomplete" \| "invalid" \| "tooLarge" \| "tooManyTerms" }`. Integer cents only. `incomplete` = would become valid with more typing (trailing operator, trailing dot). |
 | `sanitizeAmountInput(raw)` | Extended: strips spaces; applies the existing comma-to-dot rule **per amount** when sums are allowed. |
 | `toggleAmountSign(value)` | Extended: flips the last amount's operator when the value is a sum (§2.1). |
-| `appendSumOperator(value)` | Appends `+` unless the value is empty or ends with `+`, `-` or `.`. |
+| `appendSumOperator(value, operator = "+")` | Appends `+` or `-` after an amount; replaces a trailing operator; returns the value unchanged when it is empty, a lone `-` or ends with `.`. |
 | `classifyAmount(value, required, { allowSum })` | With `allowSum`, a complete valid sum is `"ok"`, a partial one `"incomplete"`, anything else `"invalid"`. Without it, behavior is unchanged. |
 
 No helper ever converts an amount through floating point.
@@ -83,7 +83,7 @@ No helper ever converts an amount through floating point.
 
 | Layer | Responsibility |
 | --- | --- |
-| `AmountInput` | New optional prop `allowSum?: boolean` (default `false`). When on: renders the **+** button, shows the `= result` hint while the sum is complete, replaces the value with the result on blur. When off, the component is byte-for-byte the current behavior. |
+| `AmountInput` | New optional prop `allowSum?: boolean` (default `false`). When on: renders the **+** and **−** buttons, shows the `= result` hint while the sum is complete, replaces the value with the result on blur. When off, the component is byte-for-byte the current behavior. |
 | `actuals-screen.tsx` | Passes `allowSum` to the add and edit `AmountInput`. Both submit handlers call `evaluateAmountSum` on `draftAmount` before building the payload; on success they send (and set) the result; on failure they keep the form open and show the format hint. |
 | Server action / service / repository | **No change.** |
 
@@ -94,6 +94,7 @@ No helper ever converts an amount through floating point.
 | Key | en | es |
 | --- | --- | --- |
 | `amountInput.addTerm` | Sum another amount | Sumar otro importe |
+| `amountInput.subtractTerm` | Subtract an amount | Restar un importe |
 | `amountInput.sumResult` | = {amount} | = {amount} |
 | `amountInput.sumApplied` | {expression} = {amount} | {expression} = {amount} |
 | `validation.amountSumFormat` | Use amounts like 15.14+17.00 (dot decimal, at most 20 amounts). | Usa importes como 15.14+17.00 (punto decimal, 20 importes como máximo). |
@@ -114,7 +115,7 @@ Mapped PRD §15 scenarios: **#126 – #132**.
 4. `15.14+` and `15.14+17.` are `incomplete`; `15.14++2`, `+3`, `1.234+1`, `abc+1` are `invalid` (**#129**).
 5. `999999999999.99+0.01` is `tooLarge`; 21 amounts is `tooManyTerms` (**#129**).
 6. `toggleAmountSign('15.14+17')` → `15.14-17` → `15.14+17`; on `15.14` → `-15.14` (unchanged single-amount behavior) (**#131**).
-7. `appendSumOperator` on `''`, `15.14+`, `15.` returns the value unchanged; on `15.14` returns `15.14+` (**#131**).
+7. `appendSumOperator` on `''`, `-`, `15.` returns the value unchanged; on `15.14` returns `15.14+`; with `-` on `25` returns `25-`; on `15.14+` with `-` returns `15.14-` (**#131**).
 8. Without `allowSum`, `classifyAmount('15.14+17.00', true)` is `invalid` and every existing amount-input test stays green (**#132**).
 
 ### E2E (Playwright) — `tests/e2e/actual-amount-sum.spec.ts`
@@ -123,9 +124,9 @@ Mapped PRD §15 scenarios: **#126 – #132**.
 10. Edit an existing ticket of `15.14`: append `+17.00`, save → the same row (same id) shows `32.14`; no second row (**#130**).
 11. Type `15.14+17` → while typing, the hint shows `= 32.14`; tab out → the field shows `32.14` (**#126**).
 12. Type `15.14+` and press Save → nothing is saved; the sum hint shows (**#129**).
-13. On a phone viewport: type `20`, tap **+**, type `5.5`, tap **±** → field `20-5.5`; save → `14.50` (**#131**).
-14. The income, reserved-line and template amount fields show no **+** button and reject `1+1` as before (**#132**).
-15. Spanish locale: the **+** button label is "Sumar otro importe".
+13. On a phone viewport: type `20`, tap **+**, type `5.5`, tap **±** → field `20-5.5`; save → `14.50`. Type `25`, tap **−**, type `4` → `= 21.00`; save → `21.00` (**#131**). On a keyboard, typing `25-4` saves `21.00` on add and `10.00-4` saves `6.00` on edit (**#127**).
+14. The income, reserved-line and template amount fields show no **+** / **−** buttons and reject `1+1` as before (**#132**).
+15. Spanish locale: the **+** / **−** button labels are "Sumar otro importe" / "Restar un importe".
 
 ### Quality
 

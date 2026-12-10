@@ -30,6 +30,7 @@ describe("evaluateAmountSum", () => {
   });
 
   it.each([
+    ["25-4", "21.00"],
     ["20.00-5.50", "14.50"],
     ["-5+2", "-3.00"],
     ["5.00-5.00", "0.00"],
@@ -122,13 +123,28 @@ describe("toggleAmountSign with sums (#131)", () => {
 });
 
 describe("appendSumOperator (#131)", () => {
-  it.each(["", "15.14+", "15.14-", "15.", "-"])("leaves %s unchanged", (value) => {
+  it.each(["", "15.", "-"])("leaves %s unchanged", (value) => {
     expect(appendSumOperator(value)).toBe(value);
+    expect(appendSumOperator(value, "-")).toBe(value);
   });
 
   it("appends + after an amount", () => {
     expect(appendSumOperator("15.14")).toBe("15.14+");
     expect(appendSumOperator("20")).toBe("20+");
+  });
+
+  it("appends - after an amount, so a phone can type 25-4", () => {
+    expect(appendSumOperator("25", "-")).toBe("25-");
+    expect(evaluateAmountSum(`${appendSumOperator("25", "-")}4`)).toEqual({
+      ok: true,
+      amount: "21.00",
+    });
+  });
+
+  it("replaces a trailing operator instead of doubling it", () => {
+    expect(appendSumOperator("15.14+", "-")).toBe("15.14-");
+    expect(appendSumOperator("15.14-")).toBe("15.14+");
+    expect(appendSumOperator("15.14+")).toBe("15.14+");
   });
 });
 

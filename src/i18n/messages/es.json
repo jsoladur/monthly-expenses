@@ -66,6 +66,7 @@
   "amountInput": {
     "toggleSign": "Cambiar entre positivo y negativo",
     "addTerm": "Sumar otro importe",
+    "subtractTerm": "Restar un importe",
     "sumResult": "= {amount}",
     "sumApplied": "{expression} = {amount}"
   },

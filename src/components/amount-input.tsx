@@ -30,8 +30,8 @@ import {
 //
 // `allowSum` (UC-35, PRD C35) — actual expenses only: the field also accepts
 // a sum such as `15.14+17.00`. A `= 32.14` hint shows while the sum is
-// complete, blur replaces the sum with its result, and a `+` button appends
-// an operator (phone decimal keypads have no plus key). After blur the hint
+// complete, blur replaces the sum with its result, and `+` / `−` buttons append
+// an operator (phone decimal keypads have no plus or minus key). After blur the hint
 // line keeps showing the sum that produced the value (`15.14+17 = 32.14`). On a sum, ± flips the
 // sign of the last amount. The form still submits one amount; callers run
 // `resolveSubmittedAmount` before calling their action.
@@ -89,8 +89,8 @@ export function AmountInput({
     onChange(toggleAmountSign(value, options));
   };
 
-  const handleAddTerm = () => {
-    onChange(appendSumOperator(value));
+  const handleAppend = (operator: "+" | "-") => () => {
+    onChange(appendSumOperator(value, operator));
   };
 
   return (
@@ -152,10 +152,25 @@ export function AmountInput({
             aria-label={tAmount("addTerm")}
             title={tAmount("addTerm")}
             onMouseDown={(event) => event.preventDefault()}
-            onClick={handleAddTerm}
+            onClick={handleAppend("+")}
             className="shrink-0 cursor-pointer text-base"
           >
             +
+          </Button>
+        )}
+        {allowSum && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            disabled={disabled}
+            aria-label={tAmount("subtractTerm")}
+            title={tAmount("subtractTerm")}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={handleAppend("-")}
+            className="shrink-0 cursor-pointer text-base"
+          >
+            −
           </Button>
         )}
       </div>

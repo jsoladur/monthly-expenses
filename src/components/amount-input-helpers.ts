@@ -147,10 +147,16 @@ export function evaluateAmountSum(value: string): AmountSumResult {
   return { ok: true, amount: formatCents(total) };
 }
 
-/** The `+` button: append an operator unless the value cannot take one yet. */
-export function appendSumOperator(value: string): string {
-  if (value === "" || /[+\-.]$/.test(value)) return value;
-  return `${value}+`;
+/**
+ * The `+` and `−` buttons (phone decimal keypads have neither key). Appends the
+ * operator after an amount; right after another operator it replaces it (a
+ * mistaken tap is fixed by tapping the other button). Nothing happens on an
+ * empty value, a lone `-` or a trailing dot.
+ */
+export function appendSumOperator(value: string, operator: "+" | "-" = "+"): string {
+  if (value === "" || value === "-" || value.endsWith(".")) return value;
+  if (/[+-]$/.test(value)) return `${value.slice(0, -1)}${operator}`;
+  return `${value}${operator}`;
 }
 
 /**

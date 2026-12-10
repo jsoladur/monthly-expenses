@@ -66,6 +66,7 @@
   "amountInput": {
     "toggleSign": "Switch between positive and negative",
     "addTerm": "Sum another amount",
+    "subtractTerm": "Subtract an amount",
     "sumResult": "= {amount}",
     "sumApplied": "{expression} = {amount}"
   },
