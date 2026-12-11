@@ -1,0 +1,127 @@
+# Plan — Re-implement the UI with Liquid Glass UI
+
+> **Status:** DRAFT, waiting for Product Owner decisions (§2). Nothing is implemented yet.
+> **Scope:** visual layer only. Behavior (PRD), data, server actions, services, repositories, i18n keys and routes stay as they are. Every PRD §15 scenario that is green today must stay green.
+> **Library:** Liquid Glass UI — https://liquidglass.onemorethink.dev · source https://github.com/bilalgursen/liquid-glass · MIT.
+
+---
+
+## 1. What the library is (facts that shape the plan)
+
+- **Shipped as copied source files, not as an npm package.** Install with `npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/<item>.json`, or copy `src/components/liquid-glass/` from GitHub. The files go into `src/components/liquid-glass/`, and the author's rule is **never edit them**. You customize them only through props, `className` (`bg-*`, `text-*`, width, position) and the `--glass-tint` CSS variable.
+- **Requirements:** React 19, Tailwind v4 and an `@/` alias. We already have all three: React 19.2.8, Tailwind 4, and `@/*` pointing to `./src/*`. Every file starts with `"use client"`.
+- **Rendering:** one shared WebGL2 canvas draws every glass surface, so there is one GL context per page and not one per component. Without WebGL2, or before the first frame, each component shows a plain CSS look. Reduced motion freezes the glass. The author says not to add our own fallbacks, dark-mode switches or motion guards.
+- **New dependency:** the behavioral components need `@ui-sdk/core` and `@ui-sdk/react`, pinned at `0.1.0-beta.13`. They are in **beta**. Card, badge, action button and slide-to-confirm need nothing extra. The kit uses no `radix` or `next/*` imports.
+- **No icons ship with it.** Any inline-SVG set works, so we keep `lucide-react`.
+- **Design rules the kit imposes:**
+  - Glass goes on controls; panels stay plain.
+  - A row of controls is 40 px or 48 px tall, with one `size` for the whole row.
+  - Glass buttons need at least 8 px between them, or they melt into one body.
+  - Clear glass needs a backdrop to bend. On flat surfaces, use `material="tinted"` with a `bg-*` class.
+  - `GlassSelect` and `GlassSearch` are always 48 px tall.
+  - Dialog panes never scroll; their content scrolls in a child element.
+  - Destructive confirmations follow Apple's alert rules: Cancel first, the main action last, and the main action `solid`.
+- **Some text has English defaults that we must pass in translated:** `clearLabel` on `GlassInput`, `labels` and `title` on `GlassToaster`, and `locale` on `GlassDateReel`.
+
+### Component catalogue
+
+Each component is named after one verb that describes what it does.
+
+| Verb | Component | Verb | Component |
+| --- | --- | --- | --- |
+| Press | `GlassButton` (`asChild` for `<Link>`) | Unfold | `GlassPopover` |
+| Merge | `GlassActionButton` (async, one per screen) | Grow | `GlassMenu` (radio/checkbox items, submenus) |
+| Travel | `GlassTabs` / `GlassLens` | Rise | `GlassDialog` (`alert`, `createConfirm()`) |
+| Flow | `GlassBadge` (one word, 64 px) | Part | `GlassAccordion` |
+| Drag | `GlassSlideToConfirm` | Arrive | `GlassToaster` + `toast()` |
+| Hold | `GlassCard` (small card over colour) | Spin | `GlassDateReel` |
+| Share | `GlassButtonGroup` (toolbar) | Slide / Flip / Tick | `RangeSlider` / `Switch` / `Checkbox` |
+| Open | `GlassDropdownMenu` | Find / Type / Stretch | `GlassSearch` / `GlassInput` / `GlassSelect` |
+
+---
+
+## 2. Decisions needed from the Product Owner (blocking)
+
+The repo rules forbid new libraries and visual styles without a PO decision (docs/README precedence rule 4, ARCH §10).
+
+| # | Decision | Recommendation |
+| --- | --- | --- |
+| D1 | Accept `@ui-sdk/core` and `@ui-sdk/react` (beta, pinned) plus the copied kit as **ADR-13**, layered on ADR-9 (Tailwind + shadcn). `@base-ui/react` stays only where the kit has no equivalent. | Accept, with the version pinned and the kit's commit SHA recorded. |
+| D2 | **Create forms:** AGENTS.md requires a bottom-sheet `Drawer` for "New …" (PO decision 2026-11-27). The kit has no drawer or sheet. | **Keep the Base UI `Drawer` as a plain frosted panel and use glass controls inside it.** This matches the kit's "plain panels, glass controls" rule and keeps the mobile-first sheet. The alternative is `GlassDialog`, which would change the PO rule and the UX. |
+| D3 | **STYLE-GUIDE v2:** brand palette kept, plus an app background that gives clear glass something to bend (a subtle brand mesh in light and dark), tinted glass for primary and destructive actions, and the kit's row heights and spacing. The current rule is "one gradient per screen". | Add a low-contrast background mesh token. Keep the potential-savings hero as the only saturated gradient and put a `GlassCard` on it. |
+| D4 | Confirmations for hard deletes (delete month, template hard delete, actuals): keep a dialog (`GlassDialog alert`), or switch to `GlassSlideToConfirm`? | Keep the dialog. It matches "functionality is the same" and keeps the e2e flows. |
+| D5 | Tracking: one umbrella slice **UC-36 "Liquid Glass UI"** (no PRD change, no schema change), split into the sub-slices in §4, each its own commit, changelog entry and status row. | Yes. |
+| D6 | Network: `liquidglass.onemorethink.dev` (the docs and the shadcn registry) is not on this cloud environment's allowlist. | Copy the files from GitHub at a pinned commit, which the author allows. Or allow the host for `shadcn add`. |
+
+---
+
+## 3. Strategy
+
+1. **Adapter layer, not a rewrite of every screen.** Screens keep importing `@/components/ui/*`, which is our own code. We point those adapters at the glass components:
+   - `ui/button.tsx` (24 importers) → `GlassButton`
+   - `ui/icon-button.tsx` (9 importers) → icon-only `GlassButton` (`w-10 !px-0`, `aria-label`)
+   - `ui/collapsible.tsx` (7 importers) → `GlassAccordion` (`variant="tiles"`) or a plain disclosure where it is a layout box
+   - `ui/drawer.tsx` (8 importers) → stays Base UI, restyled as a frosted plain panel (D2)
+
+   We add the new adapters `ui/select.tsx`, `ui/input.tsx`, `ui/checkbox.tsx`, `ui/switch.tsx`, `ui/menu.tsx`, `ui/confirm.tsx` and `ui/tabs.tsx`. The kit files in `src/components/liquid-glass/` are never edited.
+2. **Server and client boundary:** RSC pages stay RSC. Glass components are client leaves, mostly already inside our `*-screen.tsx` client components. `GlassButton asChild` wraps `next-intl`'s `<Link>` so navigation still prefetches.
+3. **i18n:** every string the kit shows comes from `next-intl` (`clearLabel`, toaster labels, `aria-label` on icon buttons and toolbars). The `en` and `es` keys are added under a `glass.*` namespace.
+4. **Money input is untouched in behavior.** `AmountInput` keeps its dot-decimal parsing, `inputMode="decimal"` and the UC-35 expression evaluation. Only the field shell becomes `GlassInput` (`start`/`end` slots for the currency). Validation messages use `GlassInputError`.
+5. **Feature-flag-free, incremental.** Each sub-slice ships a fully working app. Old and new controls can coexist while the work is in progress.
+
+---
+
+## 4. Work breakdown (sub-slices of UC-36)
+
+| Slice | Content | Notes / risk |
+| --- | --- | --- |
+| **36a Spike** (½–1 day) | Copy the kit at a pinned SHA. Add the `@ui-sdk/*` pins. Render one `GlassButton`, `GlassSelect` and `GlassDialog` on one page. | Prove 7 things. (1) `next build --webpack` works. (2) No SSR crash: the engine touches `window`/`document`, so check that nothing runs at module scope. (3) `tsc --noEmit` is clean under our `tsconfig`; the kit is authored with TS 7. (4) ESLint is clean or `src/components/liquid-glass/**` is ignored. (5) Measure the bundle size against the Serwist precache. (6) Playwright headless Chromium renders, at least through the CSS fallback. (7) No CSP blocks. **Go/no-go gate.** |
+| **36b Foundation** | Background mesh plus glass tokens in `globals.css` (light and dark, following `theme-provider`). STYLE-GUIDE v2. ADR-13. Adapters: `Button`, `IconButton`. Add `GlassToaster` at the root, but don't use it yet. | Clear glass over a flat `offwhite` or `#0B1526` background reads as a grey pill, so the background must ship first. |
+| **36c Shell & navigation** | `app-shell` top bar and nav, `month-workspace-tabs` → `GlassTabs`, `profile-menu` → `GlassMenu`, `workspace-switcher` and `language-switcher` → `GlassSelect` or a `GlassMenu` radio group, `month-actions-menu` → `GlassDropdownMenu`, `pwa-install-prompt`. | `mobile-shell.spec.ts`, `i18n.spec.ts`, `workspaces.spec.ts` |
+| **36d Form primitives** | 26 native `<select>` (14 files) → `GlassSelect`. 37 `<input>` → `GlassInput`. 11 checkboxes → `Checkbox`, or `Switch` for settings that take effect at once (`settings-form`, `counts_as_savings`). `amount-input`. `name-autocomplete`: keep our logic and render the list with `GlassPopup`. | Rows with a select become 48 px rows, so buttons in those rows take `lg`. e2e: 7 `selectOption` and 6 `check` calls must become role-based (`getByRole('combobox')` → `getByRole('option')`). The 63 `.fill` calls should keep working if `GlassInput` renders a real `<input>`; verify this in 36a. |
+| **36e Sheets & dialogs** | `create-drawer`, `move-actual-drawer`, `pass-to-upcoming-month-drawer`, `export-expenses-drawer`, `align-months-drawer`, `remove-copies-drawer` → frosted panel with glass controls. Base UI `alert-dialog` and the native `<dialog>` → `GlassDialog alert` / `createConfirm()`, with Cancel first and the main action last. | Excel export (UC-19) could use `GlassActionButton` with the real promise, but only one per screen. |
+| **36f Month workspace** | Incomes, estimated/reserved lines, actuals, summary block (a `GlassCard` on the savings hero gradient), overspend badges (plain, because the text is longer than one word), annual reminder cards, estimate check, past-month banner, `swipe-action` rows (keep the gesture code; buttons inside become glass). | This is the densest screen and the most important for performance on low-end phones. `move-actual`, `pass-to-actual`, `actuals`, `summary`, `estimate-check` specs |
+| **36g Catalogs** | Categories, templates (`month-schedule` checkboxes, `end-month` selects), annuals. Inline edit stays inline (AGENTS.md). | `categories`, `templates`, `template-alignment`, `savings-categories` specs |
+| **36h Stats, history, search** | Stats screens: Recharts stays, the chart tooltip and range controls → `GlassTabs`, tables stay plain. History, and search (`GlassInput`; we don't use `GlassSearch` because its results list replaces ours and our search is a server query with filters). | `global-stats`, `search` specs |
+| **36i Workspaces, settings, sign-in, 403** | Ownership transfer, conversion, settings form (`Switch`), sign-in (`GlassButton` tinted). | |
+| **36j Hardening** | Axe accessibility pass (one tab stop per toolbar, labels on icon buttons). Dark and light, `en` and `es`. WebGL-off fallback (`--disable-webgl` run). Reduced motion. Lighthouse on mobile. Real-device check on iOS Safari and Android Chrome. Delete unused `@base-ui` parts. | Full Playwright suite green. `typecheck` and `lint` clean. |
+
+Each slice follows the AGENTS.md loop: flip the status, update the e2e specs first where selectors change, implement, add a `CHANGELOG.md` entry under `Changed`, and flip to DONE in the same commit.
+
+---
+
+## 5. Component mapping (current → glass)
+
+| Today | Glass | Keep plain because |
+| --- | --- | --- |
+| `ui/button` primary / secondary / destructive | `GlassButton` tinted `bg-[navy]` / clear / tinted `bg-[red]` | |
+| `ui/icon-button` | `GlassButton` icon-only, or `GlassButtonGroupItem` in toolbars | |
+| Native `<select>` | `GlassSelect` (`w-full` in forms) | |
+| `<input>` text / number / amount | `GlassInput` (+ `GlassInputError`) | |
+| `type="checkbox"` | `Checkbox` (lists, month schedule) / `Switch` (instant settings) | |
+| Base UI `menu` | `GlassMenu` / `GlassDropdownMenu` | |
+| Base UI `alert-dialog`, `<dialog>` | `GlassDialog alert` | |
+| Base UI `drawer` | — | The kit has no sheet (D2) |
+| Month tabs | `GlassTabs` | |
+| `ui/collapsible`, `<details>` | `GlassAccordion variant="tiles"` where it is Q&A-like (`stats-glossary`) | Row expanders inside lists stay plain |
+| Savings hero | `GlassCard` on the brand gradient | |
+| Status chips (one-off, committed, overspend) | `GlassBadge` only for one word ("Annual") | Longer text stays a plain chip |
+| `<table>`, Recharts, `hover-tooltip`, `swipe-action` | — | Not glass controls |
+| *(new)* success feedback | `GlassToaster` — optional, only where the PRD already shows a message | |
+
+---
+
+## 6. Risks
+
+1. **Beta dependency (`@ui-sdk` 0.1.0-beta).** Pin the exact versions, record the kit SHA, and update deliberately.
+2. **Performance on dense mobile screens.** The month page has many controls on one shared WebGL canvas. The 36a and 36f gates measure frame time. The mitigation is tinted or plain controls in long lists and glass on the chrome and primary actions.
+3. **E2E churn.** 343 `getByRole` calls are robust to restyling. The fragile ones are the 7 `selectOption`, the 6 `check` and some `locator(...)` CSS selectors. We budget spec updates per slice and change no PRD scenario.
+4. **"Never edit kit files" vs. our lint, typecheck and strict settings.** Exclude the folder from lint if needed. If `tsc` fails inside the kit, we stop and report rather than patch it.
+5. **Brand fidelity.** Glass tone comes from CSS, so the palette tokens still drive it. The mandated font stack stays.
+6. **Accessibility.** The kit is built on UI SDK primitives with keyboard support. We verify it with axe and keyboard-only passes.
+
+---
+
+## 7. Estimate
+
+About 8–12 working days for one developer or agent: spike 1, foundation 1, shell 1, form primitives 2, sheets and dialogs 1, month workspace 2, catalogs 1, stats/search/workspaces/settings 1–2, hardening 1. This assumes the 36a spike passes.
