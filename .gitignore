@@ -106,3 +106,7 @@ $RECYCLE.BIN/
 
 # misc
 *.pem
+
+
+# local GitHub release helper (gh; not part of the app)
+/scripts/create-releases.sh
