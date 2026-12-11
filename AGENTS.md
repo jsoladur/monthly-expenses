@@ -65,4 +65,36 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - One bullet per notable change, written for humans, referencing the use-case id — e.g. `- Month creation with one-time clone of active templates (UC-06).`
 - Every `DONE` flip in `docs/IMPLEMENTATION-STATUS.md` requires at least one entry in the same commit. Fixes and changes between slices also get entries.
 - Do NOT dump git logs into the changelog — curate entries that describe the noteworthy difference, not each commit.
-- **Releases:** only the Product Owner cuts a release. When asked, move the `[Unreleased]` entries under a new `## [x.y.z] - YYYY-MM-DD` heading (Semantic Versioning, ISO 8601 date), newest version first, and leave an empty `[Unreleased]` on top. Never create a version section on your own.
+- **Releases:** only the Product Owner cuts a release. When asked, move the `[Unreleased]` entries under a new `## [x.y.z] - YYYY-MM-DD` heading (Semantic Versioning, ISO 8601 date), newest version first, and leave an empty `[Unreleased]` on top. Never create a version section on your own. The full release procedure is §6.
+
+## 6. Releasing a new version (only when the Product Owner asks)
+
+Releases are cut from `main` by pushing a `vX.Y.Z` tag. The CI workflow `.github/workflows/main.yml` (`monthly-expenses-ci (main)`) runs on every push to `main` and on `v*` tags: it runs the tests, builds the Docker image and pushes it to Docker Hub as `latest` and `<version>`. Every tag also gets a GitHub release whose notes are that version's changelog section.
+
+1. **Pick the version** (Semantic Versioning): a patch (`x.y.Z`) for fixes and small adjustments, a minor (`x.Y.0`) for a new use case or feature. A major needs the Product Owner's say-so.
+2. **Check the change.** Run `npx tsc --noEmit -p .` and `npx eslint .`, plus the Vitest and Playwright specs the change touches. Let the Product Owner try it on localhost first when they ask to.
+3. **Changelog.** In `CHANGELOG.md`, add a `## [x.y.z] - YYYY-MM-DD` section right under `## [Unreleased]`. Either move the `[Unreleased]` entries into it or write the entries for this change, grouped per §5. Leave `[Unreleased]` empty on top.
+4. **Bump** `"version"` in `package.json` to `x.y.z` (for example `npm version x.y.z --no-git-tag-version`). The lockfile is `pnpm-lock.yaml`, which does not store the app version, so leave it alone.
+5. **Commit on `main`:** stage only the release's files. Never stage `.claude/` or local helpers. Use one of these messages:
+   - `chore: release vX.Y.Z` when the release only carries work already on `main`;
+   - `fix: <what>, bump to vX.Y.Z` (or `feat: …`) when the fix ships in the same commit.
+
+   End the message with the usual `Co-Authored-By` line.
+6. **Tag and push:** use a lightweight tag on that commit. Push the branch first, then the tag:
+   ```bash
+   git tag vX.Y.Z
+   git push origin main
+   git push origin vX.Y.Z
+   ```
+7. **Watch CI** for the tag until the image is pushed:
+   ```bash
+   gh run list --workflow main.yml --branch vX.Y.Z --limit 1
+   gh run watch <run-id> --exit-status
+   ```
+   If it fails, read `gh run view <run-id> --log-failed`, fix it on `main` and release a new patch version. Never move or re-push a tag that is already published.
+8. **Create the GitHub release.** Name it `vX.Y.Z`, point it at the tag, and use the changelog section as the notes, without its `## [x.y.z]` heading. It becomes the latest release:
+   ```bash
+   awk -v want="## [X.Y.Z]" 'index($0, want) == 1 { on = 1; next } on && /^## \[/ { exit } on { print }' CHANGELOG.md > /tmp/notes.md
+   gh release create vX.Y.Z --title vX.Y.Z --notes-file /tmp/notes.md --verify-tag --latest
+   ```
+9. **Report back:** give the version, the commit, the CI run result, the Docker tags pushed and the release URL.

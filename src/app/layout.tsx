@@ -47,6 +47,10 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
+  // The on-screen keyboard shrinks the layout viewport (Chrome/Android), so
+  // bottom sheets anchored to `bottom: 0` stay above it — also after the user
+  // switches apps and comes back with the keyboard open.
+  interactiveWidget: "resizes-content",
 };
 
 export default async function RootLayout({

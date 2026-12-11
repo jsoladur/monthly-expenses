@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-11
+
+### Fixed
+- Sheets that slide up from the bottom (such as "New expense ticket") no longer end up behind the phone keyboard: they now stay above it, also after switching to another app and coming back with the keyboard open, and the field being typed in stays in view.
+
+### Changed
+- `AGENTS.md` now documents the full release procedure: changelog, version bump, tag, CI check and GitHub release.
+
 ## [0.22.0] - 2026-12-10
 
 ### Added
