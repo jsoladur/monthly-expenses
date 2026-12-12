@@ -65,16 +65,16 @@ export function MonthActionsMenu({
         <Menu.Trigger
           aria-label={t("actions")}
           title={t("actions")}
-          className="text-muted-foreground hover:text-foreground hover:bg-muted data-popup-open:bg-muted data-popup-open:text-foreground focus-visible:ring-ring/50 inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg outline-none transition-colors focus-visible:ring-3"
+          className="bg-card text-primary focus-visible:ring-ring/50 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.08)] outline-none transition-transform active:scale-95 focus-visible:ring-3"
         >
-          <MoreHorizontal className="size-5" aria-hidden />
+          <MoreHorizontal className="size-6" aria-hidden />
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner className="z-50 outline-none" side="bottom" align="end" sideOffset={6}>
             <Menu.Popup className="bg-popover text-popover-foreground min-w-48 origin-(--transform-origin) rounded-lg border p-1 shadow-lg outline-none transition-[scale,opacity] duration-100 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
               <Menu.Item
                 onClick={() => setOpen(true)}
-                className="text-destructive data-highlighted:bg-destructive/10 flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium outline-none select-none"
+                className="text-destructive data-highlighted:bg-destructive/10 flex cursor-pointer items-center gap-2 min-h-11 rounded-xl px-3 py-2 text-[17px] outline-none select-none"
               >
                 <Trash2 className="size-4" aria-hidden />
                 {t("menu")}

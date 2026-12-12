@@ -78,7 +78,7 @@ export default async function WorkspacesPage({
           </CreateDrawer>
         </div>
 
-        <ul className="flex flex-col gap-2">
+        <ul className="ios-list">
           {workspaces.map((w) => {
             const label = w.kind === "private" ? t("privateLabel") : (w.name ?? "");
             const meta = (

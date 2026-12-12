@@ -224,16 +224,16 @@ Contrast ratios computed for this palette: white-on-navy 11.27:1 (AAA), ink-on-w
 
 ---
 
-## 9. Liquid Glass (v2, UC-36 / ADR-13)
+## 9. iOS look with Liquid Glass (v2, UC-36 / ADR-13, PO 2026-12-12)
 
-The kit lives in `src/components/liquid-glass/` and is **never edited**. Screens import our adapters in `src/components/ui/*`, never the kit directly (exception: one-off kit parts an adapter does not cover yet, such as `AppToaster`).
+The app looks like an iOS 26 app. The kit lives in `src/components/liquid-glass/` and is **never edited**; screens import our adapters in `src/components/ui/*`.
 
-- **Glass on controls, panels plain.** Buttons, icon buttons, selects, inputs, tabs, menus and dialogs become glass as the UC-36 slices land. Cards, list rows, tables, charts and the bottom-sheet `Drawer` stay plain surfaces (`bg-card`). Never put glass on a whole section.
-- **Background mesh.** Every page sits on `--app-mesh` (`globals.css`): two or three soft radial blobs of brand `sky`, `teal` and `green` (light) or `blue`, `teal` and `navy` (dark) over `--background`. It is drawn once, fixed, behind `<body>`. It is low-contrast on purpose: clear glass needs colour to bend, but the savings hero stays the loudest element and the only saturated gradient. Do not add per-screen backgrounds.
-- **Materials.** `clear` glass bends the mesh behind it (secondary and neutral actions). `tinted` glass takes its colour from a `bg-*` class: `bg-primary` for the main action, `bg-destructive` for hard deletes. Never colour clear glass with `bg-*`.
-- **Row heights.** One height per row of controls: 40px (`md`, the default) or 48px (`lg`). Our 44px touch target (`h-11`) maps to 48px glass; the `Button` adapter does this for you. Icon-only buttons are square: 32px in dense rows, 48px when a 44px target is asked (`size-11`).
-- **Spacing.** At least 8px (`gap-2`) between glass controls, or they melt into one body. Related actions that should share one body use `GlassButtonGroup` (later slices).
-- **Dark mode.** The kit reads the brightness behind each control and picks its own tone; do not add `dark:` overrides on glass. Only the mesh and the `bg-*` tints change per theme.
-- **Translations.** Every word the kit would show in English by default is passed in from `next-intl` (`glass.*` keys): `clearLabel` on inputs, the toaster's `title` and `labels`, `aria-label` on icon buttons.
-- **Confirmations.** Destructive alerts keep Cancel first and the main action last, `solid`, in red (later slice 36e).
-- **Fallback.** Without WebGL2, or before the first frame, each control shows the kit's CSS frosted look. Do not add our own fallback, motion guard or blur.
+- **Surfaces.** Pages sit on the iOS grouped background (`bg-background`: `#F2F2F7` light, black dark). Content is in white (`#1C1C1E` dark) cards and grouped lists without borders. No background mesh, no per-screen backgrounds; the savings hero is the only gradient.
+- **Glass where iOS has it.** The phone top-bar buttons, the floating tab bar, menus (blurred, translucent) and tinted main actions. Never on cards, rows or sheets.
+- **Type.** The system font. Large title 34pt bold for every page's `h1` (automatic); rows 16–17pt; secondary lines 13pt in `text-muted-foreground`; section headers `ios-section-title` (13pt uppercase, grey).
+- **Lists.** A list of rows is `<ul className="ios-list">`: one rounded group, hairlines from the text. Money rows start with `CategoryBadge`, summary rows with `IconSquare`; a row that opens something ends with a grey `ChevronRight`.
+- **Controls.** Main action: `Button` (tinted glass in the tint colour). Secondary: `variant="outline"`/`"secondary"` (iOS gray capsule). Plain text actions: `variant="ghost"`/`"link"` (tint text). Row actions: `IconButton` (tint glyph, red when `destructive`). Choices between views: `SegmentedTrack` + `segmentClass`. Fields: the usual `border-input` input/select classes, which the iOS layer turns into filled 44pt fields.
+- **Navigation.** Pages that go back pass `back={{ href, label }}` to `AppShell`: on phones it becomes the round back button and the page's own text link is `hidden lg:flex`. The top bar shows the page title small once the large title scrolls away; nothing to do per page.
+- **Sheets.** `Drawer` is an iOS sheet: floating 8pt in, 36pt corners, grabber, centred title. "New …" forms still open in it; editing stays inline.
+- **Dark mode.** Use the tokens; the glass picks its own tone. Do not add `dark:` overrides on glass.
+- **Translations.** Every word the kit would show in English is passed in from `next-intl` (`glass.*` keys).

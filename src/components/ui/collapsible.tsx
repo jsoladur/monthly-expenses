@@ -18,35 +18,37 @@ export function Collapsible({
 }) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
-  const variantClasses = variant === "warning"
-    ? "border-warning/30 bg-warning/5"
-    : "border-border bg-card";
-
+  // UC-36 iOS look: an iOS section that folds. The header is the section's
+  // small uppercase title with a chevron; the content (usually a grouped list)
+  // sits under it on the page background.
   return (
-    <div className={`rounded-lg border ${variantClasses}`}>
+    <div className="flex flex-col">
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium transition-colors hover:bg-accent/50"
+        className={`flex min-h-11 w-full items-center justify-between gap-2 px-4 text-left text-[13px] tracking-[0.02em] uppercase transition-opacity active:opacity-60 ${
+          variant === "warning" ? "text-warning" : "text-muted-foreground"
+        }`}
         aria-expanded={isOpen}
       >
         <span className="flex items-center gap-2">
           {title}
           {count !== undefined && (
-            <span className={`rounded-full px-2 py-0.5 text-xs ${
+            <span className={`rounded-full px-2 py-0.5 text-xs normal-case ${
               variant === "warning"
                 ? "bg-warning/20 text-warning"
-                : "bg-muted text-muted-foreground"
+                : "bg-[var(--ios-fill)] text-muted-foreground"
             }`}>
               {count}
             </span>
           )}
         </span>
         <ChevronDown
-          className={`text-muted-foreground size-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          className={`text-primary size-5 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          strokeWidth={2.4}
         />
       </button>
-      {isOpen && <div className={`border-t px-4 py-3 ${variant === "warning" ? "border-warning/30" : "border-border"}`}>{children}</div>}
+      {isOpen && <div className="pt-1">{children}</div>}
     </div>
   );
 }

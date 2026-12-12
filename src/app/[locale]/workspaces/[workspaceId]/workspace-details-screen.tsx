@@ -204,7 +204,7 @@ function MembersSection({
       <h2 id="members-title" className="text-lg font-semibold">
         {t("members.title")}
       </h2>
-      <ul className="flex flex-col gap-2">
+      <ul className="ios-list">
         {members.map((m) => {
           const label = memberLabel(m);
           const editable = canManage && m.role !== "owner" && m.userId !== viewerId;

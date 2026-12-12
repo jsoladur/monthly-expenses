@@ -143,7 +143,7 @@ export function SearchScreen({
                 {yearGroup.months.map((monthGroup) => (
                   <div key={monthGroup.month} className="flex flex-col gap-2">
                     <h4 className="text-lg">{monthName(locale, monthGroup.month)}</h4>
-                    <ul className="flex flex-col gap-2">
+                    <ul className="ios-list">
                       {monthGroup.hits.map((hit) => (
                         <li key={hit.id}>
                           <SearchHitRow

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - New Liquid Glass look, first step (UC-36): every page sits on a soft brand-coloured background, and buttons and icon buttons are now glass, navy for the main action, red for deletes and clear glass for the rest, in light and dark mode. Nothing else about how the app works has changed.
+- The whole app now looks and feels like an iOS app (UC-36): iPhone system font and colours, large page titles that shrink into the top bar as you scroll, a round back button, a floating glass tab bar, rounded grouped lists with a coloured badge per category, iOS segmented controls on the month page, calmer row icons and sheets that float above the page. Light and dark mode. How the app works has not changed.
 
 ## [0.22.2] - 2026-12-12
 

@@ -79,7 +79,7 @@ export function CategoriesScreen({
           {t(emptyKey)}
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="ios-list">
           {rows.map((row) => (
             <CategoryRow key={row.id} category={row} kind={kind} canManage={canManage} />
           ))}

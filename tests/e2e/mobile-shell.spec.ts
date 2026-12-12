@@ -80,8 +80,10 @@ test.describe("iPhone app shell", () => {
     const menu = page.getByTestId("profile-menu");
     await expect(menu.getByRole("button", { name: "Sign out" })).toBeVisible();
 
-    // Tap a plain heading — no click handler, no cursor:pointer.
-    await page.getByRole("heading", { level: 1 }).tap();
+    // Tap plain page space below the menu — no click handler, no
+    // cursor:pointer. (UC-36: the open menu now covers the large title.)
+    const vp = page.viewportSize()!;
+    await page.touchscreen.tap(12, Math.round(vp.height * 0.7));
     await expect(menu).toBeHidden();
   });
 

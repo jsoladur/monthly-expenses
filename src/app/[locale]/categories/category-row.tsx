@@ -1,5 +1,6 @@
 "use client";
 
+import { CategoryBadge } from "@/components/ui/category-badge";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { IconButton } from "@/components/ui/icon-button";
@@ -142,11 +143,12 @@ export function CategoryRow({
   return (
     <li
       className={
-        "bg-card flex items-center gap-2 rounded-md border p-3 " +
+        "bg-card flex min-h-[3.25rem] items-center gap-3 rounded-md border px-4 py-2 " +
         (category.active ? "" : "opacity-60")
       }
     >
-      <span className="flex-1 truncate text-sm">{category.name}</span>
+      <CategoryBadge name={category.name} />
+      <span className="flex-1 truncate text-base">{category.name}</span>
       {!category.active && (
         <span className="bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-xs">
           {t("expense.inactive")}

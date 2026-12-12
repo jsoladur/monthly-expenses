@@ -13,10 +13,12 @@ import {
   Tags,
   DollarSign,
   MoreHorizontal,
+  ChevronLeft,
   Users,
 } from "lucide-react";
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { GlassCard } from "@/components/liquid-glass";
+import { useEffect, useState, type ReactNode } from "react";
 import { ProfileMenu } from "./profile-menu";
 import { WorkspaceSwitcher, type SwitcherWorkspace } from "./workspace-switcher";
 import {
@@ -36,6 +38,12 @@ export interface AppShellProps {
   displayName?: string | null;
   avatarUrl?: string | null;
   signOutAction: () => Promise<void>;
+  /**
+   * UC-36 iOS look: the page's way back (e.g. a month back to Home). On phones
+   * it is the round back button of the top bar; the page keeps its own text
+   * link for desktop only (`lg:` and up).
+   */
+  back?: { href: string; label: string };
 }
 
 /**
@@ -109,17 +117,41 @@ function isMoreActive(pathname: string): boolean {
 }
 
 function navClass(active: boolean, extra = ""): string {
-  return `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+  // iPad-style sidebar row: the selected row is filled with the tint colour.
+  return `flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-[15px] font-medium transition-colors ${
     active
-      ? "bg-sidebar-accent text-sidebar-primary"
-      : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+      ? "bg-primary text-primary-foreground"
+      : "text-sidebar-foreground hover:bg-sidebar-accent"
   } ${extra}`;
 }
 
 function mobileItemClass(active: boolean): string {
-  return `flex min-h-11 flex-1 flex-col items-center justify-center gap-1 py-3 text-xs font-medium transition-colors ${
-    active ? "text-primary" : "text-muted-foreground hover:text-foreground"
+  // One tab of the floating glass tab bar (iOS 26): icon over a 10pt label,
+  // the selected tab tinted and sitting on a soft fill.
+  return `relative z-10 flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[10px] leading-tight font-semibold transition-colors ${
+    active ? "bg-[var(--ios-fill)] text-primary" : "text-foreground"
   }`;
+}
+
+/** The page's large title (its h1), shown small in the top bar once it scrolls away. */
+function usePageTitle(pathname: string): { title: string; collapsed: boolean } {
+  const [title, setTitle] = useState("");
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    const h1 = document.querySelector("main h1");
+    /* eslint-disable react-hooks/set-state-in-effect -- mirrors the page's DOM */
+    setTitle(h1?.textContent?.trim() ?? "");
+    setCollapsed(false);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    if (!h1) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setCollapsed(!entry.isIntersecting),
+      { rootMargin: "-72px 0px 0px 0px" },
+    );
+    io.observe(h1);
+    return () => io.disconnect();
+  }, [pathname]);
+  return { title, collapsed };
 }
 
 export function AppShellClient({
@@ -128,11 +160,13 @@ export function AppShellClient({
   displayName,
   avatarUrl,
   signOutAction,
+  back,
   workspace,
 }: AppShellProps & { workspace: WorkspaceSwitcherInfo | null }) {
   const t = useTranslations("nav");
   const tApp = useTranslations("app");
   const pathname = usePathname();
+  const { title, collapsed } = usePageTitle(pathname);
   const wide = pathname.startsWith("/stats");
   // The header workspace picker (§4.12, PO decision 2026-11-27).
   const switcher = (tone: "bar" | "page") =>
@@ -143,7 +177,7 @@ export function AppShellClient({
   return (
     <div className="flex min-h-svh">
       <aside className="bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-sidebar-border lg:flex">
-        <div className="flex h-16 items-center gap-2 border-b border-sidebar-border px-4">
+        <div className="flex h-16 items-center gap-2 px-4">
           <Image
             src="/images/logo.png"
             alt={tApp("name")}
@@ -151,7 +185,7 @@ export function AppShellClient({
             height={32}
             className="rounded-lg"
           />
-          <span className="text-sidebar-foreground text-lg font-semibold">
+          <span className="text-sidebar-foreground text-[17px] font-bold">
             {tApp("name")}
           </span>
         </div>
@@ -175,14 +209,16 @@ export function AppShellClient({
       </aside>
 
       {/*
-        Mobile top bar. The page draws edge to edge (viewport-fit=cover) under a
-        translucent iOS status bar, so the bar pads itself down by the top safe
-        area: the profile button sits below the clock/Dynamic Island, where taps
-        reach the page. Navy in both themes so the white status-bar text stays
-        readable.
+        Mobile top bar (iOS 26 navigation bar). The page draws edge to edge
+        (viewport-fit=cover) under a translucent status bar, so the bar pads
+        itself down by the top safe area: its buttons sit below the clock /
+        Dynamic Island, where taps reach the page. No solid bar: round glass
+        buttons float over the content, and once the page's large title has
+        scrolled away a soft blur fades in behind them with the title small in
+        the middle.
       */}
       <header
-        className="bg-sidebar text-sidebar-foreground border-sidebar-border fixed inset-x-0 top-0 z-40 border-b lg:hidden"
+        className="pointer-events-none fixed inset-x-0 top-0 z-40 lg:hidden"
         style={{
           paddingTop: "env(safe-area-inset-top)",
           paddingLeft: "env(safe-area-inset-left)",
@@ -190,29 +226,53 @@ export function AppShellClient({
         }}
         data-testid="mobile-top-bar"
       >
-        <div className="flex h-14 items-center justify-between gap-3 pr-2 pl-4">
-          <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2">
-            <Image
-              src="/images/logo.png"
-              alt=""
-              width={28}
-              height={28}
-              className="shrink-0 rounded-md"
+        <div
+          aria-hidden
+          className="bg-background/90 absolute inset-x-0 top-0 h-[calc(100%+1rem)] backdrop-blur-xl backdrop-saturate-150 transition-opacity duration-300"
+          style={{
+            opacity: collapsed ? 1 : 0,
+            maskImage: "linear-gradient(to bottom, black 70%, transparent)",
+            WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent)",
+          }}
+        />
+        <div className="relative flex h-15 items-center gap-2 px-4">
+          <div className="pointer-events-auto flex min-w-11 shrink-0 items-center">
+            {back ? (
+              <Link
+                href={back.href}
+                aria-label={back.label}
+                data-testid="nav-back"
+                className="bg-card/75 text-foreground flex size-11 items-center justify-center rounded-full border border-black/5 shadow-[0_4px_16px_rgba(0,0,0,0.12)] backdrop-blur-xl backdrop-saturate-150 transition-transform active:scale-95 dark:border-white/15"
+              >
+                <ChevronLeft className="size-6" strokeWidth={2.4} aria-hidden />
+              </Link>
+            ) : (
+              <Link href="/" aria-label={tApp("name")} className="flex size-11 items-center justify-center">
+                <Image src="/images/logo.png" alt="" width={32} height={32} className="rounded-[0.55rem]" />
+              </Link>
+            )}
+          </div>
+          <span
+            aria-hidden
+            className="min-w-0 flex-1 truncate text-center text-[17px] font-semibold transition-opacity duration-300 first-letter:uppercase"
+            style={{ opacity: collapsed ? 1 : 0 }}
+          >
+            {title}
+          </span>
+          <div className="pointer-events-auto flex min-w-11 shrink-0 items-center justify-end gap-2">
+            {workspace && <div className="min-w-0">{switcher("bar")}</div>}
+            <ProfileMenu
+              variant="bar"
+              email={email}
+              displayName={displayName}
+              avatarUrl={avatarUrl}
+              signOutAction={signOutAction}
             />
-            <span className="truncate text-base font-semibold">{tApp("name")}</span>
-          </Link>
-          {workspace && <div className="ml-auto min-w-0">{switcher("bar")}</div>}
-          <ProfileMenu
-            variant="bar"
-            email={email}
-            displayName={displayName}
-            avatarUrl={avatarUrl}
-            signOutAction={signOutAction}
-          />
+          </div>
         </div>
       </header>
 
-      <main className="flex-1 pt-(--app-top-offset) pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-60">
+      <main className="flex-1 pt-(--app-top-offset) pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-60">
         <div
           className={`mx-auto w-full py-6 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] md:py-8 md:pr-[max(1.5rem,env(safe-area-inset-right))] md:pl-[max(1.5rem,env(safe-area-inset-left))] ${wide ? "max-w-6xl" : "max-w-4xl"}`}
         >
@@ -229,11 +289,13 @@ export function AppShellClient({
         </div>
       </main>
 
+      {/*
+        Floating glass tab bar (iOS 26). The nav itself is a transparent strip
+        flush with the screen bottom whose padding is exactly the home
+        indicator's safe area; the glass pill floats inside it.
+      */}
       <nav
-        // `after:` paints the bar colour below its edge: some iOS 26 releases
-        // place `bottom: 0` too high in home-screen web apps, which otherwise
-        // leaves a strip of page background under the bar.
-        className="bg-card border-border after:bg-card fixed inset-x-0 bottom-0 z-50 flex border-t after:absolute after:inset-x-0 after:top-full after:h-24 lg:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-50 lg:hidden"
         style={{
           paddingBottom: "env(safe-area-inset-bottom)",
           paddingLeft: "env(safe-area-inset-left)",
@@ -241,6 +303,8 @@ export function AppShellClient({
         }}
         data-testid="mobile-nav"
       >
+       <div className="px-3 pb-2">
+        <GlassCard live className="pointer-events-auto relative mx-auto flex h-[3.875rem] max-w-lg items-center gap-0.5 rounded-full px-1.5">
         {MOBILE_PRIMARY.map((item) => {
           const Icon = item.icon;
           const active = isActiveRoute(pathname, item.href);
@@ -252,7 +316,7 @@ export function AppShellClient({
               className={mobileItemClass(active)}
               aria-current={active ? "page" : undefined}
             >
-              <Icon className="size-5 shrink-0" />
+              <Icon className="size-[1.375rem] shrink-0" />
               {t(item.labelKey)}
             </Link>
           );
@@ -263,7 +327,7 @@ export function AppShellClient({
             className={mobileItemClass(isMoreActive(pathname))}
             aria-current={isMoreActive(pathname) ? "page" : undefined}
           >
-            <MoreHorizontal className="size-5 shrink-0" />
+            <MoreHorizontal className="size-[1.375rem] shrink-0" />
             {t("more")}
           </DrawerTrigger>
           <DrawerPortal>
@@ -272,7 +336,7 @@ export function AppShellClient({
               <DrawerPopup>
                 <DrawerContent>
                   <DrawerTitle>{t("more")}</DrawerTitle>
-                  <ul className="flex flex-col gap-1">
+                  <ul className="ios-list bg-background">
                     {MORE_ITEMS.map((item) => {
                       const Icon = item.icon;
                       const active = isActiveRoute(pathname, item.href);
@@ -281,10 +345,8 @@ export function AppShellClient({
                           <Link
                             href={item.href}
                             data-testid={`${item.testId}-more`}
-                            className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
-                              active
-                                ? "bg-accent text-accent-foreground"
-                                : "text-foreground hover:bg-accent/50"
+                            className={`flex min-h-12 items-center gap-3 px-4 py-2.5 text-[17px] ${
+                              active ? "text-primary font-semibold" : "text-foreground active:bg-[var(--ios-fill)]"
                             }`}
                           >
                             <Icon className="size-5 shrink-0" />
@@ -305,9 +367,11 @@ export function AppShellClient({
           className={mobileItemClass(isActiveRoute(pathname, MOBILE_SETTINGS.href))}
           aria-current={isActiveRoute(pathname, MOBILE_SETTINGS.href) ? "page" : undefined}
         >
-          <Settings className="size-5 shrink-0" />
+          <Settings className="size-[1.375rem] shrink-0" />
           {t("settings")}
         </Link>
+        </GlassCard>
+       </div>
       </nav>
     </div>
   );

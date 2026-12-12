@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils"
 // UC-36 (ADR-13): screens keep importing this Button; it draws Liquid Glass.
 //   default      → tinted glass in the primary colour (navy / light blue in dark)
 //   destructive  → tinted glass in red (hard deletes only, STYLE-GUIDE §5)
-//   outline, secondary → clear glass that bends the brand mesh behind it
-//   ghost, link  → stay plain: row actions and inline links are not glass
+//   outline, secondary → iOS gray capsule (not glass, see buttonVariants)
+//   ghost, link  → iOS plain buttons: tint-coloured text
 // The kit's rows are 40px or 48px tall, so our 44px touch target (`h-11`)
 // becomes the kit's `lg` (48px) and a plain button its `md` (40px).
 
@@ -21,18 +21,22 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "",
-        outline: "",
-        secondary: "",
+        // iOS 26 gray button: a filled grey capsule with tint-coloured text.
+        // Not glass: clear glass inside a sheet would bend the page behind the
+        // sheet instead of the sheet itself.
+        outline: "rounded-full bg-secondary text-primary font-semibold hover:bg-secondary/80 active:opacity-70",
+        secondary: "rounded-full bg-secondary text-primary font-semibold hover:bg-secondary/80 active:opacity-70",
         destructive: "",
+        // iOS plain button: tint-coloured text, a soft fill only when pressed.
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "rounded-full text-primary hover:bg-[var(--ios-fill)] active:bg-[var(--ios-fill)] aria-expanded:bg-[var(--ios-fill)]",
         link: "text-primary underline-offset-4 hover:underline cursor-pointer",
       },
       size: {
-        default: "h-9 gap-1.5 px-3",
+        default: "h-10 gap-1.5 px-4 text-[15px]",
         xs: "h-6 gap-1 px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
         sm: "h-7 gap-1 px-2.5 text-[0.8rem] [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-11 gap-2 px-4 text-base",
+        lg: "h-11 gap-2 px-4 text-[17px]",
         icon: "size-9",
         "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-7",
@@ -73,7 +77,8 @@ function Button({
   size = "default",
   ...props
 }: ButtonProps) {
-  if (variant === "ghost" || variant === "link") {
+  const ownBg = typeof className === "string" && /(^|\s)bg-/.test(className)
+  if (variant === "ghost" || variant === "link" || ((variant === "outline" || variant === "secondary") && !ownBg)) {
     return (
       <ButtonPrimitive
         data-slot="button"

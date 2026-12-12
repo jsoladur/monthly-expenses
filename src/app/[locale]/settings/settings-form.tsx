@@ -104,7 +104,7 @@ export function SettingsForm({
       <form
         key={currencyFormKey}
         action={currencyFormAction}
-        className="flex flex-col gap-2"
+        className="bg-card flex flex-col gap-2 rounded-[1.25rem] p-4"
         aria-label={t("currency")}
       >
         <label htmlFor="currency" className="text-sm font-medium">
@@ -145,7 +145,7 @@ export function SettingsForm({
       <form
         key={themeFormKey}
         action={themeFormAction}
-        className="flex flex-col gap-2"
+        className="bg-card flex flex-col gap-2 rounded-[1.25rem] p-4"
         aria-label={t("theme")}
       >
         <label htmlFor="theme" className="text-sm font-medium">

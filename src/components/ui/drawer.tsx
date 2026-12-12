@@ -87,6 +87,8 @@ function DrawerBackdrop({ className, ...props }: DrawerPrimitive.Backdrop.Props)
   );
 }
 
+// UC-36 iOS look: an iOS 26 sheet, floating 8pt in from the screen edges with
+// large corners, sliding up with a spring-like ease.
 // Every bottom sheet shows the grab handle at the top. It lives here, outside
 // the scrolling `DrawerContent`, so no drawer can forget it and it stays put
 // while long content scrolls.
@@ -101,14 +103,14 @@ function DrawerPopup({ className, children, ref, ...props }: DrawerPrimitive.Pop
         assignRef(ref, node);
       }}
       className={cn(
-        "bg-card text-card-foreground fixed inset-x-0 bottom-[var(--keyboard-inset,0px)] z-50 mx-auto flex max-h-[min(85dvh,calc(var(--visible-height,100dvh)-1rem))] w-full max-w-lg flex-col rounded-t-xl border border-b-0 shadow-lg outline-none",
+        "bg-card text-card-foreground fixed inset-x-2 bottom-[calc(var(--keyboard-inset,0px)+0.5rem)] z-50 mx-auto flex max-h-[min(85dvh,calc(var(--visible-height,100dvh)-1.5rem))] max-w-lg flex-col rounded-[2.25rem] shadow-[0_-8px_48px_rgba(0,0,0,0.22)] outline-none transition-transform duration-[450ms] ease-[cubic-bezier(.2,.9,.25,1)] data-ending-style:translate-y-[110%] data-starting-style:translate-y-[110%]",
         className,
       )}
       {...props}
     >
       <div
         data-slot="drawer-handle"
-        className="bg-muted mx-auto mt-3 h-1 w-10 shrink-0 rounded-full"
+        className="bg-muted-foreground/35 mx-auto mt-2 h-[5px] w-9 shrink-0 rounded-full"
         aria-hidden
       />
       {children}
@@ -120,7 +122,7 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
-      className={cn("text-base font-semibold", className)}
+      className={cn("text-center text-[17px] font-semibold", className)}
       {...props}
     />
   );
@@ -150,7 +152,7 @@ function DrawerContent({ className, ...props }: DrawerPrimitive.Content.Props) {
   return (
     <DrawerPrimitive.Content
       data-slot="drawer-content"
-      className={cn("flex flex-col gap-3 overflow-y-auto p-4 pb-[max(2rem,calc(1rem+env(safe-area-inset-bottom)))]", className)}
+      className={cn("flex flex-col gap-3 overflow-y-auto px-5 pt-3 pb-[max(1.5rem,calc(0.75rem+env(safe-area-inset-bottom)))]", className)}
       {...props}
     />
   );

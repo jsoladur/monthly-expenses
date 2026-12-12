@@ -169,3 +169,21 @@ Follow-ups for the next slices:
 - **Spec change:** UI SDK's `Button` adds an empty `role="status"` announcer to the page, so `getByRole('status')` alone can match two elements. Filter it by text.
 - **Testing note:** run the suite against a production build (`next build --webpack`, `next start -p 3100`, `PLAYWRIGHT_NO_WEBSERVER=1 PLAYWRIGHT_BASE_URL=http://localhost:3100`). Under the dev server the extra client code makes compiles slow enough that ~20 specs time out.
 - Result: 199 passed, 2 failed (the known UC-35 #127/#130 mobile-safari failures, also failing on `main`).
+
+---
+
+## 10. PO redirect (2026-12-12): iOS look for the whole app — DONE (first pass)
+
+After 36b the PO said the controls looked iOS but the rest of the app did not. A prototype of the month page in iOS style (sample data, deleted afterwards) was approved, and the PO asked to re-implement the whole app with that UI and UX. This replaces the per-component plan of §4 for 36c–36i: instead of swapping every control for a kit component, the app gets the iOS look through shared CSS and a few primitives, so every screen changes at once and the e2e selectors stay as they are.
+
+What landed:
+
+- **Tokens (`globals.css`).** iOS system colours: grouped background `#F2F2F7` / black, cells white / `#1C1C1E`, secondary label, separators, one blue tint (`--primary` `#1A73C9`, lighter in dark). The brand mesh is off (`--app-mesh: none`); the savings hero keeps the brand gradient. The system font (San Francisco on Apple devices) replaces Pilat Wide. `--radius` 1.25rem.
+- **iOS CSS layer** (unlayered, so it wins over utilities without editing each screen): 34pt bold large titles (`main h1`), borderless cards, filled 44pt text fields at 17pt (no iOS zoom on focus), `.ios-list` inset grouped lists with hairlines, `.ios-section-title`, and translucent blurred menus (`.bg-popover.shadow-lg`).
+- **Shell.** Phone top bar: no solid bar. Round glass-like buttons float over the content (back button when the page passes `back`, else the app icon; workspace chip and profile on the right), and once the large title scrolls away a blur fades in with the title small in the middle (`usePageTitle`). The bottom nav is a floating glass pill (`GlassCard`), same five tabs and test ids. Desktop sidebar is iPad-style with a tinted selected row.
+- **Primitives.** `SegmentedTrack` (iOS segmented control, used for the month's two tab rows), `IconSquare` (Settings-style coloured icon), `CategoryBadge` (category initial on a colour picked from its name; categories have no icon in the schema). `IconButton` is now a plain tint glyph (red for deletes), not a glass circle. `Button` outline/secondary are iOS gray capsules (clear glass inside a sheet bent the page behind the sheet); ghost is tint text; default and destructive stay tinted glass.
+- **Screens.** Month: back button in the bar, large title, summary as a grouped list with coloured icons, segmented tabs, rows with category badges; Comprometidas and other folding sections are iOS section headers. Home and History lists are grouped lists with chevrons. Fixed, Categories, Annuals, Search, Workspaces rows sit in grouped lists. Settings forms are cards. Sheets float 8pt in from the edges with 36pt corners and a grabber.
+- **Rules kept.** "New …" still opens a sheet; editing stays inline (the row turns into its form). Row actions stay visible buttons (glyphs), so desktop, keyboard and the e2e specs keep working; the existing swipe gestures stay.
+- **Tests.** Full Playwright suite on a production build: 199 passed, 2 failed (the known UC-35 #127/#130 mobile-safari failures). `mobile-shell.spec` now taps plain page space to close the profile menu, because the open menu covers the large title.
+
+Still open (later passes): the stats page's own tab row is still underline tabs; Revisión / Estadísticas / Ayuda could become pushed screens instead of segments; swipe-to-reveal actions (Mail style) instead of direct swipe; checkboxes → iOS switches in Settings; real-device check on iOS Safari.

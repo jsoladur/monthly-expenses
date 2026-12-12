@@ -1,5 +1,6 @@
 "use client";
 
+import { CategoryBadge } from "@/components/ui/category-badge";
 import { useActionState, useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AmountInput } from "@/components/amount-input";
@@ -154,7 +155,7 @@ export function ActualsScreen({
       )}
 
       {initialActuals.length > 0 && (
-        <ul className="flex flex-col gap-1">
+        <ul className="ios-list">
           {initialActuals.map((row) => (
             <ActualRow
               key={row.id}
@@ -182,7 +183,7 @@ export function ActualsScreen({
 
       {committedReservedLines.length > 0 && (
         <Collapsible title={t("committedReserved")} count={committedReservedLines.length}>
-          <ul className="flex flex-col gap-1">
+          <ul className="ios-list">
             {committedReservedLines.map((row) => (
               <CommittedReservedRow
                 key={row.id}
@@ -479,21 +480,21 @@ function ActualRow({
       rightIcon={<Trash2 className="size-5" />}
       leftLabel={canUndoPass ? t("actions.undoPass") : undefined}
       rightLabel={t("actions.delete")}
-      className="rounded-md border"
     >
-      <div className="flex items-center gap-2 px-4 py-2 text-sm">
+      <div className="flex min-h-[3.25rem] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-base">
+        <CategoryBadge name={row.categoryName} />
         <span className="min-w-0 flex-1 flex flex-col">
           <span className="truncate">{row.name}</span>
-          <span className="text-muted-foreground truncate text-xs">
+          <span className="text-muted-foreground truncate text-[13px]">
             {row.categoryName}
           </span>
           {row.observations && (
-            <span className="text-muted-foreground truncate text-xs italic">
+            <span className="text-muted-foreground truncate text-[13px] italic">
               {row.observations}
             </span>
           )}
           {row.addedBy && (
-            <span className="text-muted-foreground truncate text-xs">
+            <span className="text-muted-foreground truncate text-[13px]">
               {tw("addedBy", { name: row.addedBy })}
             </span>
           )}
@@ -924,16 +925,16 @@ function CommittedReservedRow({
       rightIcon={<Trash2 className="size-5" />}
       leftLabel={t("actions.passToActual")}
       rightLabel={t("actions.delete")}
-      className="rounded-md border"
     >
-      <div className="flex items-center gap-2 px-4 py-2 text-sm">
+      <div className="flex min-h-[3.25rem] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-base">
+        <CategoryBadge name={row.categoryName} />
         <span className="min-w-0 flex-1 flex flex-col">
           <span className="truncate">{row.name}</span>
-          <span className="text-muted-foreground truncate text-xs">
+          <span className="text-muted-foreground truncate text-[13px]">
             {row.categoryName} · {t(`origin.${toCamelCase(row.origin)}`)}
           </span>
           {row.observations && (
-            <span className="text-muted-foreground truncate text-xs italic">
+            <span className="text-muted-foreground truncate text-[13px] italic">
               {row.observations}
             </span>
           )}

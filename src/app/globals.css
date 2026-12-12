@@ -72,102 +72,102 @@
 }
 
 :root {
-  --radius: 0.75rem;
-  --background: 216 38% 97%;
-  --foreground: 215 55% 13%;
+  --radius: 1.25rem;
+  /* UC-36 iOS look: iOS 26 system colours (grouped background, cells,
+     secondary label, separators) and one blue tint (STYLE-GUIDE §9). */
+  --background: 240 24% 96%;      /* #F2F2F7 systemGroupedBackground */
+  --foreground: 0 0% 0%;
   --card: 0 0% 100%;
-  --card-foreground: 215 55% 13%;
+  --card-foreground: 0 0% 0%;
   --popover: 0 0% 100%;
-  --popover-foreground: 215 55% 13%;
-  --primary: 217 60% 26%;
+  --popover-foreground: 0 0% 0%;
+  --primary: 210 77% 45%;         /* brand tint #1A73C9 */
   --primary-foreground: 0 0% 100%;
-  --secondary: 206 84% 95%;
-  --secondary-foreground: 217 60% 26%;
-  --muted: 214 32% 91%;
-  --muted-foreground: 213 17% 43%;
-  --accent: 206 84% 95%;
-  --accent-foreground: 217 60% 26%;
-  --success: 89 46% 48%;
-  --success-foreground: 90 59% 30%;
+  --secondary: 240 6% 93%;
+  --secondary-foreground: 0 0% 0%;
+  --muted: 240 11% 93%;
+  --muted-foreground: 240 6% 45%; /* secondaryLabel on white */
+  --accent: 210 70% 94%;
+  --accent-foreground: 210 77% 40%;
+  --success: 135 59% 49%;         /* systemGreen */
+  --success-foreground: 135 61% 30%;
   --warning: 26 90% 37%;
   --warning-foreground: 0 0% 100%;
-  --destructive: 0 72% 51%;
+  --destructive: 3 100% 59%;      /* systemRed */
   --destructive-foreground: 0 0% 100%;
-  --border: 214 32% 91%;
-  --input: 214 32% 91%;
-  --ring: 204 59% 44%;
-  --committed: 217 60% 26%;
+  --border: 240 6% 83%;           /* opaque separator */
+  --input: 240 6% 83%;
+  --ring: 210 77% 45%;
+  --committed: 241 61% 59%;       /* systemIndigo */
   --estimated: 175 59% 40%;
-  --one-off: 204 66% 55%;
-  --income: 89 46% 48%;
+  --one-off: 211 100% 50%;
+  --income: 135 59% 49%;
   --brand-gradient: linear-gradient(135deg, #3E9BD8 0%, #7CB342 100%);
-  --chart-1: 217 60% 26%;
-  --chart-2: 204 59% 44%;
-  --chart-3: 175 59% 40%;
-  --chart-4: 89 46% 48%;
-  --chart-5: 204 66% 55%;
-  --sidebar: 217 50% 20%;
-  --sidebar-foreground: 214 44% 94%;
-  --sidebar-primary: 205 70% 59%;
-  --sidebar-primary-foreground: 218 55% 10%;
-  --sidebar-accent: 217 46% 22%;
-  --sidebar-accent-foreground: 214 44% 94%;
-  --sidebar-border: 217 46% 22%;
-  --sidebar-ring: 205 70% 59%;
-  /* UC-36 Liquid Glass: a low-contrast brand mesh behind every page, so clear
-     glass has colour to bend (STYLE-GUIDE §9). Never saturated: cards stay
-     the surfaces, the savings hero stays the loudest element. */
-  --app-mesh:
-    radial-gradient(60rem 40rem at 0% 0%, rgb(62 155 216 / 0.22), transparent 60%),
-    radial-gradient(50rem 36rem at 100% 100%, rgb(124 179 66 / 0.18), transparent 60%),
-    radial-gradient(40rem 30rem at 100% 0%, rgb(42 161 152 / 0.10), transparent 65%);
+  --chart-1: 210 77% 45%;
+  --chart-2: 175 59% 40%;
+  --chart-3: 35 100% 50%;
+  --chart-4: 135 59% 49%;
+  --chart-5: 280 68% 60%;
+  --sidebar: 240 24% 96%;
+  --sidebar-foreground: 0 0% 0%;
+  --sidebar-primary: 210 77% 45%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 0 0% 100%;
+  --sidebar-accent-foreground: 0 0% 0%;
+  --sidebar-border: 240 6% 88%;
+  --sidebar-ring: 210 77% 45%;
+  /* iOS fill for text fields and segmented controls (tertiarySystemFill). */
+  --ios-fill: rgb(118 118 128 / 0.12);
+  --ios-thumb: #ffffff;
+  --ios-separator: rgb(60 60 67 / 0.29);
+  --app-mesh: none;
 }
 
 .dark {
-  --background: 218 55% 10%;
-  --foreground: 214 44% 94%;
-  --card: 216 52% 13%;
-  --card-foreground: 214 44% 94%;
-  --popover: 216 52% 13%;
-  --popover-foreground: 214 44% 94%;
-  --primary: 205 70% 59%;
-  --primary-foreground: 218 55% 10%;
-  --secondary: 217 46% 22%;
-  --secondary-foreground: 214 44% 94%;
-  --muted: 217 46% 22%;
-  --muted-foreground: 213 25% 65%;
-  --accent: 217 46% 22%;
-  --accent-foreground: 214 44% 94%;
-  --success: 89 46% 48%;
-  --success-foreground: 84 56% 93%;
-  --warning: 32 95% 44%;
-  --warning-foreground: 218 55% 10%;
-  --destructive: 0 72% 61%;
-  --destructive-foreground: 218 55% 10%;
-  --border: 217 46% 22%;
-  --input: 217 46% 22%;
-  --ring: 205 70% 59%;
-  --committed: 205 70% 59%;
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;
+  --card: 240 3% 11%;             /* #1C1C1E secondarySystemGroupedBackground */
+  --card-foreground: 0 0% 100%;
+  --popover: 240 2% 18%;          /* #2C2C2E */
+  --popover-foreground: 0 0% 100%;
+  --primary: 208 85% 55%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 2% 18%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 240 2% 18%;
+  --muted-foreground: 240 8% 64%;
+  --accent: 210 50% 20%;
+  --accent-foreground: 208 90% 70%;
+  --success: 135 64% 50%;
+  --success-foreground: 135 60% 70%;
+  --warning: 35 100% 52%;
+  --warning-foreground: 0 0% 0%;
+  --destructive: 3 100% 61%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 240 2% 22%;
+  --input: 240 2% 22%;
+  --ring: 208 85% 55%;
+  --committed: 241 73% 69%;
   --estimated: 175 55% 55%;
-  --one-off: 204 66% 65%;
-  --income: 89 46% 55%;
-  --chart-1: 205 70% 59%;
+  --one-off: 210 100% 60%;
+  --income: 135 64% 50%;
+  --chart-1: 208 85% 55%;
   --chart-2: 175 55% 55%;
-  --chart-3: 204 66% 65%;
-  --chart-4: 89 46% 55%;
-  --chart-5: 32 95% 44%;
-  --sidebar: 218 55% 8%;
-  --sidebar-foreground: 214 44% 94%;
-  --sidebar-primary: 205 70% 59%;
-  --sidebar-primary-foreground: 218 55% 10%;
-  --sidebar-accent: 217 46% 18%;
-  --sidebar-accent-foreground: 214 44% 94%;
-  --sidebar-border: 217 46% 22%;
-  --sidebar-ring: 205 70% 59%;
-  --app-mesh:
-    radial-gradient(60rem 40rem at 0% 0%, rgb(46 125 178 / 0.30), transparent 60%),
-    radial-gradient(50rem 36rem at 100% 100%, rgb(42 161 152 / 0.20), transparent 60%),
-    radial-gradient(40rem 30rem at 100% 0%, rgb(27 58 107 / 0.45), transparent 65%);
+  --chart-3: 35 100% 52%;
+  --chart-4: 135 64% 50%;
+  --chart-5: 280 70% 68%;
+  --sidebar: 0 0% 0%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-primary: 208 85% 60%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 240 3% 11%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 240 2% 18%;
+  --sidebar-ring: 208 85% 55%;
+  --ios-fill: rgb(118 118 128 / 0.24);
+  --ios-thumb: #636366;
+  --ios-separator: rgb(84 84 88 / 0.65);
+  --app-mesh: none;
 }
 
 /*
@@ -175,7 +175,7 @@
  * area. Content and sticky docks offset by it; no bar on desktop (lg+).
  */
 :root {
-  --app-top-offset: calc(3.5rem + 1px + env(safe-area-inset-top)); /* h-14 + border-b */
+  --app-top-offset: calc(3.75rem + env(safe-area-inset-top)); /* h-15 bar */
 }
 @media (width >= 64rem) {
   :root {
@@ -198,9 +198,10 @@
     /* Transparent so the fixed brand mesh (body::before) shows through; the
        base colour comes from <html>. */
     @apply bg-transparent text-foreground overflow-x-hidden;
-    font-family: "Pilat Wide Bold", "Pilat Wide Bold Fallback", -apple-system,
-      BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
-    letter-spacing: -0.01em;
+    /* UC-36 iOS look: the system font (San Francisco on Apple devices). */
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI",
+      Roboto, Helvetica, Arial, sans-serif !important;
+    letter-spacing: normal;
   }
   body::before {
     content: "";
@@ -237,4 +238,116 @@
 
 .recharts-legend-wrapper {
   z-index: 0 !important;
+}
+
+/* ==========================================================================
+ * UC-36 iOS look (STYLE-GUIDE §9). Unlayered on purpose: these rules win over
+ * the Tailwind utilities on the same elements, so screens get the iOS shapes
+ * without each one being rewritten.
+ * ========================================================================== */
+
+/* Large title: every page's h1 (34pt bold, as UINavigationBar large titles). */
+main h1 {
+  font-size: 2.125rem;
+  line-height: 2.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.011em;
+}
+
+/* Cards are plain iOS surfaces: no outline, the grouped background around them
+   does the separating. */
+.bg-card.border:not(.border-dashed):not(.border-destructive) {
+  border-color: transparent;
+}
+
+/* Text fields and pickers: iOS filled fields, 44pt tall, 17pt text (which also
+   stops iOS Safari zooming in on focus). */
+:is(input, select).border-input:not([type="checkbox"]):not([type="radio"]),
+textarea.border-input {
+  background-color: var(--ios-fill);
+  border-color: transparent;
+  border-radius: 0.75rem;
+  box-shadow: none;
+  font-size: 1.0625rem;
+}
+:is(input, select).border-input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: 2.75rem;
+}
+:is(input, select, textarea).border-input:focus-visible {
+  border-color: hsl(var(--ring));
+}
+
+/* Inset grouped list: one rounded white group, rows divided by hairlines that
+   start at the text (16pt in), as UITableView .insetGrouped. */
+.ios-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0 !important;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+}
+.ios-list > li {
+  position: relative;
+  border-width: 0 !important;
+  border-radius: 0 !important;
+  margin: 0;
+  font-size: 1rem;
+  background: hsl(var(--card));
+}
+.ios-list > li > :is(a, div, form):first-child {
+  border-width: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.ios-list > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 1rem;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  transform: scaleY(0.5);
+  transform-origin: bottom;
+  background: var(--ios-separator);
+  pointer-events: none;
+}
+
+/* Section header above a group: small, uppercase, secondary label. */
+.ios-section-title {
+  padding: 0 1rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Menus and popovers (Base UI popups): iOS context-menu material, a blurred
+   translucent panel with large corners and a soft shadow. */
+.bg-popover.shadow-lg {
+  border-color: transparent;
+  border-radius: 1.25rem;
+  background-color: hsl(var(--popover) / 0.86);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: 0 12px 48px rgb(0 0 0 / 0.22);
+}
+/* A grouped-list row that is not an `li` (e.g. a dt/dd pair inside a dl). */
+.ios-list > .ios-row {
+  position: relative;
+}
+.ios-list > .ios-row:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 3.75rem; /* starts at the text, after the 30pt icon */
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  transform: scaleY(0.5);
+  transform-origin: bottom;
+  background: var(--ios-separator);
+  pointer-events: none;
 }

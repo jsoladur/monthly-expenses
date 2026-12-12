@@ -1,5 +1,6 @@
 "use client";
 
+import { CategoryBadge } from "@/components/ui/category-badge";
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { IconButton } from "@/components/ui/icon-button";
@@ -276,13 +277,14 @@ export function TemplateRow({
   return (
     <li
       className={
-        "bg-card flex flex-wrap items-start gap-2 rounded-md border p-3 " +
+        "bg-card flex min-h-[3.25rem] flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-4 py-2 " +
         (template.active ? "" : "opacity-60")
       }
     >
+      <CategoryBadge name={template.categoryName} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-sm font-medium">{template.name}</span>
-        <span className="text-muted-foreground truncate text-xs">
+        <span className="truncate text-base">{template.name}</span>
+        <span className="text-muted-foreground truncate text-[13px]">
           {template.categoryName} · {formatMoney(template.amountCents, currency)}
         </span>
         {template.observations && (

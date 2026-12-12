@@ -1,5 +1,6 @@
 "use client";
 
+import { CategoryBadge } from "@/components/ui/category-badge";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { IconButton } from "@/components/ui/icon-button";
@@ -191,13 +192,14 @@ export function AnnualRow({
   return (
     <li
       className={
-        "bg-card flex items-center gap-2 rounded-md border p-3 " +
+        "bg-card flex min-h-[3.25rem] items-center gap-3 rounded-md border px-4 py-2 " +
         (annual.active ? "" : "opacity-60")
       }
     >
-      <div className="flex flex-1 flex-col gap-0.5">
+      <CategoryBadge name={annual.categoryName} />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-center gap-2">
-          <span className="truncate text-sm font-medium">{annual.name}</span>
+          <span className="truncate text-base">{annual.name}</span>
           {annual.isDirectDebit && (
             <span className="bg-sky-tint text-navy rounded-full px-2 py-0.5 text-xs">
               {t("isDirectDebit")}

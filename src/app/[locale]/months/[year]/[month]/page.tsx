@@ -244,28 +244,39 @@ export default async function MonthWorkspacePage({
   }
 
   return (
-    <AppShell email={email} displayName={displayName} avatarUrl={avatarUrl} signOutAction={startSignOut}>
+    <AppShell
+      email={email}
+      displayName={displayName}
+      avatarUrl={avatarUrl}
+      signOutAction={startSignOut}
+      back={
+        cameFromHistory
+          ? { href: `/history/${year}`, label: `← ${tMonths("backToYear", { year })}` }
+          : { href: "/", label: `← ${tMonths("backToHome")}` }
+      }
+    >
       <MonthTouchClient year={workspace.month.year} month={workspace.month.month} />
       <div className="flex flex-col gap-6">
-        <div className="flex items-center gap-2">
+        {/* Phones: the way back is the top bar's round back button. */}
+        <div className="hidden items-center gap-2 lg:flex">
           {cameFromHistory ? (
             <Link
               href={`/history/${year}`}
-              className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+              className="text-primary text-[15px] transition-opacity hover:opacity-70"
             >
               ← {tMonths("backToYear", { year })}
             </Link>
           ) : (
             <Link
               href="/"
-              className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+              className="text-primary text-[15px] transition-opacity hover:opacity-70"
             >
               ← {tMonths("backToHome")}
             </Link>
           )}
         </div>
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">
+        <div className="-mb-2 flex items-center justify-between gap-3">
+          <h1 className="first-letter:uppercase">
             {monthYear(locale as AppLocale, workspace.month.year, workspace.month.month)}
           </h1>
           {can("deleteMonth") && (
