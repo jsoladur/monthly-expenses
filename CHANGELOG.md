@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.2] - 2026-12-12
+
+### Fixed
+- Editing an expense ticket, an income or an estimated line on a phone no longer squeezes the amount into a tiny box: Save and Cancel now sit on their own row below, so the amount keeps the full width next to its ± (and + −) keys.
+
 ## [0.22.1] - 2026-12-11
 
 ### Fixed

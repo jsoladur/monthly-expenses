@@ -493,6 +493,10 @@ function EditIncomeForm({
               placeholder="1234.56"
             />
           </div>
+        </div>
+        {/* Save / Cancel get their own row so the amount keeps the full width
+            next to its ± (+ −) keys on a phone. */}
+        <div className="flex justify-end gap-2">
           <Button type="submit" disabled={pending} size="default">
             {t("actions.save")}
           </Button>
