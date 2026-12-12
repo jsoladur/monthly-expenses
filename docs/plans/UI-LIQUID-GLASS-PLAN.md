@@ -155,3 +155,17 @@ Follow-ups for the next slices:
   - WebKit logs a harmless console error, `Viewport argument key "interactive-widget" not recognized`, from the v0.22.1 viewport meta. Chrome uses that key, so it stays. Spec console guards must ignore that line.
 - **36f perf gate:** the spike page created 5 `<canvas>` elements for 4 controls plus the dialog. Check how many WebGL contexts that means on the month page before the dense lists are converted.
 
+
+---
+
+## 9. 36b Foundation (2026-12-12): DONE
+
+- `--app-mesh` (light and dark) is drawn once, fixed, behind `<body>`; `<body>` is transparent and `<html>` keeps the base colour.
+- `ui/button.tsx` and `ui/icon-button.tsx` now render `GlassButton`; no screen changed. Mapping in STYLE-GUIDE §9 and the adapter's header comment.
+- `AppToaster` is mounted in `[locale]/layout.tsx` with `glass.*` translations; nothing calls `toast()` yet.
+- ADR-13 is in ARCHITECTURE §2; STYLE-GUIDE is v2 (§5 buttons, new §9).
+- The spike page is deleted. The dark `FieldLabel` seen in 36a does not occur in the app: labels inherit `text-foreground`.
+- **Found and fixed:** a glass control's rim sticks out a few pixels. Our global `overflow-x: hidden` on `main` and `section` makes those boxes vertical scroll containers too, so a card became scrollable by 18px and a finger swipe that started on a glass button scrolled the card, not the page (`mobile-shell.spec` "finger swipe"). Now `overflow-x: clip` plus `min-width: 0` (which keeps the shrink behaviour `hidden` gave flex and grid items).
+- **Spec change:** UI SDK's `Button` adds an empty `role="status"` announcer to the page, so `getByRole('status')` alone can match two elements. Filter it by text.
+- **Testing note:** run the suite against a production build (`next build --webpack`, `next start -p 3100`, `PLAYWRIGHT_NO_WEBSERVER=1 PLAYWRIGHT_BASE_URL=http://localhost:3100`). Under the dev server the extra client code makes compiles slow enough that ~20 specs time out.
+- Result: 199 passed, 2 failed (the known UC-35 #127/#130 mobile-safari failures, also failing on `main`).

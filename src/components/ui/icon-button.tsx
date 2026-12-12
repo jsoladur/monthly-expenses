@@ -1,10 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { Button } from "./button";
+import type { ComponentProps, ReactNode } from "react";
+import { GlassButton } from "@/components/liquid-glass";
 import { HoverTooltip } from "./hover-tooltip";
 import { cn } from "@/lib/utils";
 
+// UC-36 (ADR-13): an icon-only Liquid Glass button. Clear glass by default;
+// `variant="default"` is tinted in the primary colour, `"destructive"` in red.
+// The label is the accessible name and the hover tooltip.
 export function IconButton({
   icon,
   label,
@@ -17,23 +20,36 @@ export function IconButton({
   label: string;
   variant?: "ghost" | "default" | "outline" | "secondary" | "destructive";
   destructive?: boolean;
-} & Omit<React.ComponentProps<typeof Button>, "children" | "title">) {
+  className?: string;
+} & Omit<
+  ComponentProps<typeof GlassButton>,
+  "children" | "title" | "className" | "size" | "material" | "icon"
+>) {
+  // `size-11` asks for a 44px touch target: the kit's 48px row.
+  const own = className ?? "";
+  const touch = /(^|\s)size-11(\s|$)/.test(own);
+  const rest = own.replace(/(^|\s)size-11(?=\s|$)/g, " ").trim();
+  const tinted = variant === "default" || variant === "destructive";
+
   return (
     <HoverTooltip label={label}>
-      <Button
+      <GlassButton
         type="button"
-        variant={variant}
-        size="icon-sm"
+        size={touch ? "lg" : "sm"}
+        material={tinted ? "tinted" : "clear"}
         title={label}
+        aria-label={label}
         className={cn(
-          "cursor-pointer",
-          destructive && "hover:text-destructive",
-          className,
+          touch ? "w-12 !px-0" : "w-8 !px-0",
+          variant === "default" && "bg-primary text-primary-foreground",
+          variant === "destructive" && "bg-destructive text-destructive-foreground",
+          destructive && !tinted && "hover:text-destructive",
+          rest,
         )}
         {...props}
       >
         {icon}
-      </Button>
+      </GlassButton>
     </HoverTooltip>
   );
 }

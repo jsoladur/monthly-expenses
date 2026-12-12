@@ -1,7 +1,7 @@
-# Style Guide — Monthly Expenses
+# Style Guide — Monthly Expenses (v2, Liquid Glass)
 
 > **Audience:** coding agents. Apply this file to EVERY screen (all UI slices: UC-03 and up, UC-12 PWA chrome).
-> **Stack:** Tailwind CSS v4 + shadcn/ui (ADR-9) · Next.js App Router · mobile-first, adaptive to desktop (PRD §10) · installable PWA (PRD C11).
+> **Stack:** Tailwind CSS v4 + shadcn/ui (ADR-9) + Liquid Glass controls (ADR-13, §9) · Next.js App Router · mobile-first, adaptive to desktop (PRD §10) · installable PWA (PRD C11).
 > **Brand source:** the app logo — a navy/blue shield with a dollar sign, a sky→green upward arrow, and a teal coin stack. Personality: trustworthy finance (navy), growth/savings (green arrow), calm minimalism (white space).
 
 ---
@@ -181,7 +181,7 @@ Tailwind v4 mapping (same file):
 
 ## 5. Component recipes
 
-- **Buttons:** `primary` = navy bg + white text (11.3:1 AAA); `secondary` = sky-tint bg + navy text (10.1:1 AAA); `ghost` for row actions; `destructive` (red) ONLY for hard deletes (PRD §13 rows). Radius `var(--radius)`, no shadows on buttons.
+- **Buttons (v2):** Liquid Glass pills through the `Button` adapter (§9): `primary` = navy tinted glass + white text; `outline`/`secondary` = clear glass; `ghost` stays plain for row actions; `destructive` (red tinted glass) ONLY for hard deletes (PRD §13 rows). The glass draws its own rim and shadow; add none.
 - **Cards:** white (dark: `#101E33`), 1px `--border`, `rounded-[var(--radius)]`, shadow at most `shadow-sm`. Sections are cards; the page background is offwhite so cards read as surfaces.
 - **Line-kind badges** (verified contrast pairs — use exactly these):
   - Committed → solid navy bg, white text (11.3:1).
@@ -221,3 +221,19 @@ Contrast ratios computed for this palette: white-on-navy 11.27:1 (AAA), ink-on-w
 
 - DO: one accent color per screen; let the savings hero be the loudest element; use whitespace instead of dividers; keep the palette to the tokens above.
 - DON'T: introduce new hex values outside §1/§3 (extend tokens instead); add gradients beyond the two sanctioned spots; use shadows heavier than `shadow-sm`; use red for anything except destructive actions; add illustrations, stock photos, or emoji as decoration.
+
+---
+
+## 9. Liquid Glass (v2, UC-36 / ADR-13)
+
+The kit lives in `src/components/liquid-glass/` and is **never edited**. Screens import our adapters in `src/components/ui/*`, never the kit directly (exception: one-off kit parts an adapter does not cover yet, such as `AppToaster`).
+
+- **Glass on controls, panels plain.** Buttons, icon buttons, selects, inputs, tabs, menus and dialogs become glass as the UC-36 slices land. Cards, list rows, tables, charts and the bottom-sheet `Drawer` stay plain surfaces (`bg-card`). Never put glass on a whole section.
+- **Background mesh.** Every page sits on `--app-mesh` (`globals.css`): two or three soft radial blobs of brand `sky`, `teal` and `green` (light) or `blue`, `teal` and `navy` (dark) over `--background`. It is drawn once, fixed, behind `<body>`. It is low-contrast on purpose: clear glass needs colour to bend, but the savings hero stays the loudest element and the only saturated gradient. Do not add per-screen backgrounds.
+- **Materials.** `clear` glass bends the mesh behind it (secondary and neutral actions). `tinted` glass takes its colour from a `bg-*` class: `bg-primary` for the main action, `bg-destructive` for hard deletes. Never colour clear glass with `bg-*`.
+- **Row heights.** One height per row of controls: 40px (`md`, the default) or 48px (`lg`). Our 44px touch target (`h-11`) maps to 48px glass; the `Button` adapter does this for you. Icon-only buttons are square: 32px in dense rows, 48px when a 44px target is asked (`size-11`).
+- **Spacing.** At least 8px (`gap-2`) between glass controls, or they melt into one body. Related actions that should share one body use `GlassButtonGroup` (later slices).
+- **Dark mode.** The kit reads the brightness behind each control and picks its own tone; do not add `dark:` overrides on glass. Only the mesh and the `bg-*` tints change per theme.
+- **Translations.** Every word the kit would show in English by default is passed in from `next-intl` (`glass.*` keys): `clearLabel` on inputs, the toaster's `title` and `labels`, `aria-label` on icon buttons.
+- **Confirmations.** Destructive alerts keep Cancel first and the main action last, `solid`, in red (later slice 36e).
+- **Fallback.** Without WebGL2, or before the first frame, each control shows the kit's CSS frosted look. Do not add our own fallback, motion guard or blur.

@@ -3,6 +3,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale, getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { AppToaster } from "@/components/app-toaster";
 
 // ============================================================================
 // Locale-scoped layout (UC-02, ARCH §7).
@@ -42,6 +43,7 @@ export default async function LocaleLayout({
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
       {children}
+      <AppToaster />
     </NextIntlClientProvider>
   );
 }

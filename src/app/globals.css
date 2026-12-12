@@ -114,6 +114,13 @@
   --sidebar-accent-foreground: 214 44% 94%;
   --sidebar-border: 217 46% 22%;
   --sidebar-ring: 205 70% 59%;
+  /* UC-36 Liquid Glass: a low-contrast brand mesh behind every page, so clear
+     glass has colour to bend (STYLE-GUIDE §9). Never saturated: cards stay
+     the surfaces, the savings hero stays the loudest element. */
+  --app-mesh:
+    radial-gradient(60rem 40rem at 0% 0%, rgb(62 155 216 / 0.22), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 100%, rgb(124 179 66 / 0.18), transparent 60%),
+    radial-gradient(40rem 30rem at 100% 0%, rgb(42 161 152 / 0.10), transparent 65%);
 }
 
 .dark {
@@ -157,6 +164,10 @@
   --sidebar-accent-foreground: 214 44% 94%;
   --sidebar-border: 217 46% 22%;
   --sidebar-ring: 205 70% 59%;
+  --app-mesh:
+    radial-gradient(60rem 40rem at 0% 0%, rgb(46 125 178 / 0.30), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 100%, rgb(42 161 152 / 0.20), transparent 60%),
+    radial-gradient(40rem 30rem at 100% 0%, rgb(27 58 107 / 0.45), transparent 65%);
 }
 
 /*
@@ -184,16 +195,35 @@
     text-size-adjust: 100%;
   }
   body {
-    @apply bg-background text-foreground overflow-x-hidden;
+    /* Transparent so the fixed brand mesh (body::before) shows through; the
+       base colour comes from <html>. */
+    @apply bg-transparent text-foreground overflow-x-hidden;
     font-family: "Pilat Wide Bold", "Pilat Wide Bold Fallback", -apple-system,
       BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
     letter-spacing: -0.01em;
   }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--app-mesh);
+  }
+  /* `clip`, not `hidden`: `overflow-x: hidden` turns the box into a vertical
+     scroll container too, so the few pixels a glass control's rim and shadow
+     stick out (UC-36) made a card scrollable and a finger swipe that started
+     on a glass button scrolled that card instead of the page. `hidden` also
+     let a flex or grid item shrink below its content; `min-width: 0` keeps
+     that (e.g. the scrolling month tabs stay inside the phone's width). */
   main {
-    @apply overflow-x-hidden;
+    overflow-x: clip;
+    min-width: 0;
   }
   section {
-    @apply max-w-full overflow-x-hidden;
+    @apply max-w-full;
+    overflow-x: clip;
+    min-width: 0;
   }
 }
 

@@ -1111,5 +1111,11 @@
       "cancel": "Cancelar",
       "error": "No se pudo convertir el espacio."
     }
+  },
+  "glass": {
+    "toasterTitle": "Notificaciones",
+    "toasterLess": "Mostrar menos",
+    "toasterClear": "Borrar todo",
+    "clear": "Borrar"
   }
 }
