@@ -1,6 +1,6 @@
 # Plan — Re-implement the UI with Liquid Glass UI
 
-> **Status:** DRAFT, waiting for Product Owner decisions (§2). Nothing is implemented yet.
+> **Status:** APPROVED. The Product Owner accepted every recommendation in §2 (D1–D6) on 2026-12-12. Work happens on branch `feat/uc-36-liquid-glass-ui`, starting with the 36a spike (§4).
 > **Scope:** visual layer only. Behavior (PRD), data, server actions, services, repositories, i18n keys and routes stay as they are. Every PRD §15 scenario that is green today must stay green.
 > **Library:** Liquid Glass UI — https://liquidglass.onemorethink.dev · source https://github.com/bilalgursen/liquid-glass · MIT.
 
@@ -40,7 +40,9 @@ Each component is named after one verb that describes what it does.
 
 ---
 
-## 2. Decisions needed from the Product Owner (blocking)
+## 2. Product Owner decisions
+
+**Decided 2026-12-12: all six recommendations below are accepted as written.**
 
 The repo rules forbid new libraries and visual styles without a PO decision (docs/README precedence rule 4, ARCH §10).
 
@@ -125,3 +127,31 @@ Each slice follows the AGENTS.md loop: flip the status, update the e2e specs fir
 ## 7. Estimate
 
 About 8–12 working days for one developer or agent: spike 1, foundation 1, shell 1, form primitives 2, sheets and dialogs 1, month workspace 2, catalogs 1, stats/search/workspaces/settings 1–2, hardening 1. This assumes the 36a spike passes.
+
+---
+
+## 8. 36a spike results (2026-12-12): GO
+
+Setup:
+- The kit is copied verbatim from `bilalgursen/liquid-glass` at commit `7780238992b64e7938f45a8273a42c84c7e68f1c` into `src/components/liquid-glass/`: 40 files plus its MIT `LICENSE` and our `SOURCE.md`.
+- `@ui-sdk/core` and `@ui-sdk/react` are pinned at exactly `0.1.0-beta.13`, the version the kit itself pins. Newer betas exist (up to `beta.25`), but we don't move until the kit does. Both are Apache-2.0, published by shadcn, with no install scripts and no runtime dependencies.
+- Before vendoring, the kit was scanned: no network calls, no `eval` or `new Function`, no workers or `blob:` URLs, and no imports outside `react`, `react-dom` and `@ui-sdk/react/*`.
+- A temporary test page `/[locale]/glass-spike` renders `GlassButton` (clear and tinted), `GlassSelect`, `GlassInput` in a UI SDK `Field`, and `GlassDialog alert`, with app copy in `en` and `es`.
+
+| # | Check | Result |
+| --- | --- | --- |
+| 1 | `next build --webpack` | ✅ Passes. The only warnings are the existing Edge-runtime ones from `next-intl`'s middleware. |
+| 2 | SSR | ✅ The page returns 200 with the controls in the server HTML, in dev and with `next start`. No `window`/`document` errors. |
+| 3 | `tsc --noEmit` | ✅ 0 errors with our TypeScript 5 and strict `tsconfig`. The kit was authored with TS 7, but nothing needed changing. |
+| 4 | ESLint | ⚠️→✅ The kit has 40 errors under our config (React Compiler rules `react-hooks/refs`, `set-state-in-effect`, `immutability`, plus `prefer-const`). Because we may not edit it, `src/components/liquid-glass/**` is in `globalIgnores`. Our adapters stay linted. |
+| 5 | Bundle / precache | ✅ Acceptable. The four components add **121 KB gzip** (334 KB raw) of client JS. Serwist precaches every chunk, so this is **5.4%** of today's ~2.2 MB precache transfer. Expect it to grow as 36c–36i add menu, tabs, accordion and toast. Re-measure in 36j. |
+| 6 | Playwright | ✅ with one caveat. Both projects render with real WebGL2 in headless mode. `getByRole('combobox')` → `getByRole('option')` drives `GlassSelect`. The `alertdialog` role is exposed, focus starts on Cancel, and Cancel/confirm work. **Caveat: on WebKit (`mobile-safari`), `locator.fill()` does not reach `GlassInput`.** The DOM value stays empty. Typing (`pressSequentially`) and a single text insert (`keyboard.insertText`, which is how paste and autofill arrive) both work, so real users are fine. In 36d, specs that target a `GlassInput` must type instead of `fill`. A small `typeInto(locator, text)` helper keeps that in one place. Chromium `fill` works. |
+| 7 | CSP | ✅ No CSP header is configured, and the kit needs nothing a CSP would block: inline WebGL only, no `eval`, workers or `blob:`. |
+
+Follow-ups for the next slices:
+- **36b:**
+  - `FieldLabel` text inherits a dark colour and is unreadable on a dark background. The glass tokens and theme colours in `globals.css` must set the label and foreground colours for both themes.
+  - Delete the `glass-spike` page.
+  - WebKit logs a harmless console error, `Viewport argument key "interactive-widget" not recognized`, from the v0.22.1 viewport meta. Chrome uses that key, so it stays. Spec console guards must ignore that line.
+- **36f perf gate:** the spike page created 5 `<canvas>` elements for 4 controls plus the dialog. Check how many WebGL contexts that means on the month page before the dense lists are converted.
+
