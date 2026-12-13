@@ -15,7 +15,7 @@
 ## Progress
 
 - Slices DONE: **36 / 37**
-- In progress: **UC-36 Liquid Glass UI** (branch `feat/uc-36-liquid-glass-ui`): 36a spike (GO), 36b Foundation and two iOS-look passes over the whole app done (PO redirects 2026-12-12 and 2026-12-13, plan §10–§11); next is the remaining polish listed in plan §11.
+- In progress: **UC-36 Liquid Glass UI** (branch `feat/uc-36-liquid-glass-ui`): 36a spike (GO), 36b Foundation and two iOS-look passes over the whole app done (PO redirects 2026-12-12 and 2026-12-13, plan §10–§11); released to `main` as v0.23.0 on 2026-12-13; still open (plan §11): Mail-style swipe-to-reveal, Revisión / Estadísticas / Ayuda as pushed screens, a real-device check on iOS Safari.
 
 ## Status table
 

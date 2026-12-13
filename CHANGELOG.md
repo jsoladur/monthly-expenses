@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.23.0] - Unreleased
+## [0.23.0] - 2026-12-13
 
 ### Changed
 - New Liquid Glass look, first step (UC-36): every page sits on a soft brand-coloured background, and buttons and icon buttons are now glass, navy for the main action, red for deletes and clear glass for the rest, in light and dark mode. Nothing else about how the app works has changed.
