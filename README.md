@@ -21,7 +21,9 @@ Product, architecture and implementation docs live in [`docs/README.md`](docs/RE
 
 ## How this was built
 
-This repository is a **vibe-coding** experiment. Almost all of it (code, tests and documentation) was written by coding agents: first [Cursor](https://cursor.com) with the **Cursor Grok 4.6** model, later [Claude Code](https://claude.com/claude-code). A human set the non-negotiables (the [PRD](docs/prds/GLOBAL.md), the [architecture ADRs](docs/architecture/ARCHITECTURE.md), integer-cents money rules and workspace isolation), split the work into use cases and reviewed every slice. The goal was to see how far a tightly specified personal product can go when an engineer pairs with an agent, not to hide that an LLM wrote large parts of the tree.
+This repository is a **vibe-coding** experiment. Almost all of it (code, tests and documentation) was written by AI coding agents. Over the months we have switched between several agents, depending on the subscriptions we had at the time, to try out different approaches to harness engineering: how specs, rules and workflows steer an agent.
+
+A human set the non-negotiables (the [PRD](docs/prds/GLOBAL.md), the [architecture ADRs](docs/architecture/ARCHITECTURE.md), integer-cents money rules and workspace isolation), split the work into use cases and reviewed every slice. The same written contract ([`AGENTS.md`](AGENTS.md) and [`docs/`](docs/README.md)) is what every agent works from. The goal is to see how far a tightly specified personal product can go when an engineer pairs with agents, not to hide that LLMs wrote large parts of the tree.
 
 ---
 
