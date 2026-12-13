@@ -32,6 +32,7 @@ const MATRIX: Record<WorkspaceAction, readonly WorkspaceRole[]> = {
   addActual: [E, A, O],
   editActual: [A, O],
   moveActual: [A, O],
+  reviewDuplicates: [E, A, O],
   undoPass: [A, O],
   manageMonthMoney: [A, O],
   manageTemplates: [A, O],

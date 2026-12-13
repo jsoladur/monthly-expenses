@@ -381,6 +381,11 @@ export const monthActualExpense = pgTable(
     convertedLineOrigin: lineOriginEnum("converted_line_origin"),
     convertedLineKind: lineKindEnum("converted_line_kind"),
     editedAfterConversion: boolean("edited_after_conversion").notNull().default(false),
+    // UC-38 (PRD C37): set when a member marks the ticket's possible-duplicate
+    // group as "Not a duplicate". Cleared when amount, category or name change
+    // or the ticket moves to another month (repository `updateActual` /
+    // `moveActual`). Migration 0011, approved by the PO on 2026-12-13.
+    duplicateChecked: boolean("duplicate_checked").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

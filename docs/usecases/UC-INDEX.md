@@ -60,6 +60,8 @@
 | UC-34 | Align fixed expenses with months already created (add to upcoming months; remove copies on deactivate/delete) | PRD **UC-36** / **C34** (amends C17, §6.6, §7.8, §13, §16). THIS file is the detailed slice. **Adds `month_fixed_line.template_id`** (migration 0010, no backfill) — PO decision 2026-12-03 | UC-05, UC-06, UC-09, UC-10, UC-20, UC-29, UC-31 |
 | UC-35 | Sum several amounts into one actual expense (amounts joined by `+` / `-`, add and edit; only the result is saved) | PRD **UC-37** / **C35** (amends C9, §6.7, §11). THIS file is the detailed slice. **No schema change**, no server change — client-side amount input only; PO request 2026-12-09 | UC-08, UC-23 |
 | UC-36 | Liquid Glass UI: re-implement the visual layer with the Liquid Glass UI kit, behavior unchanged (sub-slices 36a–36j) | `docs/plans/UI-LIQUID-GLASS-PLAN.md` is the slice file. **No PRD change, no schema change**; adds ADR-13 (`@ui-sdk` beta, vendored kit); PO decisions D1–D6 2026-12-12 | All DONE slices (UI only) |
+| UC-37 | Quick filter on the month's actual expenses (name, notes, amount prefix) | PRD **UC-38** / **C36**. THIS file is the detailed slice. **No schema change**, no server change — browser-only filter; PO request 2026-12-13 | UC-08 |
+| UC-38 | Possible duplicate tickets in the month Review tab ("Not a duplicate" mark, badge, row tag) | PRD **UC-39** / **C37**. THIS file is the detailed slice. **Schema change approved by the PO**: migration 0011 adds `month_actual_expense.duplicate_checked`; PO request 2026-12-13 | UC-08, UC-25, UC-31 |
 
 ```mermaid
 flowchart TD
@@ -151,5 +153,7 @@ flowchart TD
 | 104–113 Convert private ↔ shared: share keeps data and ids and creates an empty private workspace, make-private replaces the private workspace and removes members, Owner only, confirmations enforced on the server, round trip, atomicity | UC-33 |
 | 114–125 Align with created months: offer after create, current/upcoming only, schedule and last payment month, link-first then folded-name match, no duplicates, remove copies on deactivate/delete (opt-in, unchecked, past kept, tickets untouched), roles, link lifecycle, atomicity | UC-34 (+ UC-06 for the clone link) |
 | 126–132 Sum amounts into one actual: add and edit, `+`/`-`, integer cents, comma per amount, invalid sums save nothing, phone + / ± buttons, other amount fields unchanged | UC-35 |
+| 133–138 Quick filter on the month's tickets: name/notes folded contains, amount prefix, N of M and total, clear, browser-only | UC-37 |
+| 139–147 Possible duplicates: same amount + category or folded name, transitive groups per month, Not a duplicate mark and its reset, badge and row tag, Reader, tenancy | UC-38 |
 
 UC-15 has no PRD §15 scenario (it **is** the C16 reports feature, PO 2026-09-01); its acceptance tests live in the UC-15 file.

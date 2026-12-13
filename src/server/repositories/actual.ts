@@ -69,6 +69,7 @@ export async function findActualById(
       convertedLineOrigin: monthActualExpense.convertedLineOrigin,
       convertedLineKind: monthActualExpense.convertedLineKind,
       editedAfterConversion: monthActualExpense.editedAfterConversion,
+      duplicateChecked: monthActualExpense.duplicateChecked,
       createdAt: monthActualExpense.createdAt,
       updatedAt: monthActualExpense.updatedAt,
     })
@@ -110,6 +111,16 @@ export async function updateActual(
       observations: patch.observations,
       amount: patch.amount,
       editedAfterConversion: true,
+      // UC-38: the "Not a duplicate" mark survives a notes-only edit and is
+      // cleared when the amount, category or name change. The CASE reads the
+      // row's values before the update.
+      duplicateChecked: sql`CASE
+        WHEN ${monthActualExpense.amount} = ${patch.amount}::numeric
+          AND ${monthActualExpense.categoryId} = ${patch.categoryId}::uuid
+          AND ${monthActualExpense.name} = ${patch.name}
+        THEN ${monthActualExpense.duplicateChecked}
+        ELSE false
+      END`,
       updatedAt: sql`now()`,
     })
     .from(month)
@@ -142,6 +153,7 @@ export async function moveActual(
   const moved = await tx.execute<{ id: string }>(sql`
     UPDATE ${monthActualExpense}
     SET month_id = ${targetMonthId},
+        duplicate_checked = false,
         edited_after_conversion = CASE
           WHEN converted_from_line_id IS NOT NULL THEN true
           ELSE edited_after_conversion
@@ -158,6 +170,34 @@ export async function moveActual(
   `);
   if (moved.length === 0) return null;
   return findActualById(workspaceId, id, tx);
+}
+
+// UC-38 (PRD C37): "Not a duplicate". Marks the given tickets as checked,
+// only those of `monthId` whose month belongs to `workspaceId` (one
+// statement). Returns the ids actually marked, so the service can tell a
+// foreign or stale id from a valid one.
+export async function markActualsDuplicateChecked(
+  workspaceId: string,
+  monthId: string,
+  ids: readonly string[],
+  tx: Tx | typeof db = db,
+): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const marked = await tx.execute<{ id: string }>(sql`
+    UPDATE ${monthActualExpense}
+    SET duplicate_checked = true,
+        updated_at = now()
+    WHERE ${monthActualExpense.id} IN (${sql.join(
+      ids.map((id) => sql`${id}::uuid`),
+      sql`, `,
+    )})
+      AND ${monthActualExpense.monthId} = ${monthId}
+      AND ${monthActualExpense.monthId} IN (
+        SELECT id FROM ${month} WHERE workspace_id = ${workspaceId}
+      )
+    RETURNING id
+  `);
+  return marked.map((r) => r.id);
 }
 
 export async function deleteActual(
@@ -200,6 +240,7 @@ export async function listActualsForMonthInWorkspace(
       convertedLineOrigin: monthActualExpense.convertedLineOrigin,
       convertedLineKind: monthActualExpense.convertedLineKind,
       editedAfterConversion: monthActualExpense.editedAfterConversion,
+      duplicateChecked: monthActualExpense.duplicateChecked,
       createdAt: monthActualExpense.createdAt,
       updatedAt: monthActualExpense.updatedAt,
     })

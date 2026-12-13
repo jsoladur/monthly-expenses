@@ -62,6 +62,8 @@ Home can **export** created months to an Excel workbook (one sheet per month). I
 | C33 | **Convert private ↔ shared.** The user may turn their **private** workspace into a shared workspace they own: all its data stays with it (same ids), and they get a new, empty private workspace. The **Owner** of a shared workspace may turn it into their private workspace: their current private workspace and all its data are permanently deleted and every other member loses access. Owner only; Admin, Editor and Reader cannot. Sharing needs two confirmations, making private three (UC-35). |
 | C34 | **Align fixed expenses with months already created.** Months created ahead of time miss a fixed expense added later, and keep the copy of one deactivated or deleted later. On Fixed expenses, an Admin+ may add an **active** fixed expense to the **current or later** months that already exist, apply to it (C23, C29) and do not hold its copy yet; this is offered right after creating a fixed expense and as a row action. Deactivating or deleting a fixed expense whose copies exist in current or later months offers to delete those copies in the same step (none checked by default; the user picks them). A copy is the month line linked to the fixed expense (`template_id`) or, when no linked line exists in that month, a cloned line with the same category, kind and folded name. Past months are never touched; tickets are never touched; nothing runs without confirmation (UC-36). |
 | C35 | **Sum amounts into one actual expense.** The add and edit amount fields of an **actual expense** accept amounts joined by `+` and `-` (add several receipts, take off a discount or refund, or top up an existing ticket), at most 20 amounts. On leaving the field or saving, the field shows the result and only the result is saved; the expression is never stored. Each amount follows C9 (dot decimal, comma-to-dot per amount); the arithmetic is in integer cents. **+** and **−** buttons sit next to ± because phone decimal keypads have no plus or minus key; on an expression, ± flips the sign of the last amount. Other amount fields are unchanged (UC-37, PO request 2026-12-09). |
+| C36 | **Quick filter on the month's tickets.** On the month workspace Actuals tab, a search field filters the ticket list as you type: a ticket shows when its name or notes contain the text (case and accents ignored) or, when the text is a number, its amount starts with that number (comma = dot, sign ignored). A line shows "N of M" and the shown total. Browser-only, not stored; nothing else on the page is filtered (UC-38, PO request 2026-12-13). |
+| C37 | **Possible duplicate tickets.** Within one month, tickets with the same amount and the same category or the same folded name form a possible-duplicate group (transitive). The month's Review tab lists the groups with each ticket's usual actions and a "Not a duplicate" button (Editor+) that marks the group's tickets as checked; a later matching ticket, or a change to a checked ticket's amount, category or name, or moving it, shows the group again. The Review badge counts groups too, and flagged tickets carry a "Possible duplicate" tag on the Actuals tab (UC-39, PO request 2026-12-13). |
 
 ---
 
@@ -215,6 +217,7 @@ No observations. **Hard delete.** Not cloned from templates.
 | observations | Optional, may be empty |
 | amount | Mandatory, 2 decimals, may be negative. The add and edit fields accept amounts joined by `+` and `-`; only the result is stored (C35, UC-37). |
 | created_by | The member who added it (C31). Editors may edit or delete only their own. Shown as "Added by" in shared workspaces only. |
+| duplicate_checked | Internal. True once a member marked the ticket's possible-duplicate group as not a duplicate (C37). Cleared when its amount, category or name changes or it is moved. |
 
 **Hard delete.** Unlimited actuals per month. Never cloned.
 
@@ -713,6 +716,24 @@ Implementation slice: `docs/usecases/UC-35-actual-amount-sum.md`. Product Owner 
 - Integer-cent arithmetic only; the result must fit the amount format. The server still accepts only a single amount; the expression is never stored.
 - Incomes, reserved lines, templates and annuals are unchanged.
 
+### UC-38 — Quick filter on the month's tickets
+
+Implementation slice: `docs/usecases/UC-37-actuals-quick-filter.md`. Product Owner request 2026-12-13 (C36).
+
+- A search field between "New expense ticket" and the ticket list (shown when the month has tickets) filters the list as you type, with an ✕ to clear it.
+- Name or notes contain the text, case and accents ignored. A number also matches amounts that start with it (`25` → 25.99 and 250.00, `25,9` → 25.99); the sign is ignored. Either match shows the ticket.
+- While filtering, a line shows "N of M · total"; with no match, "No tickets match".
+- Browser-only and not stored: the summary, the Committed list and the other tabs are not filtered. Shown rows keep all their actions.
+
+### UC-39 — Possible duplicate tickets
+
+Implementation slice: `docs/usecases/UC-38-possible-duplicate-actuals.md`. Product Owner request 2026-12-13 (C37).
+
+- Same month only. Two tickets pair when they have the same amount and the same category or the same folded name; pairs join into groups.
+- The Review tab ("Revisión", formerly "Estimate check") starts with "Possible duplicates": one card per group with the amount, why it matched, the tickets with their usual edit, move and delete actions, and **Not a duplicate**. The estimate check follows.
+- Not a duplicate (Editor, Admin, Owner) marks the group's tickets as checked and hides the group. A new matching ticket, or a change to a checked ticket's amount, category or name, or moving it, brings the group back.
+- The Review badge counts flagged estimate categories plus duplicate groups. Flagged tickets show "Possible duplicate" on the Actuals tab.
+
 ## 10. Screens (logical)
 
 1. Sign-in  
@@ -937,6 +958,21 @@ Mobile-first: add an actual from the month workspace. The add-actual name field 
 130. Edit a ticket, append `+B`, save → the same ticket (same id) holds the new total; no new ticket.
 131. Phone: the + and − buttons build an expression without a keyboard (after an operator they replace it), ± flips the sign of the last amount, and the result is saved.
 132. Income, reserved-line, template and annual amount fields have no + / − buttons and still reject `1+1`.
+133. Quick filter: typing part of a ticket name, in any case and without accents, shows only tickets whose name or notes contain it (UC-38).
+134. Quick filter: a note's text finds its ticket (UC-38).
+135. Quick filter: `25` shows tickets whose amount starts with 25 (25.99, 250.00) and hides 125.00; `25,9` behaves as `25.9` (UC-38).
+136. Quick filter: the result line shows "N of M" and the shown total; no match shows "No tickets match" (UC-38).
+137. Quick filter: clearing the field shows every ticket again (UC-38).
+138. Quick filter: nothing changes on the server; the summary and the other tabs stay the same (UC-38).
+139. Duplicates: same amount and same category form a group whatever the names (UC-39).
+140. Duplicates: same amount and same folded name form a group whatever the categories (UC-39).
+141. Duplicates: same amount alone is not a group; different amounts never are (UC-39).
+142. Duplicates: groups are transitive and never cross months (UC-39).
+143. Duplicates: Not a duplicate hides the group and lowers the badge; a new matching ticket shows it again (UC-39).
+144. Duplicates: changing a checked ticket's amount, category or name, or moving it, clears its mark; editing only its notes does not (UC-39).
+145. Duplicates: flagged tickets show "Possible duplicate" on the Actuals tab; the Review badge counts the groups (UC-39).
+146. Duplicates: a Reader sees the groups without the button; the action refuses a Reader (UC-39).
+147. Duplicates: ids of another workspace or month mark nothing (UC-39).
 
 ---
 

@@ -185,7 +185,7 @@
       "incomes": "Incomes",
       "reserved": "Estimated",
       "help": "Help",
-      "check": "Estimate check"
+      "check": "Review"
     },
     "stats": {
       "expensesByCategory": "Expenses by category",
@@ -351,7 +351,15 @@
       "done": "Moved to {month}",
       "openTarget": "Open",
       "undoLostNote": "Undo from fixed expenses will no longer be available."
-    }
+    },
+    "filter": {
+      "label": "Filter tickets",
+      "placeholder": "Name, note or amount",
+      "clear": "Clear filter",
+      "result": "{shown} of {total} · {amount}",
+      "none": "No tickets match"
+    },
+    "possibleDuplicate": "Possible duplicate"
   },
   "reservedLines": {
     "committedTitle": "Committed reserved lines",
@@ -1117,5 +1125,19 @@
     "toasterLess": "Show less",
     "toasterClear": "Clear all",
     "clear": "Clear"
+  },
+  "duplicates": {
+    "title": "Possible duplicates",
+    "description": "Tickets with the same amount and the same category or name. Delete the extra one, or mark the group if they really are different expenses.",
+    "reason": {
+      "both": "Same amount, category and name",
+      "category": "Same amount and category",
+      "name": "Same amount and name",
+      "mixed": "Same amount, same category or name"
+    },
+    "notDuplicate": "Not a duplicate",
+    "confirm": "These tickets will stop showing as possible duplicates. A new matching ticket will show them again.",
+    "error": "Could not save. Reload the page and try again.",
+    "reviewCount": "{count, plural, one {# item to review} other {# items to review}}"
   }
 }

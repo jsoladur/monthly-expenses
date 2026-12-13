@@ -1,7 +1,7 @@
 "use client";
 
 import { CategoryBadge } from "@/components/ui/category-badge";
-import { useActionState, useCallback, useEffect, useState } from "react";
+import { useActionState, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useConfirm } from "@/components/confirm-sheet";
 import { EditSheet } from "@/components/edit-sheet";
@@ -25,7 +25,9 @@ import {
 } from "@/actions/pass-to-actual";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
-import { Pencil, Trash2, Undo2, ArrowRightCircle, ArrowLeftRight, X } from "lucide-react";
+import { Pencil, Trash2, Undo2, ArrowRightCircle, ArrowLeftRight, X, Search, Copy } from "lucide-react";
+import { filterActuals } from "@/lib/actual-filter";
+import { markNotDuplicateAction } from "@/actions/duplicate-actuals";
 import { Link } from "@/i18n/navigation";
 import {
   MoveActualDrawer,
@@ -75,6 +77,8 @@ export interface ActualRowData {
   canEdit: boolean;
   // UC-31 §4.12: "Added by {name}" — shared workspaces only, else null.
   addedBy: string | null;
+  // UC-38 (PRD C37): the ticket is in a flagged possible-duplicate group.
+  possibleDuplicate?: boolean;
 }
 
 /** UC-31 §3: which month-level controls the viewer's role allows. */
@@ -125,6 +129,12 @@ export function ActualsScreen({
   const dismissMoved = useCallback(() => setMovedTo(null), []);
   const canMove =
     permissions.moveActual && moveTargets.previous.length + moveTargets.upcoming.length > 0;
+  // UC-37 (PRD C36): browser-only quick filter over the loaded tickets.
+  const [filterQuery, setFilterQuery] = useState("");
+  const filtered = useMemo(
+    () => filterActuals(initialActuals, filterQuery),
+    [initialActuals, filterQuery],
+  );
 
   return (
     <section className="flex flex-col gap-3">
@@ -157,8 +167,20 @@ export function ActualsScreen({
       )}
 
       {initialActuals.length > 0 && (
-        <ul className="ios-list">
-          {initialActuals.map((row) => (
+        <ActualsFilterField
+          query={filterQuery}
+          onChange={setFilterQuery}
+          shown={filtered.rows.length}
+          total={initialActuals.length}
+          totalCents={filtered.totalCents}
+          active={filtered.active}
+          currency={currency}
+        />
+      )}
+
+      {filtered.rows.length > 0 && (
+        <ul className="ios-list" data-testid="actuals-list">
+          {filtered.rows.map((row) => (
             <ActualRow
               key={row.id}
               row={row}
@@ -490,6 +512,15 @@ function ActualRow({
           <span className="text-muted-foreground truncate text-[12px]">
             {row.categoryName}
           </span>
+          {row.possibleDuplicate && (
+            <span
+              className="mt-0.5 inline-flex w-fit items-center gap-1 rounded-full bg-[#ff9500]/15 px-2 py-0.5 text-[11px] font-medium text-[#c93400] dark:text-[#ffb340]"
+              data-testid="possible-duplicate-tag"
+            >
+              <Copy className="size-3" aria-hidden />
+              {t("possibleDuplicate")}
+            </span>
+          )}
           {row.observations && (
             <span className="text-muted-foreground truncate text-[12px] italic">
               {row.observations}
@@ -845,6 +876,251 @@ function MovedToast({
       >
         <X className="size-4" />
       </button>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// UC-37 quick filter field
+// ---------------------------------------------------------------------------
+
+function ActualsFilterField({
+  query,
+  onChange,
+  shown,
+  total,
+  totalCents,
+  active,
+  currency,
+}: {
+  query: string;
+  onChange: (value: string) => void;
+  shown: number;
+  total: number;
+  totalCents: number;
+  active: boolean;
+  currency: string;
+}) {
+  const t = useTranslations("actuals.filter");
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="relative flex items-center">
+        <label htmlFor="actuals-filter" className="sr-only">
+          {t("label")}
+        </label>
+        <Search
+          className="text-muted-foreground pointer-events-none absolute left-3 size-[18px]"
+          aria-hidden
+        />
+        <input
+          id="actuals-filter"
+          type="search"
+          inputMode="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          value={query}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") onChange("");
+          }}
+          placeholder={t("placeholder")}
+          data-testid="actuals-filter"
+          className="border-input placeholder:text-muted-foreground focus-visible:ring-ring/50 h-11 w-full rounded-xl border pr-10 pl-9 focus-visible:ring-3 focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+        />
+        {query.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            aria-label={t("clear")}
+            data-testid="actuals-filter-clear"
+            className="text-muted-foreground absolute right-2 flex size-7 items-center justify-center rounded-full transition-opacity active:opacity-60"
+          >
+            <X className="size-4" />
+          </button>
+        )}
+      </div>
+      {active && (
+        <p
+          className="text-muted-foreground px-4 text-[12px]"
+          role="status"
+          aria-live="polite"
+          data-testid="actuals-filter-result"
+        >
+          {shown === 0
+            ? t("none")
+            : t("result", { shown, total, amount: formatMoney(totalCents, currency) })}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// UC-38 possible duplicates (Review tab)
+// ---------------------------------------------------------------------------
+
+export interface DuplicateGroupView {
+  ids: string[];
+  amountCents: number;
+  sameCategory: boolean;
+  sameName: boolean;
+}
+
+export function DuplicateGroupsPanel({
+  monthId,
+  year,
+  month,
+  currency,
+  groups,
+  actuals,
+  expenseCategories,
+  moveTargets = EMPTY_MOVE_TARGETS,
+  permissions = ALL_PERMISSIONS,
+  canMark,
+}: {
+  monthId: string;
+  year: number;
+  month: number;
+  currency: string;
+  groups: DuplicateGroupView[];
+  actuals: ActualRowData[];
+  expenseCategories: CategoryOption[];
+  moveTargets?: MoveTargetGroups;
+  permissions?: ActualsPermissions;
+  canMark: boolean;
+}) {
+  const t = useTranslations("duplicates");
+  const [movedTo, setMovedTo] = useState<MoveTargetOption | null>(null);
+  const dismissMoved = useCallback(() => setMovedTo(null), []);
+  const byId = useMemo(() => new Map(actuals.map((a) => [a.id, a])), [actuals]);
+  const canMove =
+    permissions.moveActual && moveTargets.previous.length + moveTargets.upcoming.length > 0;
+  if (groups.length === 0) return null;
+
+  return (
+    <section className="flex flex-col gap-3" data-testid="duplicates-panel">
+      <div className="flex flex-col gap-1">
+        <h3 className="text-[15px] font-semibold">{t("title")}</h3>
+        <p className="text-muted-foreground text-sm leading-relaxed">{t("description")}</p>
+      </div>
+      {groups.map((group) => {
+        const rows = group.ids
+          .map((id) => byId.get(id))
+          .filter((r): r is ActualRowData => r !== undefined);
+        return (
+          <DuplicateGroupCard
+            key={group.ids.join("|")}
+            group={group}
+            rows={rows}
+            monthId={monthId}
+            year={year}
+            month={month}
+            currency={currency}
+            expenseCategories={expenseCategories}
+            moveTargets={canMove ? moveTargets : null}
+            canUndo={permissions.undoPass}
+            canMark={canMark}
+            onMoved={setMovedTo}
+          />
+        );
+      })}
+      {movedTo && <MovedToast target={movedTo} onDismiss={dismissMoved} />}
+    </section>
+  );
+}
+
+function DuplicateGroupCard({
+  group,
+  rows,
+  monthId,
+  year,
+  month,
+  currency,
+  expenseCategories,
+  moveTargets,
+  canUndo,
+  canMark,
+  onMoved,
+}: {
+  group: DuplicateGroupView;
+  rows: ActualRowData[];
+  monthId: string;
+  year: number;
+  month: number;
+  currency: string;
+  expenseCategories: CategoryOption[];
+  moveTargets: MoveTargetGroups | null;
+  canUndo: boolean;
+  canMark: boolean;
+  onMoved: (target: MoveTargetOption) => void;
+}) {
+  const t = useTranslations("duplicates");
+  const confirm = useConfirm();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const reason = group.sameCategory && group.sameName
+    ? t("reason.both")
+    : group.sameCategory
+      ? t("reason.category")
+      : group.sameName
+        ? t("reason.name")
+        : t("reason.mixed");
+
+  const handleMark = async () => {
+    if (pending) return;
+    if (!(await confirm({ message: t("confirm"), confirmLabel: t("notDuplicate") }))) return;
+    setPending(true);
+    setError(null);
+    const result = await markNotDuplicateAction({
+      monthId,
+      year,
+      month,
+      actualIds: group.ids,
+    });
+    setPending(false);
+    if (!result.ok) setError(t("error"));
+  };
+
+  return (
+    <div className="flex flex-col gap-2" data-testid="duplicate-group">
+      <p className="ios-section-title flex items-center justify-between gap-2">
+        <span>{reason}</span>
+        <span className="tabular-nums">{formatMoney(group.amountCents, currency)}</span>
+      </p>
+      <ul className="ios-list">
+        {rows.map((row) => (
+          <ActualRow
+            key={row.id}
+            row={{ ...row, possibleDuplicate: false }}
+            monthId={monthId}
+            year={year}
+            month={month}
+            currency={currency}
+            expenseCategories={expenseCategories}
+            moveTargets={moveTargets}
+            canUndo={canUndo}
+            onMoved={onMoved}
+          />
+        ))}
+      </ul>
+      {canMark && (
+        <Button
+          type="button"
+          variant="secondary"
+          size="lg"
+          className="h-11 w-full"
+          onClick={handleMark}
+          disabled={pending}
+          data-testid="duplicate-not-duplicate"
+        >
+          {t("notDuplicate")}
+        </Button>
+      )}
+      {error && (
+        <p role="alert" className="text-destructive text-sm">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -49,7 +49,8 @@ A human set the non-negotiables (the [PRD](docs/prds/GLOBAL.md), the [architectu
 - **Left over at a glance:** income, actuals, reserved and total expenses, with warnings (overspent budgets, unpaid fixed expenses, past months) and the yearly reminders due this month.
 - **Actual expenses:** add tickets from a bottom sheet with name suggestions from your history. Type `12.50+3.20` to add several amounts into one ticket. Edit, delete, or move a ticket to another month.
 - **Reserved money:** committed fixed expenses and estimated budgets. *Pass to actual* turns a fixed expense into a ticket (undo while the ticket is untouched); an estimated leftover can be passed to a later month of the same year. One-off expenses can be reserved for a single month.
-- **Estimate check:** compares each budget with the tickets already recorded in that category, so you can release what you have probably already spent.
+- **Quick filter:** type part of a name, a note or an amount to narrow a long ticket list, with the count and total of what matches.
+- **Review:** possible duplicate tickets (same amount and same category or name) to delete or mark as "not a duplicate", and the estimate check, which compares each budget with the tickets already recorded in that category so you can release what you have probably already spent.
 - **Month stats:** expenses by category (chart and table), with the tickets behind each category.
 - **Swipe** a row to reveal its actions; confirmations are iOS action sheets.
 - Past months stay editable (with a warning); a month can be deleted.
