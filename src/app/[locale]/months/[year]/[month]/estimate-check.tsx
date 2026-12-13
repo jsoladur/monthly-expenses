@@ -15,7 +15,8 @@ import type {
 // ============================================================================
 // Estimate check UI (UC-25).
 //
-// Lives in its own month-workspace tab ("Estimate check", after "Data").
+// Lives in the month-workspace Review tab ("Revisión", after "Data"), under
+// the UC-38 possible duplicates.
 // Every fix is explicit and confirmed inline with the new remaining.
 // A flag is a hint ("possible overlap"): tickets carry no link to the
 // envelope they were paid from, so each card lists them for the user.

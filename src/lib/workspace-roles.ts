@@ -25,6 +25,8 @@ export const WORKSPACE_ACTIONS = [
   // Edit / delete ANY ticket. The Editor own-only rule is `canEditActual`.
   "editActual",
   "moveActual",
+  // UC-38: mark a possible-duplicate group as "Not a duplicate".
+  "reviewDuplicates",
   "undoPass",
   // Incomes, reserved lines (add, edit remaining, delete, pass to actual),
   // estimate check, pass to upcoming month.
@@ -57,6 +59,7 @@ const MATRIX: Record<WorkspaceAction, readonly WorkspaceRole[]> = {
   addActual: WRITERS,
   editActual: ADMINS,
   moveActual: ADMINS,
+  reviewDuplicates: WRITERS,
   undoPass: ADMINS,
   manageMonthMoney: ADMINS,
   manageTemplates: ADMINS,

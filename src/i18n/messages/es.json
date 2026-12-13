@@ -351,7 +351,15 @@
       "done": "Gasto movido a {month}",
       "openTarget": "Ver mes",
       "undoLostNote": "Este gasto viene de un gasto fijo: tras moverlo ya no podrás deshacer el paso."
-    }
+    },
+    "filter": {
+      "label": "Filtrar tickets",
+      "placeholder": "Nombre, nota o importe",
+      "clear": "Borrar filtro",
+      "result": "{shown} de {total} · {amount}",
+      "none": "Ningún ticket coincide"
+    },
+    "possibleDuplicate": "Posible duplicado"
   },
   "reservedLines": {
     "committedTitle": "Líneas reservadas comprometidas",
@@ -1117,5 +1125,19 @@
     "toasterLess": "Mostrar menos",
     "toasterClear": "Borrar todo",
     "clear": "Borrar"
+  },
+  "duplicates": {
+    "title": "Posibles duplicados",
+    "description": "Tickets con el mismo importe y la misma categoría o nombre. Borra el que sobre, o marca el grupo si de verdad son gastos distintos.",
+    "reason": {
+      "both": "Mismo importe, categoría y nombre",
+      "category": "Mismo importe y categoría",
+      "name": "Mismo importe y nombre",
+      "mixed": "Mismo importe, misma categoría o nombre"
+    },
+    "notDuplicate": "No es un duplicado",
+    "confirm": "Estos tickets dejarán de aparecer como posibles duplicados. Si añades otro igual, volverán a aparecer.",
+    "error": "No se pudo guardar. Recarga la página e inténtalo de nuevo.",
+    "reviewCount": "{count, plural, one {# aviso por revisar} other {# avisos por revisar}}"
   }
 }

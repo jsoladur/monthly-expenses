@@ -37,10 +37,12 @@ import {
 import {
   ActualsScreen,
   type ActualRowData,
+  DuplicateGroupsPanel,
 } from "@/app/[locale]/months/[year]/[month]/actuals-screen";
 import { SummaryBlock } from "@/app/[locale]/months/[year]/[month]/summary-block";
 import { PastMonthBanner } from "@/app/[locale]/months/[year]/[month]/past-month-banner";
 import { EstimateCheckPanel } from "@/app/[locale]/months/[year]/[month]/estimate-check";
+import { findDuplicateGroups } from "@/lib/duplicate-actuals";
 import { EstimatedReservedLinesScreen } from "@/app/[locale]/months/[year]/[month]/estimated-reserved-lines-screen";
 import { StatsScreen, MonthStatsHelp } from "@/app/[locale]/months/[year]/[month]/stats-screen";
 import { AnnualReminderCards, type AnnualReminder } from "@/app/[locale]/months/[year]/[month]/annual-reminder-cards";
@@ -116,6 +118,17 @@ export default async function MonthWorkspacePage({
       amountCents: parseAmount(income.amount),
     };
   });
+  // UC-38 (PRD C37): possible-duplicate groups of this month's tickets.
+  const duplicateGroups = findDuplicateGroups(
+    workspace.actuals.map((a) => ({
+      id: a.id,
+      name: a.name,
+      categoryId: a.categoryId,
+      amountCents: parseAmount(a.amount),
+      duplicateChecked: a.duplicateChecked,
+    })),
+  );
+  const possibleDuplicateIds = new Set(duplicateGroups.flatMap((g) => g.ids));
   const actualRows: ActualRowData[] = workspace.actuals.map((actual) => {
     const meta = expenseCategoryMap.get(actual.categoryId);
     return {
@@ -132,6 +145,7 @@ export default async function MonthWorkspacePage({
       // "Added by" only in shared workspaces (UC-31 §4.12).
       addedBy:
         access.kind === "shared" ? (authorLabels[actual.createdByUserId] ?? null) : null,
+      possibleDuplicate: possibleDuplicateIds.has(actual.id),
     };
   });
   const reservedLineRows: ReservedLineRowData[] = workspace.lines.map((line) => {
@@ -216,6 +230,8 @@ export default async function MonthWorkspacePage({
     now,
   );
   const flaggedEstimateCount = estimateCheck.categories.filter((c) => c.flagged).length;
+  // The Review tab badge: estimate categories to check plus duplicate groups.
+  const reviewCount = flaggedEstimateCount + duplicateGroups.length;
 
   const session = await auth();
   const email = session?.user?.email ?? "";
@@ -224,7 +240,7 @@ export default async function MonthWorkspacePage({
 
   const t = await getTranslations({ locale, namespace: "months.tabs" });
   const tMonths = await getTranslations({ locale, namespace: "months" });
-  const tEstimate = await getTranslations({ locale, namespace: "estimateCheck" });
+  const tDuplicates = await getTranslations({ locale, namespace: "duplicates" });
 
   const committedLines = reservedLineGroups.find((g) => g.kind === "committed")?.rows ?? [];
   const committedTotalCents = committedLines.reduce((sum, line) => sum + line.originalCents, 0);
@@ -365,6 +381,27 @@ export default async function MonthWorkspacePage({
             />
           }
           checkTab={
+            <div className="flex flex-col gap-8">
+            <DuplicateGroupsPanel
+              monthId={workspace.month.id}
+              year={workspace.month.year}
+              month={workspace.month.month}
+              currency={currency}
+              groups={duplicateGroups}
+              actuals={actualRows}
+              expenseCategories={activeExpenseCategories.map((c) => ({
+                id: c.id,
+                name: c.name,
+              }))}
+              moveTargets={moveTargets}
+              permissions={{
+                addActual: can("addActual"),
+                moveActual: can("moveActual"),
+                undoPass: can("undoPass"),
+                manageMonthMoney: can("manageMonthMoney"),
+              }}
+              canMark={can("reviewDuplicates")}
+            />
             <EstimateCheckPanel
               monthId={workspace.month.id}
               year={workspace.month.year}
@@ -374,6 +411,7 @@ export default async function MonthWorkspacePage({
               isPast={isBeforeCurrent}
               canApply={can("manageMonthMoney")}
             />
+            </div>
           }
           statsTab={
             <StatsScreen
@@ -408,7 +446,7 @@ export default async function MonthWorkspacePage({
           labels={{
             data: t("data"),
             check: t("check"),
-            checkFlagged: tEstimate("flaggedCount", { count: flaggedEstimateCount }),
+            checkFlagged: tDuplicates("reviewCount", { count: reviewCount }),
             stats: t("stats"),
             actuals: t("actuals"),
             incomes: t("incomes"),
@@ -419,7 +457,7 @@ export default async function MonthWorkspacePage({
             actuals: actualRows.length,
             incomes: incomeRows.length,
             reserved: reservedLineGroups.find((g) => g.kind === "estimated")?.rows.length ?? 0,
-            flagged: flaggedEstimateCount,
+            flagged: reviewCount,
           }}
         />
       </div>
