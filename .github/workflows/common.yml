@@ -62,11 +62,18 @@ jobs:
         run: |
           APP_VERSION=$(node -p "require('./package.json').version")
           echo "APP_VERSION=$APP_VERSION" >> $GITHUB_ENV
+          # A prerelease version (one with a "-", e.g. 0.23.0-beta) is pushed
+          # under its own tag only; it never replaces `latest`.
+          IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/monthly-expenses"
+          {
+            echo "IMAGE_TAGS<<EOF"
+            echo "$IMAGE:$APP_VERSION"
+            case "$APP_VERSION" in *-*) ;; *) echo "$IMAGE:latest" ;; esac
+            echo "EOF"
+          } >> $GITHUB_ENV
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
         with:
           context: .
           push: ${{ inputs.should_push }}
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/monthly-expenses:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/monthly-expenses:${{ env.APP_VERSION }}
+          tags: ${{ env.IMAGE_TAGS }}

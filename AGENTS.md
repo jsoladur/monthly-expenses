@@ -71,7 +71,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Releases are cut from `main` by pushing a `vX.Y.Z` tag. The CI workflow `.github/workflows/main.yml` (`monthly-expenses-ci (main)`) runs on every push to `main` and on `v*` tags: it runs the tests, builds the Docker image and pushes it to Docker Hub as `latest` and `<version>`. Every tag also gets a GitHub release whose notes are that version's changelog section.
 
-1. **Pick the version** (Semantic Versioning): a patch (`x.y.Z`) for fixes and small adjustments, a minor (`x.Y.0`) for a new use case or feature. A major needs the Product Owner's say-so.
+1. **Pick the version** (Semantic Versioning): a patch (`x.y.Z`) for fixes and small adjustments, a minor (`x.Y.0`) for a new use case or feature. A major needs the Product Owner's say-so. A test build for the Product Owner's own server is a prerelease (`x.y.z-beta`, tag `vx.y.z-beta`, `package.json` set to the same version): CI pushes the image under that tag only and never as `latest`.
 2. **Check the change.** Run `npx tsc --noEmit -p .` and `npx eslint .`, plus the Vitest and Playwright specs the change touches. Let the Product Owner try it on localhost first when they ask to.
 3. **Changelog.** In `CHANGELOG.md`, add a `## [x.y.z] - YYYY-MM-DD` section right under `## [Unreleased]`. Either move the `[Unreleased]` entries into it or write the entries for this change, grouped per §5. Leave `[Unreleased]` empty on top.
 4. **Bump** `"version"` in `package.json` to `x.y.z` (for example `npm version x.y.z --no-git-tag-version`). The lockfile is `pnpm-lock.yaml`, which does not store the app version, so leave it alone.
