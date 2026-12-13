@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The rest of the app follows the iOS look too (UC-36): on/off options are iOS switches, the Stats page has capsule tabs and its filters as a settings list, Settings saves currency and theme as soon as you pick them, and Search has an iOS search bar with results grouped by month.
 - Prerelease builds (versions like `0.23.0-beta`) are published to Docker Hub under their own tag only and no longer replace `latest`.
 - Text is one step smaller across the app, and devices without the iOS font (Android, Windows, Linux) now show Inter, a close match, instead of their own system font (UC-36).
+- README re-drafted for the current app: how it works, every feature up to UC-36, and new iPhone and desktop screenshots from the fake demo data.
 
 ## [0.22.2] - 2026-12-12
 
