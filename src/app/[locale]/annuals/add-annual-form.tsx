@@ -161,7 +161,7 @@ function AddAnnualFormBody({
             </option>
           ))}
         </select>
-        <label className="flex min-h-11 items-center justify-between gap-3 text-[17px]">
+        <label className="flex min-h-11 items-center justify-between gap-3 text-[15px]">
           <span>{t("isDirectDebit")}</span>
           <input
             type="checkbox"

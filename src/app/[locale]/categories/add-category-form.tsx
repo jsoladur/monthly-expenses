@@ -83,7 +83,7 @@ export function AddCategoryForm({
       {kind === "expense" && (
         <label
           htmlFor="new-expense-savings"
-          className="flex min-h-11 cursor-pointer items-center gap-3 text-[17px]"
+          className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px]"
         >
           <PiggyBank className="text-muted-foreground size-5" aria-hidden />
           <span className="flex-1">{t("savings.toggle")}</span>

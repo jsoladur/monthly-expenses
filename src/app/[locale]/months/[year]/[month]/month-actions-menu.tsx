@@ -74,7 +74,7 @@ export function MonthActionsMenu({
             <Menu.Popup className="bg-popover text-popover-foreground min-w-48 origin-(--transform-origin) rounded-lg border p-1 shadow-lg outline-none transition-[scale,opacity] duration-100 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
               <Menu.Item
                 onClick={() => setOpen(true)}
-                className="text-destructive data-highlighted:bg-destructive/10 flex cursor-pointer items-center gap-2 min-h-11 rounded-xl px-3 py-2 text-[17px] outline-none select-none"
+                className="text-destructive data-highlighted:bg-destructive/10 flex cursor-pointer items-center gap-2 min-h-11 rounded-xl px-3 py-2 text-[15px] outline-none select-none"
               >
                 <Trash2 className="size-4" aria-hidden />
                 {t("menu")}
@@ -158,7 +158,7 @@ export function MonthActionsMenu({
                   placeholder={label}
                   aria-invalid={error || undefined}
                   className={cn(
-                    "border-input bg-background placeholder:text-muted-foreground/50 rounded-md border px-3 py-2 text-base outline-none transition-colors",
+                    "border-input bg-background placeholder:text-muted-foreground/50 rounded-md border px-3 py-2 text-[15px] outline-none transition-colors",
                     "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-3",
                     matches && "border-destructive/60 focus-visible:border-destructive focus-visible:ring-destructive/20",
                   )}

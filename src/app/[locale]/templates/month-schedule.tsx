@@ -63,7 +63,7 @@ export function MonthScheduleField({
       <legend className="sr-only">{t("legend")}</legend>
       <label
         htmlFor={`${idPrefix}-schedule-toggle`}
-        className="flex min-h-11 cursor-pointer items-center gap-3 text-[17px]"
+        className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px]"
       >
         <input
           id={`${idPrefix}-schedule-toggle`}
@@ -75,7 +75,7 @@ export function MonthScheduleField({
         <span className="flex min-w-0 flex-1 flex-col">
           <span>{t("toggle")}</span>
           {!enabled && (
-            <span className="text-muted-foreground text-[13px] leading-snug">{t("help")}</span>
+            <span className="text-muted-foreground text-[12px] leading-snug">{t("help")}</span>
           )}
         </span>
       </label>
@@ -90,7 +90,7 @@ export function MonthScheduleField({
                 aria-pressed={isOn}
                 onClick={() => toggleMonth(month)}
                 className={cn(
-                  "h-11 cursor-pointer rounded-xl border text-[15px] font-medium transition-colors focus-visible:ring-ring/50 focus-visible:ring-3 focus-visible:outline-none",
+                  "h-11 cursor-pointer rounded-xl border text-[14px] font-medium transition-colors focus-visible:ring-ring/50 focus-visible:ring-3 focus-visible:outline-none",
                   isOn
                     ? "border-primary bg-secondary text-primary font-semibold"
                     : "border-border text-muted-foreground hover:text-foreground border-dashed bg-transparent",

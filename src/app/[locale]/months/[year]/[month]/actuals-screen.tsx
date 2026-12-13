@@ -483,20 +483,20 @@ function ActualRow({
       leftLabel={canUndoPass ? t("actions.undoPass") : undefined}
       rightLabel={t("actions.delete")}
     >
-      <div className="flex min-h-[3.25rem] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-base">
+      <div className="flex min-h-[3.25rem] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-[15px]">
         <CategoryBadge name={row.categoryName} />
         <span className="min-w-0 flex-1 flex flex-col">
           <span className="truncate">{row.name}</span>
-          <span className="text-muted-foreground truncate text-[13px]">
+          <span className="text-muted-foreground truncate text-[12px]">
             {row.categoryName}
           </span>
           {row.observations && (
-            <span className="text-muted-foreground truncate text-[13px] italic">
+            <span className="text-muted-foreground truncate text-[12px] italic">
               {row.observations}
             </span>
           )}
           {row.addedBy && (
-            <span className="text-muted-foreground truncate text-[13px]">
+            <span className="text-muted-foreground truncate text-[12px]">
               {tw("addedBy", { name: row.addedBy })}
             </span>
           )}
@@ -933,15 +933,15 @@ function CommittedReservedRow({
       leftLabel={t("actions.passToActual")}
       rightLabel={t("actions.delete")}
     >
-      <div className="flex min-h-[3.25rem] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-base">
+      <div className="flex min-h-[3.25rem] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-[15px]">
         <CategoryBadge name={row.categoryName} />
         <span className="min-w-0 flex-1 flex flex-col">
           <span className="truncate">{row.name}</span>
-          <span className="text-muted-foreground truncate text-[13px]">
+          <span className="text-muted-foreground truncate text-[12px]">
             {row.categoryName} · {t(`origin.${toCamelCase(row.origin)}`)}
           </span>
           {row.observations && (
-            <span className="text-muted-foreground truncate text-[13px] italic">
+            <span className="text-muted-foreground truncate text-[12px] italic">
               {row.observations}
             </span>
           )}

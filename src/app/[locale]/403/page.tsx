@@ -32,7 +32,7 @@ export default async function ForbiddenPage({
         />
         <header className="flex flex-col gap-2">
           <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
-          <p className="text-muted-foreground text-base leading-relaxed max-w-sm">
+          <p className="text-muted-foreground text-[15px] leading-relaxed max-w-sm">
             {t("body")}
           </p>
         </header>

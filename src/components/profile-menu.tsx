@@ -129,7 +129,7 @@ export function ProfileMenu({
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="flex min-h-11 items-center gap-2 rounded-full bg-card px-4 py-2 text-[15px] font-medium shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition-colors hover:bg-muted cursor-pointer"
+          className="flex min-h-11 items-center gap-2 rounded-full bg-card px-4 py-2 text-[14px] font-medium shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition-colors hover:bg-muted cursor-pointer"
           aria-expanded={isOpen}
           aria-haspopup="true"
         >

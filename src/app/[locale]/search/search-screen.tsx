@@ -83,7 +83,7 @@ export function SearchScreen({
           <Button
             type="submit"
             variant="ghost"
-            className="h-11 shrink-0 px-3 text-[17px]"
+            className="h-11 shrink-0 px-3 text-[15px]"
             data-testid="search-submit"
             disabled={!canSearch}
           >
@@ -130,7 +130,7 @@ export function SearchScreen({
           <h2
             ref={headingRef}
             tabIndex={-1}
-            className="text-muted-foreground px-4 text-[13px] outline-none"
+            className="text-muted-foreground px-4 text-[12px] outline-none"
           >
             {t("a11y.results")}
             <span className="ml-1">
@@ -184,12 +184,12 @@ function SearchHitRow({
     <Link
       href={`/months/${hit.year}/${hit.month}`}
       data-testid="search-hit"
-      className="bg-card focus-visible:ring-ring/50 flex min-h-[3.25rem] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-base outline-none focus-visible:ring-3 active:bg-[var(--ios-fill)]"
+      className="bg-card focus-visible:ring-ring/50 flex min-h-[3.25rem] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-[15px] outline-none focus-visible:ring-3 active:bg-[var(--ios-fill)]"
     >
       <CategoryBadge name={hit.categoryName} />
       <span className="min-w-0 flex-1 flex flex-col">
         <span className="truncate">{hit.name}</span>
-        <span className="text-muted-foreground truncate text-[13px]">{hit.categoryName}</span>
+        <span className="text-muted-foreground truncate text-[12px]">{hit.categoryName}</span>
         {hit.observations && (
           <span className="text-muted-foreground truncate text-xs italic">
             {hit.observations}

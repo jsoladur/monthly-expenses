@@ -76,8 +76,8 @@ export default async function SettingsPage({
           >
             <IconSquare icon={Users} color="#007aff" />
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-[17px]">{t("workspaces.title")}</span>
-              <span className="text-muted-foreground text-[13px]">{t("workspaces.help")}</span>
+              <span className="text-[15px]">{t("workspaces.title")}</span>
+              <span className="text-muted-foreground text-[12px]">{t("workspaces.help")}</span>
             </span>
             <ChevronRight className="text-muted-foreground/60 size-5 shrink-0" aria-hidden />
           </Link>

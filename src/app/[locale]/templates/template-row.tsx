@@ -291,8 +291,8 @@ export function TemplateRow({
     >
       <CategoryBadge name={template.categoryName} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-base">{template.name}</span>
-        <span className="text-muted-foreground truncate text-[13px]">
+        <span className="truncate text-[15px]">{template.name}</span>
+        <span className="text-muted-foreground truncate text-[12px]">
           {template.categoryName} · {formatMoney(template.amountCents, currency)}
         </span>
         {template.observations && (

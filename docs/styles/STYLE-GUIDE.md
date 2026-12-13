@@ -33,7 +33,9 @@ Dark mode anchors: background `#0B1526` (`218 55% 10%`), card `#101E33` (`216 52
 
 ## 2. Typography (normative)
 
-The Product Owner mandates this exact stack, with `!important`:
+> **Superseded by the PO on 2026-12-13 (UC-36 iOS look).** The app font is `--font-app` in `globals.css`: San Francisco on Apple devices (`-apple-system`, `BlinkMacSystemFont`, `"SF Pro Text"`), then **Inter** (self-hosted by `next/font/google` in `src/app/layout.tsx`, variable `--font-inter`) on every other system, then the system fallbacks. San Francisco may not be shipped to non-Apple systems (Apple licence), so Inter stands in. Sizes are one step under the iOS defaults: body and rows 15px, secondary text 12px, large titles 30px; text fields and pickers stay at 16px (iOS Safari zooms into smaller fields on focus). The Pilat Wide setup below is history.
+
+The Product Owner mandated this stack until 2026-12-12, with `!important`:
 
 ```css
 font-family: "Pilat Wide Bold", "Pilat Wide Bold Fallback", -apple-system,

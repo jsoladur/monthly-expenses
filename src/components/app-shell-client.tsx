@@ -118,7 +118,7 @@ function isMoreActive(pathname: string): boolean {
 
 function navClass(active: boolean, extra = ""): string {
   // iPad-style sidebar row: the selected row is filled with the tint colour.
-  return `flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-[15px] font-medium transition-colors ${
+  return `flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-[14px] font-medium transition-colors ${
     active
       ? "bg-primary text-primary-foreground"
       : "text-sidebar-foreground hover:bg-sidebar-accent"
@@ -185,7 +185,7 @@ export function AppShellClient({
             height={32}
             className="rounded-lg"
           />
-          <span className="text-sidebar-foreground text-[17px] font-bold">
+          <span className="text-sidebar-foreground text-[15px] font-bold">
             {tApp("name")}
           </span>
         </div>
@@ -250,7 +250,7 @@ export function AppShellClient({
           </div>
           <span
             aria-hidden
-            className="min-w-0 flex-1 truncate text-center text-[17px] font-semibold transition-opacity duration-300 first-letter:uppercase"
+            className="min-w-0 flex-1 truncate text-center text-[15px] font-semibold transition-opacity duration-300 first-letter:uppercase"
             style={{ opacity: collapsed ? 1 : 0 }}
           >
             {title}
@@ -341,7 +341,7 @@ export function AppShellClient({
                           <Link
                             href={item.href}
                             data-testid={`${item.testId}-more`}
-                            className={`flex min-h-12 items-center gap-3 px-4 py-2.5 text-[17px] ${
+                            className={`flex min-h-12 items-center gap-3 px-4 py-2.5 text-[15px] ${
                               active ? "text-primary font-semibold" : "text-foreground active:bg-[var(--ios-fill)]"
                             }`}
                           >

@@ -79,7 +79,7 @@ export function EndMonthField({
       <legend className="sr-only">{t("legend")}</legend>
       <label
         htmlFor={`${idPrefix}-end-toggle`}
-        className="flex min-h-11 cursor-pointer items-center gap-3 text-[17px]"
+        className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px]"
       >
         <input
           id={`${idPrefix}-end-toggle`}
@@ -91,7 +91,7 @@ export function EndMonthField({
         <span className="flex min-w-0 flex-1 flex-col">
           <span>{t("toggle")}</span>
           {!enabled && (
-            <span className="text-muted-foreground text-[13px] leading-snug">{t("help")}</span>
+            <span className="text-muted-foreground text-[12px] leading-snug">{t("help")}</span>
           )}
         </span>
       </label>

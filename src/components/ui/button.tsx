@@ -33,10 +33,10 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline cursor-pointer",
       },
       size: {
-        default: "h-10 gap-1.5 px-4 text-[15px]",
+        default: "h-10 gap-1.5 px-4 text-[14px]",
         xs: "h-6 gap-1 px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
         sm: "h-7 gap-1 px-2.5 text-[0.8rem] [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-11 gap-2 px-4 text-[17px]",
+        lg: "h-11 gap-2 px-4 text-[15px]",
         icon: "size-9",
         "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-7",

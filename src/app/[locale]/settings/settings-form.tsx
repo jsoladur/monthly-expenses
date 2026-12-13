@@ -102,7 +102,7 @@ export function SettingsForm({
     <div className="flex flex-col gap-6">
       {!canEditCurrency ? (
         <section className="flex flex-col gap-1.5" aria-label={t("currency")}>
-          <div className="bg-card flex min-h-11 items-center justify-between gap-3 rounded-[1.25rem] px-4 py-2 text-[17px]">
+          <div className="bg-card flex min-h-11 items-center justify-between gap-3 rounded-[1.25rem] px-4 py-2 text-[15px]">
             <h2>{currencyLabel ?? t("currency")}</h2>
             <p className="text-muted-foreground">{getCurrencyDisplay(currentCurrency)}</p>
           </div>
@@ -116,7 +116,7 @@ export function SettingsForm({
       >
         <label
           htmlFor="currency"
-          className="bg-card flex min-h-11 items-center justify-between gap-3 rounded-[1.25rem] px-4 py-1 text-[17px]"
+          className="bg-card flex min-h-11 items-center justify-between gap-3 rounded-[1.25rem] px-4 py-1 text-[15px]"
         >
           <span>{currencyLabel ?? t("currency")}</span>
           <select
@@ -138,13 +138,13 @@ export function SettingsForm({
           </select>
         </label>
         {currencyError ? (
-          <p role="alert" className="text-destructive px-4 text-[13px]">
+          <p role="alert" className="text-destructive px-4 text-[12px]">
             {currencyError}
           </p>
         ) : (
           <p
             aria-live="polite"
-            className={"px-4 text-[13px] " + (currencySuccess ? "text-muted-foreground" : "text-transparent select-none")}
+            className={"px-4 text-[12px] " + (currencySuccess ? "text-muted-foreground" : "text-transparent select-none")}
           >
             {currencySuccess ?? "·"}
           </p>
@@ -160,7 +160,7 @@ export function SettingsForm({
       >
         <label
           htmlFor="theme"
-          className="bg-card flex min-h-11 items-center justify-between gap-3 rounded-[1.25rem] px-4 py-1 text-[17px]"
+          className="bg-card flex min-h-11 items-center justify-between gap-3 rounded-[1.25rem] px-4 py-1 text-[15px]"
         >
           <span>{t("theme")}</span>
           <select
@@ -181,15 +181,15 @@ export function SettingsForm({
             ))}
           </select>
         </label>
-        <p className="text-muted-foreground px-4 text-[13px] leading-snug">{t("themeHelp")}</p>
+        <p className="text-muted-foreground px-4 text-[12px] leading-snug">{t("themeHelp")}</p>
         {themeError ? (
-          <p role="alert" className="text-destructive px-4 text-[13px]">
+          <p role="alert" className="text-destructive px-4 text-[12px]">
             {themeError}
           </p>
         ) : (
           <p
             aria-live="polite"
-            className={"px-4 text-[13px] " + (themeSuccess ? "text-muted-foreground" : "text-transparent select-none")}
+            className={"px-4 text-[12px] " + (themeSuccess ? "text-muted-foreground" : "text-transparent select-none")}
           >
             {themeSuccess ?? "·"}
           </p>
@@ -200,7 +200,7 @@ export function SettingsForm({
 }
 
 const PICKER =
-  "text-primary min-w-0 cursor-pointer appearance-none truncate bg-transparent py-2 text-right text-[17px] outline-none focus-visible:underline disabled:opacity-50";
+  "text-primary min-w-0 cursor-pointer appearance-none truncate bg-transparent py-2 text-right text-[16px] outline-none focus-visible:underline disabled:opacity-50";
 
 function errorToMessage(
   state: SettingsActionResult | null,

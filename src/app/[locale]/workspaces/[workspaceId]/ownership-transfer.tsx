@@ -210,7 +210,7 @@ export function OwnershipOfferBanner({
           <Crown className="size-5" />
         </span>
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 id="ownership-offer-title" className="text-base font-semibold">
+          <h2 id="ownership-offer-title" className="text-[15px] font-semibold">
             {t("incomingBanner", { owner: offer.fromLabel, workspace: workspaceName })}
           </h2>
           <p className="text-muted-foreground text-xs">{t("waitsInApp")}</p>

@@ -159,7 +159,7 @@ export function AnnualRow({
                 </option>
               ))}
             </select>
-            <label className="flex min-h-11 items-center justify-between gap-3 text-[17px]">
+            <label className="flex min-h-11 items-center justify-between gap-3 text-[15px]">
               <span>{t("isDirectDebit")}</span>
               <input
                 type="checkbox"
@@ -204,7 +204,7 @@ export function AnnualRow({
       <CategoryBadge name={annual.categoryName} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-center gap-2">
-          <span className="truncate text-base">{annual.name}</span>
+          <span className="truncate text-[15px]">{annual.name}</span>
           {annual.isDirectDebit && (
             <span className="bg-sky-tint text-navy rounded-full px-2 py-0.5 text-xs">
               {t("isDirectDebit")}

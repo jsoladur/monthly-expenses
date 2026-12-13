@@ -22,7 +22,7 @@
 @theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-app);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: hsl(var(--sidebar-ring));
@@ -72,6 +72,10 @@
 }
 
 :root {
+  /* San Francisco on Apple devices (-apple-system / BlinkMacSystemFont), Inter
+     (next/font, set on <html>) everywhere else. */
+  --font-app: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --radius: 1.25rem;
   /* UC-36 iOS look: iOS 26 system colours (grouped background, cells,
      secondary label, separators) and one blue tint (STYLE-GUIDE §9). */
@@ -199,8 +203,9 @@
        base colour comes from <html>. */
     @apply bg-transparent text-foreground overflow-x-hidden;
     /* UC-36 iOS look: the system font (San Francisco on Apple devices). */
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI",
-      Roboto, Helvetica, Arial, sans-serif !important;
+    font-family: var(--font-app) !important;
+    /* One step under the iOS default (17pt): 15px body text. */
+    font-size: 0.9375rem;
     letter-spacing: normal;
   }
   body::before {
@@ -248,8 +253,8 @@
 
 /* Large title: every page's h1 (34pt bold, as UINavigationBar large titles). */
 main h1 {
-  font-size: 2.125rem;
-  line-height: 2.5625rem;
+  font-size: 1.875rem;
+  line-height: 2.25rem;
   font-weight: 700;
   letter-spacing: 0.011em;
 }
@@ -260,15 +265,15 @@ main h1 {
   border-color: transparent;
 }
 
-/* Text fields and pickers: iOS filled fields, 44pt tall, 17pt text (which also
-   stops iOS Safari zooming in on focus). */
+/* Text fields and pickers: iOS filled fields, 44pt tall, 16px text (under
+   16px iOS Safari zooms in on focus). */
 :is(input, select).border-input:not([type="checkbox"]):not([type="radio"]),
 textarea.border-input {
   background-color: var(--ios-fill);
   border-color: transparent;
   border-radius: 0.75rem;
   box-shadow: none;
-  font-size: 1.0625rem;
+  font-size: 1rem;
 }
 :is(input, select).border-input:not([type="checkbox"]):not([type="radio"]) {
   min-height: 2.75rem;
@@ -293,7 +298,7 @@ textarea.border-input {
   border-width: 0 !important;
   border-radius: 0 !important;
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   background: hsl(var(--card));
 }
 .ios-list > li > :is(a, div, form):first-child {
@@ -318,7 +323,7 @@ textarea.border-input {
 /* Section header above a group: small, uppercase, secondary label. */
 .ios-section-title {
   padding: 0 1rem;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 400;
   letter-spacing: 0.02em;
   text-transform: uppercase;

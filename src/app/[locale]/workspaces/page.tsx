@@ -84,8 +84,8 @@ export default async function WorkspacesPage({
             const label = w.kind === "private" ? t("privateLabel") : (w.name ?? "");
             const meta = (
               <span className="flex min-w-[10rem] flex-1 flex-col">
-                <span className="text-[17px]">{label}</span>
-                <span className="text-muted-foreground text-[13px]">
+                <span className="text-[15px]">{label}</span>
+                <span className="text-muted-foreground text-[12px]">
                   {w.kind === "shared" ? t("shared") : t("privateTag")} · {w.currency}
                   {w.id === access.workspaceId ? ` · ${t("active")}` : ""}
                 </span>

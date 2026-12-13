@@ -262,14 +262,14 @@ export default async function MonthWorkspacePage({
           {cameFromHistory ? (
             <Link
               href={`/history/${year}`}
-              className="text-primary text-[15px] transition-opacity hover:opacity-70"
+              className="text-primary text-[14px] transition-opacity hover:opacity-70"
             >
               ← {tMonths("backToYear", { year })}
             </Link>
           ) : (
             <Link
               href="/"
-              className="text-primary text-[15px] transition-opacity hover:opacity-70"
+              className="text-primary text-[14px] transition-opacity hover:opacity-70"
             >
               ← {tMonths("backToHome")}
             </Link>

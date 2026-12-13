@@ -26,7 +26,7 @@ export function Collapsible({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex min-h-11 w-full items-center justify-between gap-2 px-4 text-left text-[13px] tracking-[0.02em] uppercase transition-opacity active:opacity-60 ${
+        className={`flex min-h-11 w-full items-center justify-between gap-2 px-4 text-left text-[12px] tracking-[0.02em] uppercase transition-opacity active:opacity-60 ${
           variant === "warning" ? "text-warning" : "text-muted-foreground"
         }`}
         aria-expanded={isOpen}

@@ -68,7 +68,7 @@ export function MonthCreateForm({ labels, monthNames, existingMonths }: MonthCre
             step={1}
             value={year}
             onChange={(e) => setYear(e.target.value)}
-            className="border-input bg-background rounded-md border px-3 py-2 text-base"
+            className="border-input bg-background rounded-md border px-3 py-2 text-[15px]"
             autoComplete="off"
           />
         </label>
@@ -79,7 +79,7 @@ export function MonthCreateForm({ labels, monthNames, existingMonths }: MonthCre
             required
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="border-input bg-background rounded-md border px-3 py-2 text-base"
+            className="border-input bg-background rounded-md border px-3 py-2 text-[15px]"
           >
             {monthNames.map((name, index) => (
               <option key={index + 1} value={index + 1}>

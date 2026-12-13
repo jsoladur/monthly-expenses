@@ -7,7 +7,13 @@ import { getProfileSettings } from "@/server/services/settings";
 import { ThemeProvider } from "@/components/theme-provider";
 import { themeInitScript } from "@/lib/theme-init-script";
 import type { ThemePreference } from "@/server/db/schema";
+import { Inter } from "next/font/google";
 import "./globals.css";
+
+// UC-36 iOS look: Apple devices use San Francisco (the system font). Every
+// other system gets Inter, an open font close to SF, self-hosted by next/font
+// at build time (no request to Google from the browser).
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "Monthly Expenses",
@@ -76,7 +82,7 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang={lang} className="h-full antialiased" suppressHydrationWarning>
+    <html lang={lang} className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <meta name="apple-mobile-web-app-capable" content="yes" />

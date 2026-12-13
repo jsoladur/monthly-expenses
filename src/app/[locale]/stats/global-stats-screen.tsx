@@ -50,9 +50,9 @@ import {
 
 // UC-36 iOS look: filter rows like an iOS Settings group.
 const FILTER_ROW =
-  "flex min-h-11 items-center justify-between gap-3 border-b border-[var(--ios-separator)] py-1 text-[17px] last:border-b-0";
+  "flex min-h-11 items-center justify-between gap-3 border-b border-[var(--ios-separator)] py-1 text-[15px] last:border-b-0";
 const FILTER_PICKER =
-  "text-primary cursor-pointer appearance-none bg-transparent py-1 pr-1 text-right text-[17px] outline-none focus-visible:underline";
+  "text-primary cursor-pointer appearance-none bg-transparent py-1 pr-1 text-right text-[16px] outline-none focus-visible:underline";
 
 const TABS: StatsTabId[] = ["overview", "trends", "inflation", "expenses", "incomes", "help"];
 
@@ -235,7 +235,7 @@ export function GlobalStatsScreen({ page }: { page: GlobalStatsPage }) {
             <p className="text-muted-foreground text-sm leading-relaxed">{t("empty.body")}</p>
             <Link
               href="/"
-              className="bg-primary text-primary-foreground inline-flex min-h-11 w-fit items-center rounded-full px-5 text-[15px] font-semibold"
+              className="bg-primary text-primary-foreground inline-flex min-h-11 w-fit items-center rounded-full px-5 text-[14px] font-semibold"
             >
               {t("empty.cta")}
             </Link>
@@ -329,7 +329,7 @@ export function GlobalStatsScreen({ page }: { page: GlobalStatsPage }) {
         {(meta.gaps.length > 0 || meta.ytd || state.lfl) && (
         <div className="flex flex-wrap items-center gap-1.5 px-4">
           {meta.gaps.map((g) => (
-            <span key={g.year} className="text-muted-foreground text-[13px]">
+            <span key={g.year} className="text-muted-foreground text-[12px]">
               {t("incompleteYear", { year: g.year, n: g.monthCount })}
             </span>
           ))}
@@ -349,7 +349,7 @@ export function GlobalStatsScreen({ page }: { page: GlobalStatsPage }) {
       )}
 
       {meta.tab !== "help" && meta.openMonth && (
-        <p className="bg-card text-card-foreground flex gap-3 rounded-[1.25rem] px-4 py-3 text-[15px] leading-snug">
+        <p className="bg-card text-card-foreground flex gap-3 rounded-[1.25rem] px-4 py-3 text-[14px] leading-snug">
           <Info className="text-primary mt-0.5 size-5 shrink-0" aria-hidden />
           <span>
             {t("openMonthNote", {
@@ -433,7 +433,7 @@ function StatsTabStrip({ state, active }: { state: ViewState; active: StatsTabId
           href={statsPath({ ...state, tab })}
           role="tab"
           aria-selected={selected}
-          className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[15px] font-semibold transition-colors ${
+          className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold transition-colors ${
             selected
               ? "bg-primary text-primary-foreground"
               : "bg-card text-foreground hover:bg-[var(--ios-fill)]"
@@ -782,7 +782,7 @@ function SeriesTab({
   return (
     <div className="flex flex-col gap-6">
       {kind === "incomes" && (
-        <p className="bg-card text-card-foreground rounded-[1.25rem] px-4 py-3 text-[15px] leading-snug">
+        <p className="bg-card text-card-foreground rounded-[1.25rem] px-4 py-3 text-[14px] leading-snug">
           {t("incomes.netNote")}
         </p>
       )}
@@ -947,7 +947,7 @@ function SeriesTab({
       {kind === "expenses" && (
         <>
           <section className="bg-card rounded-[1.25rem] border p-4" data-testid="chart-expenses-ranking">
-            <h3 className="text-[17px] font-semibold">{t("charts.ranking.title")}</h3>
+            <h3 className="text-[15px] font-semibold">{t("charts.ranking.title")}</h3>
             <p className="text-muted-foreground mb-3 text-xs">{t("charts.ranking.help")}</p>
             <ul className="flex flex-col gap-1">
               {dto.ranking.map((row) => (
@@ -1471,7 +1471,7 @@ function KpiCard({
       className={`flex flex-col gap-1 rounded-[1.25rem] border p-4 ${heroClass}`}
       style={hero && !negative ? { background: "var(--brand-gradient)" } : undefined}
     >
-      <p className={`text-[13px] font-medium ${hero ? "text-white/80" : "text-muted-foreground"}`}>{label}</p>
+      <p className={`text-[12px] font-medium ${hero ? "text-white/80" : "text-muted-foreground"}`}>{label}</p>
       <p className="amount text-[1.75rem] leading-tight font-bold tabular-nums">{value}</p>
       {caption ? (
         <p className={`text-xs ${hero ? "text-white/80" : "text-muted-foreground"}`}>{caption}</p>
@@ -1514,7 +1514,7 @@ function TrendStatCard({
       className={`flex flex-col gap-1 overflow-visible rounded-[1.25rem] border p-4 ${tone.stat}`}
     >
       <p className="sr-only">{copy}</p>
-      <p className="text-muted-foreground truncate text-[13px] font-medium">{title}</p>
+      <p className="text-muted-foreground truncate text-[12px] font-medium">{title}</p>
       <p className={`amount text-2xl font-semibold tabular-nums md:text-3xl ${tone.value}`}>{hero.value}</p>
       <p className="text-muted-foreground text-xs leading-snug">{caption}</p>
       {sparkData.length > 1 ? (

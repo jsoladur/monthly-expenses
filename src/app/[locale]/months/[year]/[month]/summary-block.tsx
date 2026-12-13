@@ -30,7 +30,7 @@ export async function SummaryBlock({ summary, currency }: SummaryBlockProps) {
         }
         style={!negative ? { background: "var(--brand-gradient)" } : undefined}
       >
-        <h2 id="summary-heading" className="text-[15px] font-medium text-white/85">
+        <h2 id="summary-heading" className="text-[14px] font-medium text-white/85">
           {t("savings")}
         </h2>
         <p
@@ -110,7 +110,7 @@ function SavingsTerm({
       <div className="flex min-w-0 flex-col">
         <dt className="order-2 text-xs text-white/80">{label}</dt>
         <dd
-          className={`amount order-1 truncate leading-tight ${strong ? "text-lg font-semibold md:text-xl" : "text-base font-medium md:text-lg"}`}
+          className={`amount order-1 truncate leading-tight ${strong ? "text-lg font-semibold md:text-xl" : "text-[15px] font-medium md:text-lg"}`}
           data-testid={testId}
         >
           {value}
@@ -144,11 +144,11 @@ function SummaryCell({
     <div className="ios-row flex min-h-[3.25rem] items-center gap-3 px-4 py-2">
       <IconSquare icon={icon} color={color} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className={`truncate text-[17px] leading-tight ${highlight ? "font-semibold" : ""}`}>{label}</span>
-        {caption && <span className="text-muted-foreground text-[13px]">{caption}</span>}
+        <span className={`truncate text-[15px] leading-tight ${highlight ? "font-semibold" : ""}`}>{label}</span>
+        {caption && <span className="text-muted-foreground text-[12px]">{caption}</span>}
       </div>
       <span
-        className={`amount shrink-0 text-[17px] ${highlight ? "font-semibold" : "text-muted-foreground"}`}
+        className={`amount shrink-0 text-[15px] ${highlight ? "font-semibold" : "text-muted-foreground"}`}
         data-testid={testId}
       >
         {formatMoney(cents, currency)}

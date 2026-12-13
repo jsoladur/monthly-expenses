@@ -153,7 +153,7 @@ export function CategoryRow({
       }
     >
       <CategoryBadge name={category.name} />
-      <span className="flex-1 truncate text-base">{category.name}</span>
+      <span className="flex-1 truncate text-[15px]">{category.name}</span>
       {!category.active && (
         <span className="bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-xs">
           {t("expense.inactive")}

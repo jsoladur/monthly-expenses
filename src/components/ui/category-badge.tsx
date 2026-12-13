@@ -19,7 +19,7 @@ export function CategoryBadge({ name }: { name: string }) {
   return (
     <span
       aria-hidden
-      className="flex size-[1.875rem] shrink-0 items-center justify-center rounded-[0.5rem] text-[15px] font-semibold text-white"
+      className="flex size-[1.875rem] shrink-0 items-center justify-center rounded-[0.5rem] text-[14px] font-semibold text-white"
       style={{ background: colorFor(name) }}
     >
       {initial}

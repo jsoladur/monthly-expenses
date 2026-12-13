@@ -206,3 +206,4 @@ What landed:
 
 Still open: Mail-style swipe-to-reveal; Revisión / Estadísticas / Ayuda as pushed screens; a real-device check on iOS Safari.
 
+**Follow-up (PO, 2026-12-13, after deploying v0.23.0-beta2):** text one step smaller (body/rows 15px, captions 12px, large titles 30px; fields and pickers stay 16px) and Inter (next/font) as the stand-in for San Francisco on non-Apple systems. Full suite on a production build: 201 passed, 0 failed.

@@ -180,7 +180,7 @@ export default async function LocaleHome({
                       href={`/months/${m.year}/${m.month}`}
                       aria-current={isCurrent ? "date" : undefined}
                       data-testid={isCurrent ? "current-month" : undefined}
-                      className={`bg-card text-card-foreground hover:bg-accent flex items-center justify-between gap-3 min-h-12 rounded-lg border px-4 py-3 text-[17px] transition-colors active:bg-[var(--ios-fill)] ${
+                      className={`bg-card text-card-foreground hover:bg-accent flex items-center justify-between gap-3 min-h-12 rounded-lg border px-4 py-3 text-[15px] transition-colors active:bg-[var(--ios-fill)] ${
                         isCurrent ? "border-l-ring border-l-4 pl-3" : ""
                       }`}
                     >

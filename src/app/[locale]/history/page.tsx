@@ -69,7 +69,7 @@ export default async function HistoryPage({
                 <li key={year}>
                   <Link
                     href={`/history/${year}`}
-                    className="bg-card text-card-foreground hover:bg-accent flex items-center justify-between min-h-12 rounded-lg border px-4 py-3 text-[17px] transition-colors active:bg-[var(--ios-fill)]"
+                    className="bg-card text-card-foreground hover:bg-accent flex items-center justify-between min-h-12 rounded-lg border px-4 py-3 text-[15px] transition-colors active:bg-[var(--ios-fill)]"
                   >
                     <span>{year}</span>
                     <ChevronRight className="text-muted-foreground/60 size-5 shrink-0" strokeWidth={2.5} aria-hidden />

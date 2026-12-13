@@ -38,7 +38,7 @@ export function SegmentedTrack({
 /** Classes for one segment button inside a SegmentedTrack. */
 export function segmentClass(selected: boolean): string {
   return cn(
-    "relative z-10 inline-flex min-h-8 min-w-0 items-center justify-center gap-1 rounded-[0.5rem] px-1.5 text-[13px] leading-tight whitespace-nowrap text-foreground transition-colors",
+    "relative z-10 inline-flex min-h-8 min-w-0 items-center justify-center gap-1 rounded-[0.5rem] px-1.5 text-[12px] leading-tight whitespace-nowrap text-foreground transition-colors",
     selected ? "font-semibold" : "font-medium",
   );
 }

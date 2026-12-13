@@ -38,7 +38,7 @@ export function useConfirm(): ConfirmFn {
 }
 
 const actionClass =
-  "flex min-h-[3.25rem] w-full items-center justify-center rounded-2xl bg-[var(--ios-fill)] px-4 text-[17px] transition-opacity active:opacity-60 focus-visible:ring-ring/50 focus-visible:ring-3 focus-visible:outline-none";
+  "flex min-h-[3.25rem] w-full items-center justify-center rounded-2xl bg-[var(--ios-fill)] px-4 text-[15px] transition-opacity active:opacity-60 focus-visible:ring-ring/50 focus-visible:ring-3 focus-visible:outline-none";
 
 export function ConfirmProvider({ children }: { children: ReactNode }) {
   const t = useTranslations("common");
@@ -76,7 +76,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           <DrawerViewport>
             <DrawerPopup data-testid="confirm-sheet" role="alertdialog">
               <DrawerContent className="gap-2">
-                <DrawerDescription className="px-2 pb-2 text-center text-[15px] leading-snug">
+                <DrawerDescription className="px-2 pb-2 text-center text-[14px] leading-snug">
                   {options?.message}
                 </DrawerDescription>
                 <button
