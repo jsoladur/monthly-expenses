@@ -26,7 +26,9 @@ function emails(project: string) {
 
 test.describe("UC-33 convert private ↔ shared", () => {
   // The tests of one browser project share its fixed users; each resets them.
-  test.describe.configure({ mode: "serial" });
+  // Each test walks several server round trips; 60s keeps them stable when
+  // the whole suite runs in parallel against one server.
+  test.describe.configure({ mode: "serial", timeout: 60_000 });
 
   test("104 — share the private workspace in two steps; its data comes along", async ({ browser }, info) => {
     const { owner } = await resetUsers(info.project.name);
