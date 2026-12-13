@@ -380,8 +380,7 @@ export default async function MonthWorkspacePage({
               canManage={can("manageMonthMoney")}
             />
           }
-          checkTab={
-            <div className="flex flex-col gap-8">
+          checkDuplicatesTab={
             <DuplicateGroupsPanel
               monthId={workspace.month.id}
               year={workspace.month.year}
@@ -402,6 +401,8 @@ export default async function MonthWorkspacePage({
               }}
               canMark={can("reviewDuplicates")}
             />
+          }
+          checkEstimatesTab={
             <EstimateCheckPanel
               monthId={workspace.month.id}
               year={workspace.month.year}
@@ -411,7 +412,6 @@ export default async function MonthWorkspacePage({
               isPast={isBeforeCurrent}
               canApply={can("manageMonthMoney")}
             />
-            </div>
           }
           statsTab={
             <StatsScreen
@@ -447,6 +447,8 @@ export default async function MonthWorkspacePage({
             data: t("data"),
             check: t("check"),
             checkFlagged: tDuplicates("reviewCount", { count: reviewCount }),
+            checkDuplicates: t("checkDuplicates"),
+            checkEstimates: t("checkEstimates"),
             stats: t("stats"),
             actuals: t("actuals"),
             incomes: t("incomes"),
@@ -458,6 +460,8 @@ export default async function MonthWorkspacePage({
             incomes: incomeRows.length,
             reserved: reservedLineGroups.find((g) => g.kind === "estimated")?.rows.length ?? 0,
             flagged: reviewCount,
+            duplicates: duplicateGroups.length,
+            estimates: flaggedEstimateCount,
           }}
         />
       </div>

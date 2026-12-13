@@ -88,6 +88,12 @@ test.describe("UC-38 possible duplicates", () => {
     await expect(page.getByTestId("estimate-check-badge")).toHaveText("1");
 
     await page.getByTestId("month-tab-check").click();
+    // v0.24.2: duplicates is the Review tab's first sub-tab, open by default.
+    await expect(page.getByTestId("review-tab-duplicates")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(page.getByTestId("estimate-check-panel")).toHaveCount(0);
     const panel = page.getByTestId("duplicates-panel");
     await expect(panel.getByTestId("duplicates-none")).toHaveCount(0);
     await expect(panel.getByTestId("duplicate-group")).toHaveCount(1);

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.2] - 2026-12-13
+
+### Changed
+
+- The Review tab is split into two sub-tabs, "Duplicates" and "Estimates", each with its own count, so possible duplicates and the estimate check no longer run together on one page (UC-38).
+
 ## [0.24.1] - 2026-12-13
 
 ### Changed

@@ -185,7 +185,9 @@
       "incomes": "Ingresos",
       "reserved": "Estimado",
       "help": "Ayuda",
-      "check": "Revisión"
+      "check": "Revisión",
+      "checkDuplicates": "Duplicados",
+      "checkEstimates": "Estimaciones"
     },
     "stats": {
       "expensesByCategory": "Gastos por categoría",

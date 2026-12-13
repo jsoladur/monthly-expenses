@@ -30,6 +30,8 @@ test.describe("UC-25 estimate check", () => {
 
     await expect(page.getByTestId("estimate-check-badge")).toHaveText("1");
     await page.getByTestId("month-tab-check").click();
+    // v0.24.2: the estimate check is the Review tab's second sub-tab.
+    await page.getByTestId("review-tab-estimates").click();
 
     const sheet = page.getByTestId("estimate-check-panel");
     await expect(sheet.getByTestId("estimate-check-category")).toHaveAttribute(
@@ -50,6 +52,8 @@ test.describe("UC-25 estimate check", () => {
 
     await page.goto(`${BASE_URL}/en/months/2025/3`);
     await page.getByTestId("month-tab-check").click();
+    // v0.24.2: the estimate check is the Review tab's second sub-tab.
+    await page.getByTestId("review-tab-estimates").click();
     const sheet = page.getByTestId("estimate-check-panel");
     await sheet.getByTestId("estimate-check-release").click();
     await sheet.getByTestId("estimate-check-confirm").click();

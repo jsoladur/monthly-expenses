@@ -7,13 +7,18 @@ interface MonthWorkspaceTabsProps {
   actualsTab: ReactNode;
   incomesTab: ReactNode;
   reservedTab: ReactNode;
-  checkTab: ReactNode;
+  /** UC-38: possible duplicates, first sub-tab of Review. */
+  checkDuplicatesTab: ReactNode;
+  /** UC-25: estimate check, second sub-tab of Review. */
+  checkEstimatesTab: ReactNode;
   statsTab: ReactNode;
   helpTab: ReactNode;
   labels: {
     data: string;
     check: string;
     checkFlagged: string;
+    checkDuplicates: string;
+    checkEstimates: string;
     stats: string;
     actuals: string;
     incomes: string;
@@ -24,19 +29,25 @@ interface MonthWorkspaceTabsProps {
     actuals: number;
     incomes: number;
     reserved: number;
-    /** Categories flagged by the estimate check (UC-25); badge hidden at 0. */
+    /** Duplicate groups (UC-38) plus flagged estimate categories (UC-25); badge hidden at 0. */
     flagged: number;
+    /** Duplicate groups shown in the Review tab (UC-38). */
+    duplicates: number;
+    /** Categories flagged by the estimate check (UC-25). */
+    estimates: number;
   };
 }
 
 type ParentTab = "data" | "check" | "stats" | "help";
 type DataTab = "actuals" | "incomes" | "reserved";
+type CheckTab = "duplicates" | "estimates";
 
 export function MonthWorkspaceTabs({
   actualsTab,
   incomesTab,
   reservedTab,
-  checkTab,
+  checkDuplicatesTab,
+  checkEstimatesTab,
   statsTab,
   helpTab,
   labels,
@@ -45,6 +56,16 @@ export function MonthWorkspaceTabs({
   const [activeParentTab, setActiveParentTab] = useState<ParentTab>("data");
 
   const [activeDataTab, setActiveDataTab] = useState<DataTab>("actuals");
+
+  // Open the Review sub-tab that has something to look at; duplicates first.
+  const [activeCheckTab, setActiveCheckTab] = useState<CheckTab>(
+    counts.duplicates === 0 && counts.estimates > 0 ? "estimates" : "duplicates",
+  );
+
+  const checkTabs = [
+    { id: "duplicates" as const, label: labels.checkDuplicates, count: counts.duplicates },
+    { id: "estimates" as const, label: labels.checkEstimates, count: counts.estimates },
+  ];
 
   const dataTabs = [
     { id: "actuals" as const, label: labels.actuals, count: counts.actuals },
@@ -127,8 +148,49 @@ export function MonthWorkspaceTabs({
       )}
 
       {activeParentTab === "check" && (
-        <div role="tabpanel" id="tabpanel-check">
-          {checkTab}
+        <div role="tabpanel" id="tabpanel-check" className="flex flex-col gap-4">
+          <SegmentedTrack
+            label="Review sections"
+            count={checkTabs.length}
+            index={checkTabs.findIndex((tab) => tab.id === activeCheckTab)}
+          >
+            {checkTabs.map((tab) => (
+              <button
+                key={tab.id}
+                role="tab"
+                aria-selected={activeCheckTab === tab.id}
+                aria-controls={`tabpanel-check-${tab.id}`}
+                onClick={() => setActiveCheckTab(tab.id)}
+                data-testid={`review-tab-${tab.id}`}
+                className={segmentClass(activeCheckTab === tab.id)}
+              >
+                <span className="truncate">{tab.label}</span>
+                {tab.count > 0 ? (
+                  <span className="bg-destructive min-w-[1.125rem] shrink-0 rounded-full px-1 text-center text-[11px] leading-[1.125rem] font-bold text-white tabular-nums">
+                    {tab.count}
+                  </span>
+                ) : (
+                  <span className="text-muted-foreground">0</span>
+                )}
+              </button>
+            ))}
+          </SegmentedTrack>
+
+          <div
+            role="tabpanel"
+            id="tabpanel-check-duplicates"
+            hidden={activeCheckTab !== "duplicates"}
+          >
+            {activeCheckTab === "duplicates" && checkDuplicatesTab}
+          </div>
+
+          <div
+            role="tabpanel"
+            id="tabpanel-check-estimates"
+            hidden={activeCheckTab !== "estimates"}
+          >
+            {activeCheckTab === "estimates" && checkEstimatesTab}
+          </div>
         </div>
       )}
 

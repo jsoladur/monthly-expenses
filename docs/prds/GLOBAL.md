@@ -732,6 +732,7 @@ Implementation slice: `docs/usecases/UC-38-possible-duplicate-actuals.md`. Produ
 - Same month only. Two tickets pair when they have the same amount and the same category or the same folded name; pairs join into groups.
 - The Review tab ("Revisión", formerly "Estimate check") starts with "Possible duplicates": one card per group with the amount, why it matched, the tickets with their usual edit, move and delete actions, and **Not a duplicate**. The estimate check follows.
 - Not a duplicate (Editor, Admin, Owner) marks the group's tickets as checked and hides the group. A new matching ticket, or a change to a checked ticket's amount, category or name, or moving it, brings the group back.
+- The Review tab has two sub-tabs: **Duplicates** (first) and **Estimates** (the estimate check, UC-25), each with its own count. It opens on Duplicates unless only Estimates has something flagged.
 - When no group is flagged, the section still shows and says so explicitly ("No possible duplicates this month.").
 - The Review badge counts flagged estimate categories plus duplicate groups. Flagged tickets show "Possible duplicate" on the Actuals tab.
 
