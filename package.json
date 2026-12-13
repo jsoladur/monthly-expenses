@@ -1,6 +1,6 @@
 {
   "name": "monthly-expenses",
-  "version": "0.23.0-beta2",
+  "version": "0.23.0-beta3",
   "private": true,
   "scripts": {
     "dev": "node scripts/migrate.mjs && next dev --webpack",
