@@ -79,17 +79,21 @@ export function EndMonthField({
       <legend className="sr-only">{t("legend")}</legend>
       <label
         htmlFor={`${idPrefix}-end-toggle`}
-        className="flex min-h-11 cursor-pointer items-center gap-2 text-sm"
+        className="flex min-h-11 cursor-pointer items-center gap-3 text-[17px]"
       >
         <input
           id={`${idPrefix}-end-toggle`}
           type="checkbox"
           checked={enabled}
           onChange={(event) => toggle(event.target.checked)}
-          className="accent-primary size-4 cursor-pointer"
+          className="ios-switch order-last ml-auto"
         />
-        <span>{t("toggle")}</span>
-        {!enabled && <span className="text-muted-foreground text-xs">· {t("help")}</span>}
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span>{t("toggle")}</span>
+          {!enabled && (
+            <span className="text-muted-foreground text-[13px] leading-snug">{t("help")}</span>
+          )}
+        </span>
       </label>
       {value && (
         <>

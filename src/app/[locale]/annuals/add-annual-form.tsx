@@ -161,14 +161,14 @@ function AddAnnualFormBody({
             </option>
           ))}
         </select>
-        <label className="flex items-center gap-2 rounded-md border px-3 py-1 text-sm">
+        <label className="flex min-h-11 items-center justify-between gap-3 text-[17px]">
+          <span>{t("isDirectDebit")}</span>
           <input
             type="checkbox"
             checked={isDirectDebit}
             onChange={(e) => setIsDirectDebit(e.target.checked)}
-            className="size-4 rounded border-gray-300"
+            className="ios-switch"
           />
-          <span>{t("isDirectDebit")}</span>
         </label>
         <Button type="submit" disabled={pending} size="default">
           {t("actions.add")}

@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Lock, Users } from "lucide-react";
+import { IconSquare } from "@/components/ui/icon-square";
 import { auth, signOut } from "@/auth";
 import { Link, redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -82,9 +83,9 @@ export default async function WorkspacesPage({
           {workspaces.map((w) => {
             const label = w.kind === "private" ? t("privateLabel") : (w.name ?? "");
             const meta = (
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-sm font-medium">{label}</span>
-                <span className="text-muted-foreground text-xs">
+              <span className="flex min-w-[10rem] flex-1 flex-col">
+                <span className="text-[17px]">{label}</span>
+                <span className="text-muted-foreground text-[13px]">
                   {w.kind === "shared" ? t("shared") : t("privateTag")} · {w.currency}
                   {w.id === access.workspaceId ? ` · ${t("active")}` : ""}
                 </span>
@@ -98,16 +99,18 @@ export default async function WorkspacesPage({
                 {w.kind === "shared" ? (
                   <Link
                     href={`/workspaces/${w.id}`}
-                    className="bg-card text-card-foreground hover:bg-accent flex min-h-11 items-center gap-3 rounded-lg border px-4 py-3 transition-colors"
+                    className="bg-card text-card-foreground flex min-h-[3.25rem] items-center gap-3 px-4 py-2.5 transition-colors active:bg-[var(--ios-fill)]"
                   >
+                    <IconSquare icon={Users} color="#007aff" />
                     {meta}
                     <span className="bg-muted text-muted-foreground shrink-0 rounded-full px-2 py-0.5 text-xs">
                       {t(`roles.${w.role}`)}
                     </span>
-                    <ChevronRight className="text-muted-foreground size-4 shrink-0" aria-hidden />
+                    <ChevronRight className="text-muted-foreground/60 size-5 shrink-0" aria-hidden />
                   </Link>
                 ) : (
-                  <div className="bg-card text-card-foreground flex min-h-11 flex-wrap items-center gap-3 rounded-lg border px-4 py-3">
+                  <div className="bg-card text-card-foreground flex min-h-[3.25rem] flex-wrap items-center gap-3 px-4 py-2.5">
+                    <IconSquare icon={Lock} color="#8e8e93" />
                     {meta}
                     {shareSummary && (
                       <ShareWorkspaceFlow workspaceId={w.id} counts={shareSummary.counts} />

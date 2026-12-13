@@ -3,6 +3,8 @@
 import { CategoryBadge } from "@/components/ui/category-badge";
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useConfirm } from "@/components/confirm-sheet";
+import { EditSheet } from "@/components/edit-sheet";
 import { AmountInput } from "@/components/amount-input";
 import { centsToInputString, formatMoney } from "@/i18n/format";
 import {
@@ -141,13 +143,14 @@ function EstimatedReservedLineRow({
   const [passPending, setPassPending] = useState(false);
   const [passError, setPassError] = useState<string | null>(null);
   const [deletePending, setDeletePending] = useState(false);
+  const confirm = useConfirm();
   const [upcomingOpen, setUpcomingOpen] = useState(false);
   const [upcomingPending, setUpcomingPending] = useState(false);
   const [upcomingError, setUpcomingError] = useState<string | null>(null);
 
   const handlePass = async () => {
     if (passPending) return;
-    if (!window.confirm(t("actions.confirmPassToActual"))) return;
+    if (!(await confirm({ message: t("actions.confirmPassToActual"), confirmLabel: t("actions.passToActual") }))) return;
     setPassPending(true);
     setPassError(null);
     const result = await passToActualAction({ lineId: row.id, monthId, year, month });
@@ -177,14 +180,13 @@ function EstimatedReservedLineRow({
 
   const handleDelete = async () => {
     if (deletePending) return;
-    if (!window.confirm(t("actions.confirmDelete"))) return;
+    if (!(await confirm({ message: t("actions.confirmDelete"), confirmLabel: t("actions.delete"), destructive: true }))) return;
     setDeletePending(true);
     await deleteMonthLineAction({ lineId: row.id, monthId, year, month });
     setDeletePending(false);
   };
 
-  if (editing) {
-    return (
+  const editForm = (
       <EditRemainingForm
         row={row}
         monthId={monthId}
@@ -194,12 +196,12 @@ function EstimatedReservedLineRow({
         onCancel={() => setEditing(false)}
         onSaved={() => setEditing(false)}
       />
-    );
-  }
+  );
 
   const isDirty = row.remainingCents !== row.originalCents;
 
   return (
+    <>
     <SwipeAction
       onSwipeLeft={canManage ? handleDelete : undefined}
       onSwipeRight={canManage ? handlePass : undefined}
@@ -270,6 +272,10 @@ function EstimatedReservedLineRow({
         />
       )}
     </SwipeAction>
+    <EditSheet open={editing} onOpenChange={setEditing} title={t("actions.edit")}>
+      {editForm}
+    </EditSheet>
+    </>
   );
 }
 
@@ -376,7 +382,7 @@ function EditRemainingForm({
   const errorMessage = errorToMessage(state, tv);
 
   return (
-    <li className="bg-card text-card-foreground flex flex-col gap-2 rounded-md border px-4 py-2 text-sm">
+    <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <span className="font-medium">{row.name}</span>
         <span className="text-muted-foreground text-xs">
@@ -404,16 +410,16 @@ function EditRemainingForm({
             />
           </div>
         </div>
-        {/* Save / Cancel get their own row so the amount keeps the full width
-            next to its ± (+ −) keys on a phone. */}
-        <div className="flex justify-end gap-2">
-          <Button type="submit" disabled={pending} size="default">
+        {/* The edit sheet's actions: full-width, Save first. */}
+        <div className="flex flex-col gap-2 pt-1">
+          <Button type="submit" disabled={pending} size="lg" className="h-12 w-full">
             {t("actions.save")}
           </Button>
           <Button
             type="button"
             variant="outline"
-            size="default"
+            size="lg"
+            className="h-12 w-full"
             onClick={onCancel}
           >
             {t("actions.cancel")}
@@ -425,7 +431,7 @@ function EditRemainingForm({
           </p>
         )}
       </form>
-    </li>
+    </div>
   );
 }
 

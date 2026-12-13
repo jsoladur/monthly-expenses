@@ -228,12 +228,8 @@ export function AppShellClient({
       >
         <div
           aria-hidden
-          className="bg-background/90 absolute inset-x-0 top-0 h-[calc(100%+1rem)] backdrop-blur-xl backdrop-saturate-150 transition-opacity duration-300"
-          style={{
-            opacity: collapsed ? 1 : 0,
-            maskImage: "linear-gradient(to bottom, black 70%, transparent)",
-            WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent)",
-          }}
+          className="bg-background absolute inset-0 border-b border-[var(--ios-separator)] transition-opacity duration-300"
+          style={{ opacity: collapsed ? 1 : 0 }}
         />
         <div className="relative flex h-15 items-center gap-2 px-4">
           <div className="pointer-events-auto flex min-w-11 shrink-0 items-center">

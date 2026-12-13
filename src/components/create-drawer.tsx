@@ -19,7 +19,7 @@ import {
 // that creates something shows a single "New …" button; its form lives in a
 // mobile-first bottom sheet (the same Drawer as move-an-expense / pass to
 // upcoming month). The button sits at the TOP of its section, aligned right.
-// Editing stays inline.
+// Editing opens its own sheet (`EditSheet`, PO decision 2026-12-13).
 //
 // `children` receives `close`, which the form calls after a successful save
 // (or is plain nodes when the form navigates away on success).

@@ -1,10 +1,13 @@
 "use client";
 
+import { EditSheet } from "@/components/edit-sheet";
+import { Button } from "@/components/ui/button";
 import { CategoryBadge } from "@/components/ui/category-badge";
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { useConfirm } from "@/components/confirm-sheet";
 import { IconButton } from "@/components/ui/icon-button";
-import { Pencil, CircleOff, RotateCcw, Check, X, Trash2, CalendarPlus } from "lucide-react";
+import { Pencil, CircleOff, RotateCcw, Trash2, CalendarPlus } from "lucide-react";
 import { AmountInput } from "@/components/amount-input";
 import { formatMoney, isAppLocale, monthYear } from "@/i18n/format";
 import { routing } from "@/i18n/routing";
@@ -64,6 +67,7 @@ export function TemplateRow({
 }) {
   const t = useTranslations("templates");
   const tv = useTranslations("validation");
+  const confirm = useConfirm();
   const [isEditing, setIsEditing] = useState(false);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -100,14 +104,14 @@ export function TemplateRow({
     });
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (copies.length > 0) {
       setRemoveError(null);
       setRemoveMode("delete");
       setRemoveOpen(true);
       return;
     }
-    if (!window.confirm(t("actions.confirmDelete"))) return;
+    if (!(await confirm({ message: t("actions.confirmDelete"), confirmLabel: t("actions.delete"), destructive: true }))) return;
     runRemoval("delete", []);
   };
 
@@ -121,15 +125,16 @@ export function TemplateRow({
     runRemoval("deactivate", []);
   };
 
-  const handleReactivate = () => {
+  const handleReactivate = async () => {
     // Reactivating clears the last payment month (PRD C29) — say so first.
     if (
       template.endMonth &&
-      !window.confirm(
-        t("actions.confirmReactivateEnded", {
+      !(await confirm({
+        message: t("actions.confirmReactivateEnded", {
           month: monthYear(locale, template.endMonth.year, template.endMonth.month),
         }),
-      )
+        confirmLabel: t("actions.reactivate"),
+      }))
     ) {
       return;
     }
@@ -172,11 +177,17 @@ export function TemplateRow({
     });
   };
 
-  if (isEditing) {
-    return (
-      <li className="bg-card flex flex-col gap-2 rounded-md border p-3">
+  const cancelEdit = () => {
+    setIsEditing(false);
+    setError(null);
+    setDraftAmount(centsToInputString(template.amountCents));
+    setDraftMonths(template.months);
+    setDraftEnd(template.endMonth);
+  };
+  const editForm = (
+      <div className="flex flex-col gap-3">
         <form action={handleSave} className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-stretch gap-2">
+          <div className="flex flex-col gap-2">
             <label htmlFor={`edit-${template.id}-category`} className="sr-only">
               {t("category")}
             </label>
@@ -185,7 +196,7 @@ export function TemplateRow({
               name="categoryId"
               required
               defaultValue={template.categoryId}
-              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 min-w-0 flex-1 rounded-md border px-3 py-1 text-sm shadow-xs focus-visible:ring-3 focus-visible:outline-none"
+              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs focus-visible:ring-3 focus-visible:outline-none"
             >
               {expenseCategories.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -204,7 +215,7 @@ export function TemplateRow({
               defaultValue={template.name}
               required
               maxLength={80}
-              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 min-w-0 flex-1 rounded-md border px-3 py-1 text-sm shadow-xs focus-visible:ring-3 focus-visible:outline-none"
+              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs focus-visible:ring-3 focus-visible:outline-none"
             />
           </div>
           <label htmlFor={`edit-${template.id}-observations`} className="sr-only">
@@ -220,7 +231,7 @@ export function TemplateRow({
             defaultValue={template.observations}
             className="border-input bg-background placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs focus-visible:ring-3 focus-visible:outline-none"
           />
-          <div className="flex flex-wrap items-stretch gap-2">
+          <div className="flex flex-col gap-2">
             <label htmlFor={`edit-${template.id}-amount`} className="sr-only">
               {t("amount")}
             </label>
@@ -233,24 +244,6 @@ export function TemplateRow({
                 placeholder="1234.56"
               />
             </div>
-            <IconButton
-              icon={<Check className="size-4" />}
-              label={t("actions.save")}
-              disabled={pending}
-              type="submit"
-            />
-            <IconButton
-              icon={<X className="size-4" />}
-              label={t("actions.cancel")}
-              disabled={pending}
-              onClick={() => {
-                setIsEditing(false);
-                setError(null);
-                setDraftAmount(centsToInputString(template.amountCents));
-                setDraftMonths(template.months);
-                setDraftEnd(template.endMonth);
-              }}
-            />
           </div>
           <MonthScheduleField
             idPrefix={`edit-${template.id}`}
@@ -269,12 +262,27 @@ export function TemplateRow({
               {error}
             </p>
           )}
+          <div className="flex flex-col gap-2 pt-1">
+            <Button type="submit" size="lg" disabled={pending} className="h-12 w-full">
+              {t("actions.save")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              disabled={pending}
+              className="h-12 w-full"
+              onClick={cancelEdit}
+            >
+              {t("actions.cancel")}
+            </Button>
+          </div>
         </form>
-      </li>
-    );
-  }
+      </div>
+  );
 
   return (
+    <>
     <li
       className={
         "bg-card flex min-h-[3.25rem] flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-4 py-2 " +
@@ -352,7 +360,7 @@ export function TemplateRow({
           />
         )}
       </div>
-      {error && (
+      {error && !isEditing && (
         <p role="alert" className="text-destructive basis-full text-xs">
           {error}
         </p>
@@ -394,6 +402,17 @@ export function TemplateRow({
         </>
       )}
     </li>
+    <EditSheet
+      open={isEditing}
+      onOpenChange={(open) => {
+        if (open) setIsEditing(true);
+        else cancelEdit();
+      }}
+      title={t("actions.edit")}
+    >
+      {editForm}
+    </EditSheet>
+    </>
   );
 }
 

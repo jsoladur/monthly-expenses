@@ -99,8 +99,8 @@ export function StatsScreen({
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="bg-card text-card-foreground overflow-visible rounded-lg border p-4">
-        <h3 className="mb-4 text-sm font-medium">
+      <section className="bg-card text-card-foreground overflow-visible rounded-[1.25rem] border p-4">
+        <h3 className="mb-4 text-[17px] font-semibold">
           {t("expensesByCategory")}
         </h3>
         {hasCategoryData ? (
@@ -194,8 +194,8 @@ export function StatsScreen({
         )}
       </section>
 
-      <section className="bg-card text-card-foreground overflow-visible rounded-lg border p-4">
-        <h3 className="mb-4 text-sm font-medium">
+      <section className="bg-card text-card-foreground overflow-visible rounded-[1.25rem] border p-4">
+        <h3 className="mb-4 text-[17px] font-semibold">
           {t("distribution")}
         </h3>
         {hasDistributionData ? (

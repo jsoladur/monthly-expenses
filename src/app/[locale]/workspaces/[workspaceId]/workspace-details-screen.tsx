@@ -2,6 +2,7 @@
 
 import { useActionState, useId, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { useConfirm } from "@/components/confirm-sheet";
 import { Trash2, UserMinus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -188,6 +189,7 @@ function MembersSection({
 }) {
   const t = useTranslations("workspaces");
   const tv = useTranslations("validation");
+  const confirm = useConfirm();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -250,8 +252,8 @@ function MembersSection({
                     label={t("members.remove")}
                     destructive
                     disabled={pending}
-                    onClick={() => {
-                      if (!window.confirm(t("members.confirmRemove", { name: label }))) return;
+                    onClick={async () => {
+                      if (!(await confirm({ message: t("members.confirmRemove", { name: label }), confirmLabel: t("members.remove"), destructive: true }))) return;
                       run(() => removeWorkspaceMemberAction({ workspaceId, userId: m.userId }));
                     }}
                   />
@@ -304,8 +306,8 @@ function MembersSection({
                   icon={<X className="size-4" />}
                   label={t("members.cancelInvite")}
                   disabled={pending}
-                  onClick={() => {
-                    if (!window.confirm(t("members.confirmCancelInvite", { email: inv.email }))) return;
+                  onClick={async () => {
+                    if (!(await confirm({ message: t("members.confirmCancelInvite", { email: inv.email }), confirmLabel: t("members.cancelInvite"), destructive: true }))) return;
                     run(() => cancelWorkspaceInvitationAction({ workspaceId, email: inv.email }));
                   }}
                 />
@@ -533,6 +535,7 @@ function LeaveSection({
 }) {
   const t = useTranslations("workspaces.leave");
   const tv = useTranslations("validation");
+  const confirm = useConfirm();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   if (isOwner) {
@@ -547,8 +550,8 @@ function LeaveSection({
         variant="outline"
         disabled={pending}
         className="h-11 self-start"
-        onClick={() => {
-          if (!window.confirm(t("confirm", { name }))) return;
+        onClick={async () => {
+          if (!(await confirm({ message: t("confirm", { name }), confirmLabel: t("action"), destructive: true }))) return;
           setError(null);
           startTransition(async () => {
             const result = await leaveWorkspaceAction({ workspaceId });

@@ -83,16 +83,16 @@ export function AddCategoryForm({
       {kind === "expense" && (
         <label
           htmlFor="new-expense-savings"
-          className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm"
+          className="flex min-h-11 cursor-pointer items-center gap-3 text-[17px]"
         >
+          <PiggyBank className="text-muted-foreground size-5" aria-hidden />
+          <span className="flex-1">{t("savings.toggle")}</span>
           <input
             id="new-expense-savings"
             name="countsAsSavings"
             type="checkbox"
-            className="accent-primary size-4 cursor-pointer"
+            className="ios-switch"
           />
-          <PiggyBank className="text-muted-foreground size-4" aria-hidden />
-          <span>{t("savings.toggle")}</span>
         </label>
       )}
       {errorMessage && (

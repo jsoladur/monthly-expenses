@@ -1,11 +1,13 @@
 "use client";
 
+import { EditSheet } from "@/components/edit-sheet";
+import { Button } from "@/components/ui/button";
 import { CategoryBadge } from "@/components/ui/category-badge";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { IconButton } from "@/components/ui/icon-button";
 import { HoverTooltip } from "@/components/ui/hover-tooltip";
-import { Pencil, CircleOff, RotateCcw, Check, X, PiggyBank } from "lucide-react";
+import { Pencil, CircleOff, RotateCcw, PiggyBank } from "lucide-react";
 import {
   deactivateCategoryAction,
   reactivateCategoryAction,
@@ -97,10 +99,13 @@ export function CategoryRow({
     });
   };
 
-  if (isEditing) {
-    return (
-      <li className="bg-card flex flex-col gap-2 rounded-md border p-3">
-        <form action={handleRename} className="flex items-stretch gap-2">
+  const cancelEdit = () => {
+    setIsEditing(false);
+    setError(null);
+  };
+  const editForm = (
+      <div className="flex flex-col gap-3">
+        <form action={handleRename} className="flex flex-col gap-3">
           <label htmlFor={`rename-${category.id}`} className="sr-only">
             {t("actions.newName")}
           </label>
@@ -115,32 +120,32 @@ export function CategoryRow({
             autoComplete="off"
             className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 flex-1 rounded-md border px-3 py-1 text-sm shadow-xs focus-visible:ring-3 focus-visible:outline-none"
           />
-          <IconButton
-            icon={<Check className="size-4" />}
-            label={t("actions.save")}
-            disabled={pending}
-            type="submit"
-          />
-          <IconButton
-            icon={<X className="size-4" />}
-            label={t("actions.cancel")}
-            disabled={pending}
-            onClick={() => {
-              setIsEditing(false);
-              setError(null);
-            }}
-          />
+          <div className="flex flex-col gap-2 pt-1">
+            <Button type="submit" size="lg" disabled={pending} className="h-12 w-full">
+              {t("actions.save")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              disabled={pending}
+              className="h-12 w-full"
+              onClick={cancelEdit}
+            >
+              {t("actions.cancel")}
+            </Button>
+          </div>
         </form>
         {error && (
           <p role="alert" className="text-destructive text-xs">
             {error}
           </p>
         )}
-      </li>
-    );
-  }
+      </div>
+  );
 
   return (
+    <>
     <li
       className={
         "bg-card flex min-h-[3.25rem] items-center gap-3 rounded-md border px-4 py-2 " +
@@ -208,12 +213,23 @@ export function CategoryRow({
           onClick={handleReactivate}
         />
       )}
-      {error && (
+      {error && !isEditing && (
         <p role="alert" className="text-destructive basis-full text-xs">
           {error}
         </p>
       )}
     </li>
+    <EditSheet
+      open={isEditing}
+      onOpenChange={(open) => {
+        if (open) setIsEditing(true);
+        else cancelEdit();
+      }}
+      title={t("actions.edit")}
+    >
+      {editForm}
+    </EditSheet>
+    </>
   );
 }
 

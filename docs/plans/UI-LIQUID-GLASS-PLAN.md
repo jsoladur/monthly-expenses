@@ -83,7 +83,7 @@ The repo rules forbid new libraries and visual styles without a PO decision (doc
 | **36d Form primitives** | 26 native `<select>` (14 files) → `GlassSelect`. 37 `<input>` → `GlassInput`. 11 checkboxes → `Checkbox`, or `Switch` for settings that take effect at once (`settings-form`, `counts_as_savings`). `amount-input`. `name-autocomplete`: keep our logic and render the list with `GlassPopup`. | Rows with a select become 48 px rows, so buttons in those rows take `lg`. e2e: 7 `selectOption` and 6 `check` calls must become role-based (`getByRole('combobox')` → `getByRole('option')`). The 63 `.fill` calls should keep working if `GlassInput` renders a real `<input>`; verify this in 36a. |
 | **36e Sheets & dialogs** | `create-drawer`, `move-actual-drawer`, `pass-to-upcoming-month-drawer`, `export-expenses-drawer`, `align-months-drawer`, `remove-copies-drawer` → frosted panel with glass controls. Base UI `alert-dialog` and the native `<dialog>` → `GlassDialog alert` / `createConfirm()`, with Cancel first and the main action last. | Excel export (UC-19) could use `GlassActionButton` with the real promise, but only one per screen. |
 | **36f Month workspace** | Incomes, estimated/reserved lines, actuals, summary block (a `GlassCard` on the savings hero gradient), overspend badges (plain, because the text is longer than one word), annual reminder cards, estimate check, past-month banner, `swipe-action` rows (keep the gesture code; buttons inside become glass). | This is the densest screen and the most important for performance on low-end phones. `move-actual`, `pass-to-actual`, `actuals`, `summary`, `estimate-check` specs |
-| **36g Catalogs** | Categories, templates (`month-schedule` checkboxes, `end-month` selects), annuals. Inline edit stays inline (AGENTS.md). | `categories`, `templates`, `template-alignment`, `savings-categories` specs |
+| **36g Catalogs** | Categories, templates (`month-schedule` checkboxes, `end-month` selects), annuals. Editing moved to sheets by the PO on 2026-12-13 (§11). | `categories`, `templates`, `template-alignment`, `savings-categories` specs |
 | **36h Stats, history, search** | Stats screens: Recharts stays, the chart tooltip and range controls → `GlassTabs`, tables stay plain. History, and search (`GlassInput`; we don't use `GlassSearch` because its results list replaces ours and our search is a server query with filters). | `global-stats`, `search` specs |
 | **36i Workspaces, settings, sign-in, 403** | Ownership transfer, conversion, settings form (`Switch`), sign-in (`GlassButton` tinted). | |
 | **36j Hardening** | Axe accessibility pass (one tab stop per toolbar, labels on icon buttons). Dark and light, `en` and `es`. WebGL-off fallback (`--disable-webgl` run). Reduced motion. Lighthouse on mobile. Real-device check on iOS Safari and Android Chrome. Delete unused `@base-ui` parts. | Full Playwright suite green. `typecheck` and `lint` clean. |
@@ -187,3 +187,22 @@ What landed:
 - **Tests.** Full Playwright suite on a production build: 199 passed, 2 failed (the known UC-35 #127/#130 mobile-safari failures). `mobile-shell.spec` now taps plain page space to close the profile menu, because the open menu covers the large title.
 
 Still open (later passes): the stats page's own tab row is still underline tabs; Revisión / Estadísticas / Ayuda could become pushed screens instead of segments; swipe-to-reveal actions (Mail style) instead of direct swipe; checkboxes → iOS switches in Settings; real-device check on iOS Safari.
+
+## 11. PO redirect (2026-12-13): iOS everywhere, sheets for edit and confirm — DONE (second pass)
+
+The PO asked for the iOS look on every screen (the Stats page was only an example), for the browser's confirm pop-ups to become sheets, and for inline editing to move into sheets as well ("more iOS-style"). The last point reverses the 2026-11-27 rule that editing stays inline; AGENTS.md §2 and STYLE-GUIDE were updated.
+
+What landed:
+
+- **Confirm sheet.** `ConfirmProvider` (mounted in the locale layout) and `useConfirm()` (`src/components/confirm-sheet.tsx`): an iOS action sheet with the question, the action (red when destructive) and Cancel. Replaces all 12 `window.confirm` calls (delete ticket/income/line, pass to actual, undo pass, delete or reactivate a fixed expense, remove member, cancel invitation, leave workspace).
+- **Edit sheet.** `EditSheet` (`src/components/edit-sheet.tsx`). Expense tickets, reserved/estimated lines, incomes, fixed expenses, annuals and category rename open their edit form in a sheet; Save/Cancel are full-width at the bottom; the row's own error line hides while the sheet is open (no duplicate message).
+- **Controls.** iOS switches (`.ios-switch`) for on/off settings (comparable, project remaining, show all, direct debit, counts as savings, only in some months, has a last payment); round selection circles for the other checkboxes.
+- **Stats.** Capsule tab row under the title; filters as an iOS settings group (pickers in tint on the right, switches); no sticky filter panel; open-month note as an info card; stat cards and chart cards rounder with iOS type sizes.
+- **Settings.** Currency and Theme are rows that save on change (no Save buttons); the Workspaces link is an icon-square row.
+- **Search.** Search bar with magnifier and a tint "Search" button; results grouped per month with badges and chevrons.
+- **Workspaces.** Rows with icon squares, the share button wraps under the name.
+- **Shell.** The collapsed top bar is now solid with a hairline (the translucent one let text show through).
+- **Tests.** e2e specs accept the confirm sheet (`confirm-sheet-accept`) instead of the browser dialog; the settings spec no longer clicks Save. Full suite on a production build: 197 passed, 4 failed; 2 are the known UC-35 #127/#130 mobile-safari failures, the 2 workspace failures pass when run on their own (`--workers=1`, 20/20).
+
+Still open: Mail-style swipe-to-reveal; Revisión / Estadísticas / Ayuda as pushed screens; a real-device check on iOS Safari.
+

@@ -73,8 +73,8 @@ test.describe("UC-08 actual expenses", () => {
     await expect(page.locator("#tabpanel-actuals").getByText("12.50 €", { exact: true })).toBeVisible();
 
     // Delete (auto-accept the confirm dialog).
-    page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Delete" }).click();
+    await page.getByTestId("confirm-sheet-accept").click();
     await expect(page.getByText("Bread + milk", { exact: true })).toHaveCount(0);
     await expect(page.getByText("Combo trip", { exact: true })).toHaveCount(0);
     await expect(page.getByText("No expense tickets yet.")).toBeVisible();

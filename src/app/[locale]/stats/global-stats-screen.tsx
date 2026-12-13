@@ -44,8 +44,15 @@ import {
   Percent,
   Receipt,
   Wallet,
+  Info,
   type LucideIcon,
 } from "lucide-react";
+
+// UC-36 iOS look: filter rows like an iOS Settings group.
+const FILTER_ROW =
+  "flex min-h-11 items-center justify-between gap-3 border-b border-[var(--ios-separator)] py-1 text-[17px] last:border-b-0";
+const FILTER_PICKER =
+  "text-primary cursor-pointer appearance-none bg-transparent py-1 pr-1 text-right text-[17px] outline-none focus-visible:underline";
 
 const TABS: StatsTabId[] = ["overview", "trends", "inflation", "expenses", "incomes", "help"];
 
@@ -222,13 +229,13 @@ export function GlobalStatsScreen({ page }: { page: GlobalStatsPage }) {
         ) : (
           <section
             data-testid="stats-empty"
-            className="bg-card text-card-foreground flex flex-col gap-4 rounded-lg border p-6"
+            className="bg-card text-card-foreground flex flex-col gap-4 rounded-[1.25rem] border p-6"
           >
             <h2 className="text-lg font-semibold">{t("empty.title")}</h2>
             <p className="text-muted-foreground text-sm leading-relaxed">{t("empty.body")}</p>
             <Link
               href="/"
-              className="bg-primary text-primary-foreground inline-flex min-h-11 w-fit items-center rounded-lg px-4 text-sm font-medium"
+              className="bg-primary text-primary-foreground inline-flex min-h-11 w-fit items-center rounded-full px-5 text-[15px] font-semibold"
             >
               {t("empty.cta")}
             </Link>
@@ -245,14 +252,16 @@ export function GlobalStatsScreen({ page }: { page: GlobalStatsPage }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <StatsTabStrip state={state} active={meta.tab} />
+
       {meta.tab !== "help" && (
-      <div className="bg-card border-border sticky top-(--app-top-offset) z-20 flex flex-col gap-3 rounded-lg border p-3">
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-xs">
-            <span className="text-muted-foreground">{t("filters.from")}</span>
+      <div className="flex flex-col gap-2">
+        <div className="bg-card text-card-foreground flex flex-col rounded-[1.25rem] px-4">
+          <label className={FILTER_ROW}>
+            <span>{t("filters.from")}</span>
             <select
               data-testid="stats-from"
-              className="border-border bg-background min-h-11 rounded-lg border px-2 text-sm"
+              className={FILTER_PICKER}
               value={state.from}
               onChange={(e) => go({ from: Number(e.target.value) })}
             >
@@ -261,11 +270,11 @@ export function GlobalStatsScreen({ page }: { page: GlobalStatsPage }) {
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-xs">
-            <span className="text-muted-foreground">{t("filters.to")}</span>
+          <label className={FILTER_ROW}>
+            <span>{t("filters.to")}</span>
             <select
               data-testid="stats-to"
-              className="border-border bg-background min-h-11 rounded-lg border px-2 text-sm"
+              className={FILTER_PICKER}
               value={state.to}
               onChange={(e) => go({ to: Number(e.target.value) })}
             >
@@ -274,10 +283,10 @@ export function GlobalStatsScreen({ page }: { page: GlobalStatsPage }) {
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-xs">
-            <span className="text-muted-foreground">{t("filters.granularity")}</span>
+          <label className={FILTER_ROW}>
+            <span>{t("filters.granularity")}</span>
             <select
-              className="border-border bg-background min-h-11 rounded-lg border px-2 text-sm"
+              className={FILTER_PICKER}
               value={state.granularity}
               onChange={(e) => go({ granularity: e.target.value === "month" ? "month" : "year" })}
             >
@@ -285,65 +294,72 @@ export function GlobalStatsScreen({ page }: { page: GlobalStatsPage }) {
               <option value="month">{t("filters.month")}</option>
             </select>
           </label>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className={FILTER_ROW}>
+            <span>{t("filters.lfl")}</span>
             <input
               type="checkbox"
+              className="ios-switch"
               checked={state.lfl}
               onChange={(e) => go({ lfl: e.target.checked })}
             />
-            {t("filters.lfl")}
           </label>
           {meta.tab === "overview" && meta.openMonth && (
-            <label className="flex min-h-11 items-center gap-2 text-sm">
+            <label className={FILTER_ROW}>
+              <span>{t("filters.projectRemaining")}</span>
               <input
                 type="checkbox"
+                className="ios-switch"
                 checked={state.project}
                 onChange={(e) => go({ project: e.target.checked })}
               />
-              {t("filters.projectRemaining")}
             </label>
           )}
           {meta.tab === "expenses" && (
-            <label className="flex min-h-11 items-center gap-2 text-sm">
+            <label className={FILTER_ROW}>
+              <span>{t("filters.showAll")}</span>
               <input
                 type="checkbox"
+                className="ios-switch"
                 checked={state.all}
                 onChange={(e) => go({ all: e.target.checked })}
               />
-              {t("filters.showAll")}
             </label>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
+        {(meta.gaps.length > 0 || meta.ytd || state.lfl) && (
+        <div className="flex flex-wrap items-center gap-1.5 px-4">
           {meta.gaps.map((g) => (
-            <span key={g.year} className="bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-xs">
+            <span key={g.year} className="text-muted-foreground text-[13px]">
               {t("incompleteYear", { year: g.year, n: g.monthCount })}
             </span>
           ))}
           {meta.ytd && (
-            <span data-testid="stats-ytd" className="bg-secondary text-secondary-foreground rounded-full px-2 py-0.5 text-xs">
+            <span data-testid="stats-ytd" className="bg-[var(--ios-fill)] text-foreground rounded-full px-2 py-0.5 text-[12px] font-semibold">
               {t("ytd")}
             </span>
           )}
           {state.lfl && (
-            <span data-testid="stats-lfl" className="bg-secondary text-secondary-foreground rounded-full px-2 py-0.5 text-xs">
+            <span data-testid="stats-lfl" className="bg-[var(--ios-fill)] text-foreground rounded-full px-2 py-0.5 text-[12px] font-semibold">
               {t("lfl")}
             </span>
           )}
         </div>
+        )}
       </div>
       )}
 
       {meta.tab !== "help" && meta.openMonth && (
-        <p className="bg-secondary text-secondary-foreground rounded-lg px-4 py-3 text-sm leading-relaxed">
-          {t("openMonthNote", {
-            monthYear: monthYear(locale, meta.openMonth.year, meta.openMonth.month),
-            amount: money(meta.openMonth.remainingCents),
-          })}
+        <p className="bg-card text-card-foreground flex gap-3 rounded-[1.25rem] px-4 py-3 text-[15px] leading-snug">
+          <Info className="text-primary mt-0.5 size-5 shrink-0" aria-hidden />
+          <span>
+            {t("openMonthNote", {
+              monthYear: monthYear(locale, meta.openMonth.year, meta.openMonth.month),
+              amount: money(meta.openMonth.remainingCents),
+            })}
+          </span>
         </p>
       )}
 
-      <StatsTabStrip state={state} active={meta.tab} />
 
       {meta.tab === "overview" && page.overview && (
         <OverviewTab
@@ -400,27 +416,30 @@ export function GlobalStatsScreen({ page }: { page: GlobalStatsPage }) {
 
 function StatsTabStrip({ state, active }: { state: ViewState; active: StatsTabId }) {
   const t = useTranslations("stats");
+  // UC-36 iOS look: a scrolling row of capsules (six tabs do not fit a
+  // segmented control on a phone).
   return (
     <div
-      className="border-border flex gap-1 overflow-x-auto border-b"
+      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0"
       role="tablist"
       aria-label={t("a11y.tabs")}
     >
       {TABS.map((tab) => {
         const Icon = STATS_TAB_ICONS[tab];
+        const selected = active === tab;
         return (
         <Link
           key={tab}
           href={statsPath({ ...state, tab })}
           role="tab"
-          aria-selected={active === tab}
-          className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium ${
-            active === tab
-              ? "border-primary text-primary"
-              : "text-muted-foreground hover:text-foreground border-transparent"
+          aria-selected={selected}
+          className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[15px] font-semibold transition-colors ${
+            selected
+              ? "bg-primary text-primary-foreground"
+              : "bg-card text-foreground hover:bg-[var(--ios-fill)]"
           }`}
         >
-          <Icon className="size-3.5 shrink-0" aria-hidden />
+          <Icon className="size-4 shrink-0" aria-hidden />
           {t(`tabs.${tab}`)}
         </Link>
         );
@@ -763,7 +782,7 @@ function SeriesTab({
   return (
     <div className="flex flex-col gap-6">
       {kind === "incomes" && (
-        <p className="bg-secondary text-secondary-foreground rounded-lg px-4 py-3 text-sm leading-relaxed">
+        <p className="bg-card text-card-foreground rounded-[1.25rem] px-4 py-3 text-[15px] leading-snug">
           {t("incomes.netNote")}
         </p>
       )}
@@ -927,8 +946,8 @@ function SeriesTab({
 
       {kind === "expenses" && (
         <>
-          <section className="bg-card rounded-lg border p-4" data-testid="chart-expenses-ranking">
-            <h3 className="text-sm font-medium">{t("charts.ranking.title")}</h3>
+          <section className="bg-card rounded-[1.25rem] border p-4" data-testid="chart-expenses-ranking">
+            <h3 className="text-[17px] font-semibold">{t("charts.ranking.title")}</h3>
             <p className="text-muted-foreground mb-3 text-xs">{t("charts.ranking.help")}</p>
             <ul className="flex flex-col gap-1">
               {dto.ranking.map((row) => (
@@ -1449,11 +1468,11 @@ function KpiCard({
   return (
     <div
       data-testid={testId}
-      className={`flex flex-col gap-1 rounded-lg border p-4 ${heroClass}`}
+      className={`flex flex-col gap-1 rounded-[1.25rem] border p-4 ${heroClass}`}
       style={hero && !negative ? { background: "var(--brand-gradient)" } : undefined}
     >
-      <p className={`text-xs font-medium ${hero ? "text-white/80" : "text-muted-foreground"}`}>{label}</p>
-      <p className="amount text-2xl font-semibold tabular-nums">{value}</p>
+      <p className={`text-[13px] font-medium ${hero ? "text-white/80" : "text-muted-foreground"}`}>{label}</p>
+      <p className="amount text-[1.75rem] leading-tight font-bold tabular-nums">{value}</p>
       {caption ? (
         <p className={`text-xs ${hero ? "text-white/80" : "text-muted-foreground"}`}>{caption}</p>
       ) : null}
@@ -1492,10 +1511,10 @@ function TrendStatCard({
   return (
     <article
       data-testid={`signal-${signal.id}`}
-      className={`flex flex-col gap-1 overflow-visible rounded-lg border border-l-[3px] p-4 ${tone.stat}`}
+      className={`flex flex-col gap-1 overflow-visible rounded-[1.25rem] border p-4 ${tone.stat}`}
     >
       <p className="sr-only">{copy}</p>
-      <p className="text-muted-foreground truncate text-xs font-medium tracking-wide uppercase">{title}</p>
+      <p className="text-muted-foreground truncate text-[13px] font-medium">{title}</p>
       <p className={`amount text-2xl font-semibold tabular-nums md:text-3xl ${tone.value}`}>{hero.value}</p>
       <p className="text-muted-foreground text-xs leading-snug">{caption}</p>
       {sparkData.length > 1 ? (
@@ -1610,7 +1629,7 @@ function signalTone(s: TrendSignal): { shell: string; icon: string; stat: string
     return {
       shell: "border-destructive/30 bg-destructive/10 text-foreground",
       icon: "text-destructive",
-      stat: "border-border bg-card border-l-destructive",
+      stat: "bg-card",
       value: "text-destructive",
     };
   }
@@ -1618,14 +1637,14 @@ function signalTone(s: TrendSignal): { shell: string; icon: string; stat: string
     return {
       shell: "border-warning/30 bg-warning/10 text-foreground",
       icon: "text-warning",
-      stat: "border-border bg-card border-l-warning",
+      stat: "bg-card",
       value: "text-warning",
     };
   }
   return {
     shell: "bg-secondary text-secondary-foreground border-transparent",
     icon: "text-primary",
-    stat: "border-border bg-card border-l-primary",
+    stat: "bg-card",
     value: "text-primary",
   };
 }

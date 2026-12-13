@@ -25,11 +25,11 @@ export function StatsChartBlock({
 }) {
   return (
     <section
-      className="bg-card text-card-foreground flex flex-col gap-3 overflow-visible rounded-lg border p-4"
+      className="bg-card text-card-foreground flex flex-col gap-3 overflow-visible rounded-[1.25rem] border p-4"
       data-testid={testId}
     >
       <div className="flex flex-col gap-1">
-        <h3 className="text-sm font-medium">{title}</h3>
+        <h3 className="text-[17px] font-semibold">{title}</h3>
         <p className="text-muted-foreground text-xs leading-relaxed">{help}</p>
       </div>
       <div className="relative z-10 h-72 w-full min-w-0 overflow-visible">{children}</div>

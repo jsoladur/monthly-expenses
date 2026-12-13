@@ -146,8 +146,8 @@ test.describe("UC-05 fixed/estimated templates", () => {
 
     // Cancel the edit, then Delete from the row after confirming.
     await page.getByRole("button", { name: "Cancel" }).click();
-    page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Delete" }).click();
+    await page.getByTestId("confirm-sheet-accept").click();
     await expect(page.getByText("No fixed expenses yet.")).toBeVisible();
 
     const sql = postgres(DB_URL, { max: 1, prepare: false });
@@ -222,12 +222,9 @@ test.describe("UC-05 fixed/estimated templates", () => {
     await expect(page.getByText("Last payment: March 2027")).toBeVisible();
 
     // Reactivating asks first, then clears the last payment month.
-    let confirmText = "";
-    page.once("dialog", (dialog) => {
-      confirmText = dialog.message();
-      void dialog.accept();
-    });
     await page.getByRole("button", { name: "Reactivate" }).click();
+    const confirmText = (await page.getByTestId("confirm-sheet").textContent()) ?? "";
+    await page.getByTestId("confirm-sheet-accept").click();
     await expect(page.getByText("Inactive", { exact: true })).toHaveCount(0);
     await expect(page.getByText("Last payment: March 2027")).toHaveCount(0);
     expect(confirmText).toContain("March 2027");
