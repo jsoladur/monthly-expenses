@@ -1135,6 +1135,7 @@
       "name": "Mismo importe y nombre",
       "mixed": "Mismo importe, misma categoría o nombre"
     },
+    "none": "No hay posibles duplicados este mes.",
     "notDuplicate": "No es un duplicado",
     "confirm": "Estos tickets dejarán de aparecer como posibles duplicados. Si añades otro igual, volverán a aparecer.",
     "error": "No se pudo guardar. Recarga la página e inténtalo de nuevo.",

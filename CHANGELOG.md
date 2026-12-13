@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.1] - 2026-12-13
+
+### Changed
+
+- The Review tab now says "No possible duplicates this month." when no ticket looks duplicated, instead of leaving the section out (UC-38).
+
 ## [0.24.0] - 2026-12-13
 
 ### Added

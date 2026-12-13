@@ -89,6 +89,7 @@ test.describe("UC-38 possible duplicates", () => {
 
     await page.getByTestId("month-tab-check").click();
     const panel = page.getByTestId("duplicates-panel");
+    await expect(panel.getByTestId("duplicates-none")).toHaveCount(0);
     await expect(panel.getByTestId("duplicate-group")).toHaveCount(1);
     await expect(panel.getByTestId("duplicate-group")).toContainText("Same amount and category");
     await expect(panel.getByTestId("duplicate-group").locator("li")).toHaveCount(2);
@@ -96,7 +97,8 @@ test.describe("UC-38 possible duplicates", () => {
     // #143 Not a duplicate → confirm → group and badge gone.
     await panel.getByTestId("duplicate-not-duplicate").click();
     await page.getByTestId("confirm-sheet-accept").click();
-    await expect(page.getByTestId("duplicates-panel")).toHaveCount(0);
+    await expect(panel.getByTestId("duplicate-group")).toHaveCount(0);
+    await expect(panel.getByTestId("duplicates-none")).toBeVisible();
     await expect(page.getByTestId("estimate-check-badge")).toHaveCount(0);
 
     await page.getByTestId("month-tab-data").click();

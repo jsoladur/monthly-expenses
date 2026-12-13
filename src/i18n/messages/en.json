@@ -1135,6 +1135,7 @@
       "name": "Same amount and name",
       "mixed": "Same amount, same category or name"
     },
+    "none": "No possible duplicates this month.",
     "notDuplicate": "Not a duplicate",
     "confirm": "These tickets will stop showing as possible duplicates. A new matching ticket will show them again.",
     "error": "Could not save. Reload the page and try again.",

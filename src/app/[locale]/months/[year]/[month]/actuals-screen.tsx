@@ -995,14 +995,20 @@ export function DuplicateGroupsPanel({
   const byId = useMemo(() => new Map(actuals.map((a) => [a.id, a])), [actuals]);
   const canMove =
     permissions.moveActual && moveTargets.previous.length + moveTargets.upcoming.length > 0;
-  if (groups.length === 0) return null;
-
   return (
     <section className="flex flex-col gap-3" data-testid="duplicates-panel">
       <div className="flex flex-col gap-1">
         <h3 className="text-[15px] font-semibold">{t("title")}</h3>
         <p className="text-muted-foreground text-sm leading-relaxed">{t("description")}</p>
       </div>
+      {groups.length === 0 && (
+        <p
+          className="bg-success/10 text-foreground rounded-lg px-3 py-3 text-sm"
+          data-testid="duplicates-none"
+        >
+          {t("none")}
+        </p>
+      )}
       {groups.map((group) => {
         const rows = group.ids
           .map((id) => byId.get(id))
