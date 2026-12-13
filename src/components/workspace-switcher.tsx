@@ -67,8 +67,8 @@ export function WorkspaceSwitcher({
           // In the phone top bar the name must truncate before it reaches the
           // profile button; on desktop there is room for a longer name.
           tone === "bar"
-            ? "text-sidebar-foreground/90 hover:bg-sidebar-accent/40 data-popup-open:bg-sidebar-accent/40 max-w-[42vw]"
-            : "text-foreground bg-card hover:bg-accent data-popup-open:bg-accent max-w-[14rem] border",
+            ? "bg-card/75 text-foreground border border-black/5 shadow-[0_4px_16px_rgba(0,0,0,0.12)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/15 max-w-[42vw]"
+            : "text-foreground bg-card hover:bg-accent data-popup-open:bg-accent max-w-[14rem] shadow-[0_2px_10px_rgba(0,0,0,0.06)]",
         )}
       >
         <span className="truncate">{label(active)}</span>

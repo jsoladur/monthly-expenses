@@ -50,7 +50,11 @@ test.describe("UC-27 delete month", () => {
     await confirm.click();
 
     await expect(page).toHaveURL(new RegExp(`/en\\?deleted=${year}-11$`));
-    await expect(page.getByRole("status")).toHaveText(`November ${year} was deleted.`);
+    // UC-36: the glass buttons add UI SDK's own (empty) live region, so pick
+    // the notice by its text.
+    await expect(
+      page.getByRole("status").filter({ hasText: `November ${year} was deleted.` }),
+    ).toHaveText(`November ${year} was deleted.`);
     const list = page.getByRole("list").filter({ hasText: `October ${year}` });
     await expect(list.getByRole("link")).toHaveCount(1);
     expect(await lastOpened(context)).toBeUndefined();

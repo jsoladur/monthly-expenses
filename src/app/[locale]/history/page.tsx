@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { redirect } from "@/i18n/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { auth, signOut } from "@/auth";
@@ -60,18 +61,18 @@ export default async function HistoryPage({
           </section>
         ) : (
           <section aria-labelledby="year-list" className="flex flex-col gap-4">
-            <h2 id="year-list" className="text-lg font-semibold">
+            <h2 id="year-list" className="ios-section-title -mb-2">
               {t("years.title")}
             </h2>
-            <ul className="flex flex-col gap-2">
+            <ul className="ios-list">
               {previousYears.map((year) => (
                 <li key={year}>
                   <Link
                     href={`/history/${year}`}
-                    className="bg-card text-card-foreground hover:bg-accent flex items-center justify-between rounded-lg border px-4 py-3 text-sm font-medium transition-colors"
+                    className="bg-card text-card-foreground hover:bg-accent flex items-center justify-between min-h-12 rounded-lg border px-4 py-3 text-[15px] transition-colors active:bg-[var(--ios-fill)]"
                   >
                     <span>{year}</span>
-                    <span className="text-muted-foreground" aria-hidden="true">→</span>
+                    <ChevronRight className="text-muted-foreground/60 size-5 shrink-0" strokeWidth={2.5} aria-hidden />
                   </Link>
                 </li>
               ))}

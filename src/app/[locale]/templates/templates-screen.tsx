@@ -280,7 +280,7 @@ export function TemplatesScreen({
           {t("empty")}
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="ios-list">
           {rows.map((row) => (
             <TemplateRow
               key={row.id}

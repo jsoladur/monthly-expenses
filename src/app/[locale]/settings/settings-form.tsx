@@ -8,7 +8,6 @@ import {
   type SettingsActionResult,
   type ThemeActionResult,
 } from "@/actions/settings";
-import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/theme-provider";
 import type { ThemePreference } from "@/server/db/schema";
 
@@ -55,7 +54,7 @@ export function SettingsForm({
   const [draftCurrency, setDraftCurrency] = useState<CurrencyCode>(currentCurrency);
   const [draftTheme, setDraftTheme] = useState<ThemePreference>(currentTheme);
 
-  const [currencyState, currencyFormAction, currencyPending] = useActionState<
+  const [currencyState, currencyFormAction] = useActionState<
     SettingsActionResult | null,
     FormData
   >(
@@ -70,7 +69,7 @@ export function SettingsForm({
     null,
   );
 
-  const [themeState, themeFormAction, themePending] = useActionState<
+  const [themeState, themeFormAction] = useActionState<
     ThemeActionResult | null,
     FormData
   >(
@@ -93,98 +92,115 @@ export function SettingsForm({
   const themeError = themeErrorToMessage(themeState, tv);
   const themeSuccess = themeState?.ok ? t("status.themeSaved") : null;
 
+  // UC-36 iOS look: an iOS Settings group. Each picker is a row with its
+  // value on the right in tint, and saves as soon as it changes (no Save).
+  const autoSubmit = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    event.currentTarget.form?.requestSubmit();
+  };
+
   return (
     <div className="flex flex-col gap-6">
       {!canEditCurrency ? (
-        <section className="flex flex-col gap-1" aria-label={t("currency")}>
-          <h2 className="text-sm font-medium">{currencyLabel ?? t("currency")}</h2>
-          <p className="text-sm">{getCurrencyDisplay(currentCurrency)}</p>
+        <section className="flex flex-col gap-1.5" aria-label={t("currency")}>
+          <div className="bg-card flex min-h-11 items-center justify-between gap-3 rounded-[1.25rem] px-4 py-2 text-[15px]">
+            <h2>{currencyLabel ?? t("currency")}</h2>
+            <p className="text-muted-foreground">{getCurrencyDisplay(currentCurrency)}</p>
+          </div>
         </section>
       ) : (
       <form
         key={currencyFormKey}
         action={currencyFormAction}
-        className="flex flex-col gap-2"
+        className="flex flex-col gap-1.5"
         aria-label={t("currency")}
       >
-        <label htmlFor="currency" className="text-sm font-medium">
-          {currencyLabel ?? t("currency")}
-        </label>
-        <select
-          id="currency"
-          name="currency"
-          required
-          value={draftCurrency}
-          onChange={(event) => setDraftCurrency(event.target.value)}
-          className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs focus-visible:ring-3 focus-visible:outline-none"
+        <label
+          htmlFor="currency"
+          className="bg-card flex min-h-11 items-center justify-between gap-3 rounded-[1.25rem] px-4 py-1 text-[15px]"
         >
-          {supportedCurrencies.map((code) => (
-            <option key={code} value={code}>
-              {getCurrencyDisplay(code)}
-            </option>
-          ))}
-        </select>
+          <span>{currencyLabel ?? t("currency")}</span>
+          <select
+            id="currency"
+            name="currency"
+            required
+            value={draftCurrency}
+            onChange={(event) => {
+              setDraftCurrency(event.target.value);
+              autoSubmit(event);
+            }}
+            className={PICKER}
+          >
+            {supportedCurrencies.map((code) => (
+              <option key={code} value={code}>
+                {getCurrencyDisplay(code)}
+              </option>
+            ))}
+          </select>
+        </label>
         {currencyError ? (
-          <p role="alert" className="text-destructive text-xs">
+          <p role="alert" className="text-destructive px-4 text-[12px]">
             {currencyError}
           </p>
         ) : (
           <p
             aria-live="polite"
-            className={"text-xs " + (currencySuccess ? "text-foreground" : "text-transparent select-none")}
+            className={"px-4 text-[12px] " + (currencySuccess ? "text-muted-foreground" : "text-transparent select-none")}
           >
             {currencySuccess ?? "·"}
           </p>
         )}
-        <Button type="submit" disabled={currencyPending} className="self-start">
-          {t("actions.save")}
-        </Button>
       </form>
       )}
 
       <form
         key={themeFormKey}
         action={themeFormAction}
-        className="flex flex-col gap-2"
+        className="flex flex-col gap-1.5"
         aria-label={t("theme")}
       >
-        <label htmlFor="theme" className="text-sm font-medium">
-          {t("theme")}
-        </label>
-        <p className="text-muted-foreground text-xs">{t("themeHelp")}</p>
-        <select
-          id="theme"
-          name="theme"
-          required
-          value={draftTheme}
-          onChange={(event) => setDraftTheme(event.target.value as ThemePreference)}
-          className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs focus-visible:ring-3 focus-visible:outline-none"
+        <label
+          htmlFor="theme"
+          className="bg-card flex min-h-11 items-center justify-between gap-3 rounded-[1.25rem] px-4 py-1 text-[15px]"
         >
-          {THEME_OPTIONS.map((option) => (
-            <option key={option} value={option}>
-              {t(`themeOptions.${option}`)}
-            </option>
-          ))}
-        </select>
+          <span>{t("theme")}</span>
+          <select
+            id="theme"
+            name="theme"
+            required
+            value={draftTheme}
+            onChange={(event) => {
+              setDraftTheme(event.target.value as ThemePreference);
+              autoSubmit(event);
+            }}
+            className={PICKER}
+          >
+            {THEME_OPTIONS.map((option) => (
+              <option key={option} value={option}>
+                {t(`themeOptions.${option}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="text-muted-foreground px-4 text-[12px] leading-snug">{t("themeHelp")}</p>
         {themeError ? (
-          <p role="alert" className="text-destructive text-xs">
+          <p role="alert" className="text-destructive px-4 text-[12px]">
             {themeError}
           </p>
         ) : (
           <p
             aria-live="polite"
-            className={"text-xs " + (themeSuccess ? "text-foreground" : "text-transparent select-none")}
+            className={"px-4 text-[12px] " + (themeSuccess ? "text-muted-foreground" : "text-transparent select-none")}
           >
             {themeSuccess ?? "·"}
           </p>
         )}
-        <Button type="submit" disabled={themePending} className="self-start">
-          {t("actions.save")}
-        </Button>
       </form>
     </div>
   );
 }
+
+const PICKER =
+  "text-primary min-w-0 cursor-pointer appearance-none truncate bg-transparent py-2 text-right text-[16px] outline-none focus-visible:underline disabled:opacity-50";
 
 function errorToMessage(
   state: SettingsActionResult | null,

@@ -132,9 +132,11 @@ test.describe("UC-31 collaborative workspaces", () => {
     await attachSessionCookie(memberCtx, member);
     const memberPage = await memberCtx.newPage();
     await memberPage.goto(`${BASE_URL}/en/workspaces/${wsId}`);
-    memberPage.once("dialog", (d) => void d.accept());
     await memberPage.getByRole("button", { name: "Leave workspace" }).click();
-    await expect(memberPage).toHaveURL(new RegExp(`/en/?$`));
+    await memberPage.getByTestId("confirm-sheet-accept").click();
+    // Leaving runs a server action and then redirects to Home; under a full
+    // parallel run that round trip can take longer than the 5s default.
+    await expect(memberPage).toHaveURL(new RegExp(`/en/?$`), { timeout: 15_000 });
     await expect(memberPage.getByTestId("workspace-switcher")).toHaveCount(0);
 
     // Access ended: the details page is now not found.

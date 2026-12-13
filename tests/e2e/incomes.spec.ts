@@ -62,8 +62,8 @@ test.describe("UC-07 month incomes", () => {
     await expect(page.locator("#tabpanel-incomes").getByText("2,500.00 €", { exact: true })).toBeVisible();
 
     // Delete (auto-accept the confirm dialog).
-    page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Delete" }).click();
+    await page.getByTestId("confirm-sheet-accept").click();
     await expect(page.getByText("Year-end bonus", { exact: true })).toHaveCount(0);
     await expect(page.locator("#tabpanel-incomes").getByText("2,500.00 €", { exact: true })).toHaveCount(0);
     await expect(page.getByText("No incomes yet.")).toBeVisible();

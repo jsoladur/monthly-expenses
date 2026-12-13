@@ -80,8 +80,8 @@ test.describe("UC-11 summary, savings & warnings", () => {
 
     await page.goto(`${BASE_URL}/en/months/2026/8`);
     await page.getByRole("button", { name: /Committed/ }).click();
-    page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Pass to actual", exact: true }).click();
+    await page.getByTestId("confirm-sheet-accept").click();
 
     // After the move, savings remains 800.00 € (PRD §7.2: money in
     // exactly one place). Actuals = 800.00, Reserved = 400.00 (groceries).

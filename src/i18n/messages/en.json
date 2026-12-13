@@ -1111,5 +1111,11 @@
       "cancel": "Cancel",
       "error": "Could not convert the workspace."
     }
+  },
+  "glass": {
+    "toasterTitle": "Notifications",
+    "toasterLess": "Show less",
+    "toasterClear": "Clear all",
+    "clear": "Clear"
   }
 }

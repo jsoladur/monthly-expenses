@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { redirect } from "@/i18n/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { auth, signOut } from "@/auth";
@@ -167,10 +168,10 @@ export default async function LocaleHome({
                 />
               </CreateDrawer>
             )}
-            <h2 id="month-list" className="text-lg font-semibold">
+            <h2 id="month-list" className="ios-section-title -mb-2">
               {tm("list.title")}
             </h2>
-            <ul className="flex flex-col gap-2">
+            <ul className="ios-list">
               {months.map((m) => {
                 const isCurrent = m.year === today.year && m.month === today.month;
                 return (
@@ -179,7 +180,7 @@ export default async function LocaleHome({
                       href={`/months/${m.year}/${m.month}`}
                       aria-current={isCurrent ? "date" : undefined}
                       data-testid={isCurrent ? "current-month" : undefined}
-                      className={`bg-card text-card-foreground hover:bg-accent flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm font-medium transition-colors ${
+                      className={`bg-card text-card-foreground hover:bg-accent flex items-center justify-between gap-3 min-h-12 rounded-lg border px-4 py-3 text-[15px] transition-colors active:bg-[var(--ios-fill)] ${
                         isCurrent ? "border-l-ring border-l-4 pl-3" : ""
                       }`}
                     >
@@ -192,7 +193,7 @@ export default async function LocaleHome({
                           </span>
                         )}
                       </span>
-                      <span className="text-muted-foreground" aria-hidden="true">→</span>
+                      <ChevronRight className="text-muted-foreground/60 size-5 shrink-0" strokeWidth={2.5} aria-hidden />
                     </Link>
                   </li>
                 );

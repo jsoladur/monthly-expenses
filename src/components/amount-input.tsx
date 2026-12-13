@@ -139,7 +139,7 @@ export function AmountInput({
           // Keep focus (and the phone keyboard) on the field while tapping.
           onMouseDown={(event) => event.preventDefault()}
           onClick={handleToggleSign}
-          className="shrink-0 cursor-pointer text-base"
+          className="shrink-0 cursor-pointer text-[15px]"
         >
           ±
         </Button>
@@ -153,7 +153,7 @@ export function AmountInput({
             title={tAmount("addTerm")}
             onMouseDown={(event) => event.preventDefault()}
             onClick={handleAppend("+")}
-            className="shrink-0 cursor-pointer text-base"
+            className="shrink-0 cursor-pointer text-[15px]"
           >
             +
           </Button>
@@ -168,7 +168,7 @@ export function AmountInput({
             title={tAmount("subtractTerm")}
             onMouseDown={(event) => event.preventDefault()}
             onClick={handleAppend("-")}
-            className="shrink-0 cursor-pointer text-base"
+            className="shrink-0 cursor-pointer text-[15px]"
           >
             −
           </Button>

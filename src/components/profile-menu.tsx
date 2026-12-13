@@ -106,7 +106,7 @@ export function ProfileMenu({
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           data-testid="profile-menu-trigger"
-          className="hover:bg-sidebar-accent focus-visible:ring-sidebar-ring flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+          className="bg-card/75 text-foreground focus-visible:ring-ring flex size-11 cursor-pointer items-center justify-center rounded-full border border-black/5 shadow-[0_4px_16px_rgba(0,0,0,0.12)] backdrop-blur-xl backdrop-saturate-150 transition-transform active:scale-95 focus-visible:ring-2 focus-visible:outline-none dark:border-white/15"
           aria-expanded={isOpen}
           aria-haspopup="true"
           aria-label={t("menu")}
@@ -117,11 +117,11 @@ export function ProfileMenu({
               alt=""
               width={32}
               height={32}
-              className="ring-sidebar-foreground/30 size-8 rounded-full ring-1"
+              className="size-9 rounded-full"
             />
           ) : (
-            <span className="bg-sidebar-accent ring-sidebar-foreground/30 flex size-8 items-center justify-center rounded-full ring-1">
-              <User className="size-4" />
+            <span className="flex size-9 items-center justify-center rounded-full">
+              <User className="size-5" />
             </span>
           )}
         </button>
@@ -129,7 +129,7 @@ export function ProfileMenu({
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium transition-colors hover:bg-muted cursor-pointer"
+          className="flex min-h-11 items-center gap-2 rounded-full bg-card px-4 py-2 text-[14px] font-medium shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition-colors hover:bg-muted cursor-pointer"
           aria-expanded={isOpen}
           aria-haspopup="true"
         >
@@ -152,7 +152,7 @@ export function ProfileMenu({
       {isOpen && (
         <div
           data-testid="profile-menu"
-          className="bg-card text-card-foreground border-border absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-lg border shadow-lg"
+          className="bg-popover/85 text-popover-foreground absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-[1.5rem] shadow-[0_12px_48px_rgba(0,0,0,0.22)] backdrop-blur-2xl backdrop-saturate-150"
         >
           <div className="border-border flex flex-col gap-1 border-b p-3">
             <p className="text-sm font-medium truncate">{displayName || t("noName")}</p>

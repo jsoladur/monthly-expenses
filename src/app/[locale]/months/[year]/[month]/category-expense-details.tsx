@@ -56,7 +56,7 @@ export function CategoryExpenseDetailsDialog({
             <div className="bg-muted mx-auto mt-2 h-1 w-10 rounded-full md:hidden" aria-hidden />
             <div className="flex items-start justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
-                <h2 id={titleId} className="truncate text-base font-semibold">
+                <h2 id={titleId} className="truncate text-[15px] font-semibold">
                   {category.name}
                 </h2>
                 <p id={descriptionId} className="text-muted-foreground text-sm">

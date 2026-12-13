@@ -1,16 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import {
-  BarChart3,
-  Bookmark,
-  CircleHelp,
-  List,
-  Receipt,
-  Scale,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
+import { SegmentedTrack, segmentClass } from "@/components/ui/segmented";
 
 interface MonthWorkspaceTabsProps {
   actualsTab: ReactNode;
@@ -41,19 +32,6 @@ interface MonthWorkspaceTabsProps {
 type ParentTab = "data" | "check" | "stats" | "help";
 type DataTab = "actuals" | "incomes" | "reserved";
 
-const PARENT_ICONS: Record<ParentTab, LucideIcon> = {
-  data: List,
-  check: Scale,
-  stats: BarChart3,
-  help: CircleHelp,
-};
-
-const DATA_ICONS: Record<DataTab, LucideIcon> = {
-  actuals: Receipt,
-  reserved: Bookmark,
-  incomes: Wallet,
-};
-
 export function MonthWorkspaceTabs({
   actualsTab,
   incomesTab,
@@ -83,66 +61,56 @@ export function MonthWorkspaceTabs({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="border-border flex gap-1 overflow-x-auto border-b" role="tablist" aria-label="Main sections">
-        {parentTabs.map((tab) => {
-          const Icon = PARENT_ICONS[tab.id];
-          return (
-            <button
-              key={tab.id}
-              role="tab"
-              aria-selected={activeParentTab === tab.id}
-              aria-controls={`tabpanel-${tab.id}`}
-              onClick={() => setActiveParentTab(tab.id)}
-              data-testid={`month-tab-${tab.id}`}
-              className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
-                activeParentTab === tab.id
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Icon className="size-3.5 shrink-0" aria-hidden />
-              {tab.label}
-              {tab.id === "check" && counts.flagged > 0 && (
-                <span
-                  className="bg-estimated min-w-5 rounded-full px-1.5 py-0.5 text-center text-xs font-bold text-white tabular-nums"
-                  aria-label={labels.checkFlagged}
-                  data-testid="estimate-check-badge"
-                >
-                  {counts.flagged}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedTrack
+        label="Main sections"
+        count={parentTabs.length}
+        index={parentTabs.findIndex((tab) => tab.id === activeParentTab)}
+      >
+        {parentTabs.map((tab) => (
+          <button
+            key={tab.id}
+            role="tab"
+            aria-selected={activeParentTab === tab.id}
+            aria-controls={`tabpanel-${tab.id}`}
+            onClick={() => setActiveParentTab(tab.id)}
+            data-testid={`month-tab-${tab.id}`}
+            className={segmentClass(activeParentTab === tab.id)}
+          >
+            <span className="truncate">{tab.label}</span>
+            {tab.id === "check" && counts.flagged > 0 && (
+              <span
+                className="bg-destructive min-w-[1.125rem] shrink-0 rounded-full px-1 text-center text-[11px] leading-[1.125rem] font-bold text-white tabular-nums"
+                aria-label={labels.checkFlagged}
+                data-testid="estimate-check-badge"
+              >
+                {counts.flagged}
+              </span>
+            )}
+          </button>
+        ))}
+      </SegmentedTrack>
 
       {activeParentTab === "data" && (
         <>
-          <div className="border-border flex gap-1 overflow-x-auto border-b" role="tablist" aria-label="Data sections">
-            {dataTabs.map((tab) => {
-              const Icon = DATA_ICONS[tab.id];
-              return (
-                <button
-                  key={tab.id}
-                  role="tab"
-                  aria-selected={activeDataTab === tab.id}
-                  aria-controls={`tabpanel-${tab.id}`}
-                  onClick={() => setActiveDataTab(tab.id)}
-                  className={`flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
-                    activeDataTab === tab.id
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Icon className="size-3.5 shrink-0" aria-hidden />
-                  {tab.label}
-                  <span className="bg-muted text-muted-foreground rounded-full px-1.5 py-0.5 text-xs">
-                    {tab.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedTrack
+            label="Data sections"
+            count={dataTabs.length}
+            index={dataTabs.findIndex((tab) => tab.id === activeDataTab)}
+          >
+            {dataTabs.map((tab) => (
+              <button
+                key={tab.id}
+                role="tab"
+                aria-selected={activeDataTab === tab.id}
+                aria-controls={`tabpanel-${tab.id}`}
+                onClick={() => setActiveDataTab(tab.id)}
+                className={segmentClass(activeDataTab === tab.id)}
+              >
+                <span className="truncate">{tab.label}</span>
+                <span className="text-muted-foreground">{tab.count}</span>
+              </button>
+            ))}
+          </SegmentedTrack>
 
           <div role="tabpanel" id="tabpanel-actuals" hidden={activeDataTab !== "actuals"}>
             {activeDataTab === "actuals" && actualsTab}

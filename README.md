@@ -11,41 +11,63 @@
 
 # Monthly Expenses
 
-A personal, multi-tenant Progressive Web App for tracking **one calendar month at a time**: incomes, reusable categories, fixed commitments, estimated envelopes, and actual tickets. From the day a month is created, reserved money is already in place so **potential savings** is visible immediately. Every account has a private workspace, and a workspace can be shared with other allowlisted users, each with a role.
+A self-hosted Progressive Web App for planning and tracking your money **one calendar month at a time**. When you create a month, your fixed expenses and spending budgets are copied into it, so from day one you can see how much will be **left over** once everything already committed is paid. Then you record what you actually spend as it happens.
 
-Product, architecture, and implementation docs live in [`docs/README.md`](docs/README.md).
+It looks and feels like an iOS app (San Francisco font, grouped lists, bottom sheets, Liquid Glass tab bar), works on phone and desktop, and is in English and Spanish. Every account has a private workspace that can be turned into a shared one for the household.
+
+Product, architecture and implementation docs live in [`docs/README.md`](docs/README.md).
 
 ---
 
 ## How this was built
 
-This repository is a **vibe-coding** experiment.
+This repository is a **vibe-coding** experiment. Almost all of it (code, tests and documentation) was written by AI coding agents. Over the months we have switched between several agents, depending on the subscriptions we had at the time, to try out different approaches to harness engineering: how specs, rules and workflows steer an agent.
 
-Almost all of the application — code, tests, and documentation — was written in [Cursor](https://cursor.com) with **Cursor Pro**, using the **Cursor Grok 4.6** model as the coding agent. A human set the non-negotiables (the [PRD](docs/prds/GLOBAL.md), [architecture ADRs](docs/architecture/ARCHITECTURE.md), integer-cents money rules, and per-user tenancy) and steered the work. The model implemented against those specs.
-
-The goal was to see how far a tightly constrained personal product can be taken by pairing a software engineer with an agent, not to hide that an LLM wrote large parts of the tree.
+A human set the non-negotiables (the [PRD](docs/prds/GLOBAL.md), the [architecture ADRs](docs/architecture/ARCHITECTURE.md), integer-cents money rules and workspace isolation), split the work into use cases and reviewed every slice. The same written contract ([`AGENTS.md`](AGENTS.md) and [`docs/`](docs/README.md)) is what every agent works from. The goal is to see how far a tightly specified personal product can go when an engineer pairs with agents, not to hide that LLMs wrote large parts of the tree.
 
 ---
 
 ## ⚠️ Disclaimer
 
 > **This app is a personal bookkeeping tool, not financial advice.**
-> You are responsible for your own numbers, backups, hosting, and Google OAuth setup. The author is not responsible for data loss, misconfigured deployments, or decisions you make from the totals on screen.
+> You are responsible for your own numbers, backups, hosting and Google OAuth setup. The author is not responsible for data loss, misconfigured deployments, or decisions you make from the totals on screen.
+
+---
+
+## How it works
+
+1. **Set up your catalogs once:** expense and income categories, fixed expenses (rent, loans, subscriptions) and estimated budgets (groceries, fuel), and yearly reminders (car tax, insurance).
+2. **Create a month** when you need it. Fixed expenses and budgets that apply to that month are copied into it **once**. Nothing is created automatically and nothing rolls over.
+3. **Record as you go:** incomes and actual expense tickets. Paying a fixed expense moves it from *reserved* to *actual* with one tap.
+4. **Watch the left over:** `incomes − (actuals + what is still reserved)`. It is right from the day the month is created, not only at the end.
 
 ---
 
 ## Features
 
-### Month workspace
-- **Manual months only** — you pick year + month; nothing is auto-created or rolled over.
-- **Incomes, actuals, committed, estimated** — one workspace per month, with potential savings = incomes − (actuals + remaining reserved).
-- **Pass to actual** — cut-paste a committed line into actuals (undo while the ticket is untouched).
-- **Pass to upcoming month** — move an estimated leftover onto a later month of the same year that already exists.
-- **Past months stay editable**, with a warning.
+### The month
+- **Left over at a glance:** income, actuals, reserved and total expenses, with warnings (overspent budgets, unpaid fixed expenses, past months) and the yearly reminders due this month.
+- **Actual expenses:** add tickets from a bottom sheet with name suggestions from your history. Type `12.50+3.20` to add several amounts into one ticket. Edit, delete, or move a ticket to another month.
+- **Reserved money:** committed fixed expenses and estimated budgets. *Pass to actual* turns a fixed expense into a ticket (undo while the ticket is untouched); an estimated leftover can be passed to a later month of the same year. One-off expenses can be reserved for a single month.
+- **Estimate check:** compares each budget with the tickets already recorded in that category, so you can release what you have probably already spent.
+- **Month stats:** expenses by category (chart and table), with the tickets behind each category.
+- **Swipe** a row to reveal its actions; confirmations are iOS action sheets.
+- Past months stay editable (with a warning); a month can be deleted.
+
+### Fixed expenses, categories and annuals
+- **Fixed expenses:** committed (rent, loans) or estimated (budgets). Choose the months they apply to, and a **last payment month** for loans and instalments; the template switches off by itself after it. Changes can be **aligned with months already created** after you confirm. Templates are deactivated or deleted for good.
+- **Categories** for expenses and incomes, with icons and colours. Mark a category as **savings** (pension, index funds) so it reduces what is left over without counting as spending. Categories are deactivated, never lost, so old tickets keep their label.
+- **Annuals:** yearly reminders that appear in the matching month and show when they are already added. They never create money rows on their own.
+
+### Insights
+- **Stats** across years: Overview (income vs spend, savings rate), Trends (rolling category charts), Inflation (what drove the latest change), Expenses and Incomes per year. Filters for period, granularity, like-for-like comparison, and treating what is still reserved as spent.
+- **Search** tickets across all years by name or notes.
+- **History** of every year and month.
+- **Excel export** of all months, whole years or chosen months, as a multi-sheet `.xlsx` whose totals are real Excel formulas.
 
 ### Workspaces
-- **Private by default** — every account has its own workspace. With only that workspace, the app looks and works exactly as before.
-- **Shared workspaces** — create one and add other allowlisted users who have signed in once, each with a role:
+- **Private by default.** With only your own workspace the app looks exactly like a single-user app.
+- **Shared workspaces:** convert your private workspace, or create a new one, and add other allowlisted users who have signed in once:
 
   | Role | Can do |
   | --- | --- |
@@ -54,113 +76,49 @@ The goal was to see how far a tightly constrained personal product can be taken 
   | Admin | Everything except deleting the workspace and transferring ownership. Manages members, except the Owner. |
   | Owner | Everything, including deleting the workspace and offering it to a member. |
 
-- **Ownership transfer** — the Owner offers the workspace to a member, who accepts. The former Owner becomes an Admin. No data changes hands.
-- **Switching** — with more than one workspace, Home lists them, and the selected one applies to every section (months, categories, fixed expenses, History, Stats, Search, Export, Settings).
+- **Ownership transfer:** the Owner offers the workspace to a member, who accepts; the former Owner becomes an Admin.
+- **Switching:** the selected workspace applies to every section. Users outside a workspace cannot see that it exists.
 
-### Catalogs
-- Per-user **expense and income categories** (soft delete; historical rows keep their label).
-- **Fixed and estimated templates**, cloned **once** when a month is created; months never sync with templates afterwards.
-- **Annuals** — yearly reminders in the matching calendar month; they never create money rows.
-
-### Insights and export
-- **Global Stats** — multi-year household charts (Recharts).
-- **Search** — find actual tickets across years by name or notes.
-- **Excel export** — download created months as a multi-sheet `.xlsx` (all / years / specific months). Totals and summary cells are Excel formulas with the profile currency format.
-
-### Access and i18n
-- **Google sign-in** plus a hardcoded email allowlist (`ALLOWED_EMAILS`).
-- **English and Spanish**; month names from the locale; amount input stays `1234.56` in both.
-- **Installable PWA** (online-only; no offline sync).
-- **Workspace isolation** — every query is scoped by workspace and checked against membership and role. Users outside a workspace cannot see that it exists.
+### Everything else
+- **Google sign-in** limited to an email allowlist (`ALLOWED_EMAILS`).
+- **English and Spanish,** month names from the locale; amounts are always typed as `1234.56`.
+- **Currency** and **theme** (auto, light, dark) per profile.
+- **Installable PWA** (online only, no offline sync).
 
 ---
 
 ## Screenshots
 
-These captures use **fake** demo rows from [`docs/database/seed-ui-evaluation.sql`](docs/database/seed-ui-evaluation.sql), not a real household ledger. Light theme. The seed fills 2018–2026; about 80% of months have positive potential savings.
+Taken with the fake household in [`docs/database/seed-ui-evaluation.sql`](docs/database/seed-ui-evaluation.sql) (2018 to September 2026, deliberately exaggerated amounts), not real data.
 
-### Mobile
+### iPhone
 
-<p align="center">
-  <img src="docs/images/home.png" alt="Home: created months and Export" width="280">
-  &nbsp;
-  <img src="docs/images/month-workspace.png" alt="September 2026 workspace: potential savings, incomes, actuals, reserved" width="280">
-</p>
+| Home | Month | Expense tickets | Edit sheet |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/images/home.png" alt="Home: list of created months, Export and Create month" width="200"> | <img src="docs/images/month-workspace.png" alt="Month: left over, income, actuals, reserved and total expenses" width="200"> | <img src="docs/images/month-list.png" alt="Month: actual expense tickets with edit, move and delete" width="200"> | <img src="docs/images/month-edit-sheet.png" alt="Editing a ticket in a bottom sheet" width="200"> |
 
-**Stats**
+| Estimate check | Month stats | Stats | Stats charts |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/images/month-review.png" alt="Estimate check: budget compared with recorded tickets" width="200"> | <img src="docs/images/month-stats.png" alt="Month stats: expenses by category" width="200"> | <img src="docs/images/stats.png" alt="Stats: tabs and filters" width="200"> | <img src="docs/images/stats-overview.png" alt="Stats: savings rate and income vs actual spend chart" width="200"> |
 
-<p align="center">
-  <img src="docs/images/stats.png" alt="Stats overview KPIs" width="220">
-  &nbsp;
-  <img src="docs/images/stats-overview.png" alt="Stats Overview charts: income vs actual spend" width="220">
-  &nbsp;
-  <img src="docs/images/stats-trends.png" alt="Stats Trends: rolling category charts" width="220">
-</p>
+| Fixed expenses | Categories | Annuals | Search |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/images/fixed.png" alt="Fixed expenses: total and committed templates" width="200"> | <img src="docs/images/categories.png" alt="Expense categories with savings toggle" width="200"> | <img src="docs/images/annuals.png" alt="Annuals: yearly reminders by month" width="200"> | <img src="docs/images/search.png" alt="Search results grouped by month" width="200"> |
 
-<p align="center">
-  <img src="docs/images/stats-inflation.png" alt="Stats Inflation: what drove the latest spend change" width="220">
-  &nbsp;
-  <img src="docs/images/stats-expenses.png" alt="Stats Expenses: yearly totals" width="220">
-  &nbsp;
-  <img src="docs/images/stats-incomes.png" alt="Stats Incomes: yearly totals" width="220">
-</p>
-
-**Catalogs & settings**
-
-<p align="center">
-  <img src="docs/images/categories.png" alt="Categories: expense and income catalogs" width="220">
-  &nbsp;
-  <img src="docs/images/fixed.png" alt="Fixed expenses: committed and estimated templates" width="220">
-</p>
-
-<p align="center">
-  <img src="docs/images/annuals.png" alt="Annuals: yearly reminders" width="220">
-  &nbsp;
-  <img src="docs/images/settings.png" alt="Profile settings: currency and theme" width="220">
-</p>
+| Stats trends | Settings | Dark month | Dark stats |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/images/stats-trends.png" alt="Stats: notes and highlights" width="200"> | <img src="docs/images/settings.png" alt="Profile settings: currency, theme and workspaces" width="200"> | <img src="docs/images/month-workspace-dark.png" alt="Month in dark mode" width="200"> | <img src="docs/images/stats-dark.png" alt="Stats in dark mode" width="200"> |
 
 ### Desktop
 
 <p align="center">
-  <img src="docs/images/home-desktop.png" alt="Desktop Home: sidebar and created months" width="720">
+  <img src="docs/images/month-workspace-desktop.png" alt="Desktop month: sidebar, left over and summary" width="720">
 </p>
 
 <p align="center">
-  <img src="docs/images/month-workspace-desktop.png" alt="Desktop September 2026 workspace: potential savings, incomes, actuals, reserved" width="720">
-</p>
-
-**Stats**
-
-<p align="center">
-  <img src="docs/images/stats-desktop.png" alt="Desktop Stats overview KPIs" width="480">
+  <img src="docs/images/stats-desktop.png" alt="Desktop Stats: filters and KPI cards" width="360">
   &nbsp;
-  <img src="docs/images/stats-overview-desktop.png" alt="Desktop Stats Overview charts: income vs actual spend" width="480">
-</p>
-
-<p align="center">
-  <img src="docs/images/stats-trends-desktop.png" alt="Desktop Stats Trends: rolling category charts" width="480">
-  &nbsp;
-  <img src="docs/images/stats-inflation-desktop.png" alt="Desktop Stats Inflation: what drove the latest spend change" width="480">
-</p>
-
-<p align="center">
-  <img src="docs/images/stats-expenses-desktop.png" alt="Desktop Stats Expenses: yearly totals" width="480">
-  &nbsp;
-  <img src="docs/images/stats-incomes-desktop.png" alt="Desktop Stats Incomes: yearly totals" width="480">
-</p>
-
-**Catalogs & settings**
-
-<p align="center">
-  <img src="docs/images/categories-desktop.png" alt="Desktop Categories: expense and income catalogs" width="480">
-  &nbsp;
-  <img src="docs/images/fixed-desktop.png" alt="Desktop Fixed expenses: committed and estimated templates" width="480">
-</p>
-
-<p align="center">
-  <img src="docs/images/annuals-desktop.png" alt="Desktop Annuals: yearly reminders" width="480">
-  &nbsp;
-  <img src="docs/images/settings-desktop.png" alt="Desktop Profile settings: currency and theme" width="480">
+  <img src="docs/images/home-desktop.png" alt="Desktop Home: created months" width="360">
 </p>
 
 ---
@@ -198,7 +156,7 @@ flowchart TD
     REPO --> DB[("PostgreSQL")]
 ```
 
-Stack: Next.js 16 (App Router) · Auth.js v5 · PostgreSQL 16 · Drizzle · Tailwind + shadcn/ui · next-intl · Serwist · ExcelJS · Vitest + Playwright.
+Stack: Next.js 16 (App Router) · React 19 · Auth.js v5 · PostgreSQL 16 · Drizzle · Tailwind CSS 4 + shadcn/ui · Liquid Glass components · next-intl · Serwist · Recharts · ExcelJS · Vitest + Playwright.
 
 ---
 
@@ -254,10 +212,9 @@ pnpm lint
 ```
 
 ### Docker image
-The image is self-contained — no Compose, no bundled Postgres. It runs `scripts/migrate.mjs` on every start.
+Every release is published on Docker Hub as `jsoladur/monthly-expenses:<version>` and `latest` (beta builds get only their own tag, never `latest`). The image is self-contained (no Compose, no bundled Postgres) and runs the database migrations on every start.
 
 ```sh
-docker build -t jsoladur/monthly-expenses:0.9.1 .
 docker run -d --name expenses -p 3000:3000 \
   -e DATABASE_URL=postgres://user:pass@db.example.com:5432/expenses \
   -e AUTH_SECRET="$(openssl rand -base64 32)" \
@@ -266,13 +223,13 @@ docker run -d --name expenses -p 3000:3000 \
   -e ALLOWED_EMAILS=you@example.com \
   -e AUTH_URL=https://expenses.example.com \
   -e NEXT_PUBLIC_APP_URL=https://expenses.example.com \
-  jsoladur/monthly-expenses:0.9.1
+  jsoladur/monthly-expenses:latest
 ```
 
 To run migrations only:
 
 ```sh
-docker run --rm jsoladur/monthly-expenses:0.9.1 node scripts/migrate.mjs
+docker run --rm jsoladur/monthly-expenses:latest node scripts/migrate.mjs
 ```
 
 ---
@@ -299,11 +256,11 @@ OAuth callback: `${AUTH_URL}/api/auth/callback/google`.
 
 Contributions are welcome if they stay under the same license: **free, public source, not for sale.**
 
-The working contract for this repo is in [`docs/README.md`](docs/README.md) and [`AGENTS.md`](AGENTS.md). Behavior comes from the PRD; tech comes from the architecture doc; do not invent libraries or product rules.
+The working contract for this repo is in [`docs/README.md`](docs/README.md) and [`AGENTS.md`](AGENTS.md). Behavior comes from the PRD, tech from the architecture doc, and the look from [`docs/styles/STYLE-GUIDE.md`](docs/styles/STYLE-GUIDE.md); do not invent libraries or product rules. Work is split into use cases tracked in [`docs/IMPLEMENTATION-STATUS.md`](docs/IMPLEMENTATION-STATUS.md).
 
 1. Fork the repository.
 2. Create a feature branch (`git checkout -b feature/your-change`).
-3. Follow the slice conventions (tenancy, integer cents, i18n keys, changelog).
+3. Follow the slice conventions (workspace isolation, integer cents, i18n keys, changelog).
 4. Open a Pull Request.
 
 ---

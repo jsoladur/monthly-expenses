@@ -6,6 +6,7 @@ import { getWorkspaceCurrency, listMyWorkspaces } from "@/server/services/worksp
 import { roleAllows } from "@/lib/workspace-roles";
 import { Link } from "@/i18n/navigation";
 import { ChevronRight, Users } from "lucide-react";
+import { IconSquare } from "@/components/ui/icon-square";
 import { getProfileSettings } from "@/server/services/settings";
 import { SettingsForm } from "./settings-form";
 import { routing } from "@/i18n/routing";
@@ -71,14 +72,14 @@ export default async function SettingsPage({
             decision of 2026-11-27); shown in every mode. */}
           <Link
             href="/workspaces"
-            className="bg-card text-card-foreground hover:bg-accent flex min-h-11 items-center gap-3 rounded-lg border px-4 py-3 transition-colors"
+            className="bg-card text-card-foreground flex min-h-[3.25rem] items-center gap-3 rounded-[1.25rem] px-4 py-2.5 transition-colors active:bg-[var(--ios-fill)]"
           >
-            <Users className="text-muted-foreground size-5 shrink-0" aria-hidden />
+            <IconSquare icon={Users} color="#007aff" />
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-sm font-medium">{t("workspaces.title")}</span>
-              <span className="text-muted-foreground text-xs">{t("workspaces.help")}</span>
+              <span className="text-[15px]">{t("workspaces.title")}</span>
+              <span className="text-muted-foreground text-[12px]">{t("workspaces.help")}</span>
             </span>
-            <ChevronRight className="text-muted-foreground size-4 shrink-0" aria-hidden />
+            <ChevronRight className="text-muted-foreground/60 size-5 shrink-0" aria-hidden />
           </Link>
       </div>
     </AppShell>

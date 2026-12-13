@@ -60,10 +60,10 @@ test.describe("UC-10 pass-to-actual & undo", () => {
     const tooltipBox = await tooltip.boundingBox();
     expect(tooltipBox?.height).toBeGreaterThan(12);
 
-    page.once("dialog", (d) => d.accept());
     await page
       .getByRole("button", { name: "Pass to actual", exact: true })
       .click();
+    await page.getByTestId("confirm-sheet-accept").click();
 
     await expect(page.getByText("800.00 €", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("button", { name: /Committed/ })).toHaveCount(0);
@@ -82,8 +82,8 @@ test.describe("UC-10 pass-to-actual & undo", () => {
     ).toBeVisible();
 
     // Click Undo → confirm.
-    page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Undo pass", exact: true }).click();
+    await page.getByTestId("confirm-sheet-accept").click();
 
     // Committed line is back; the actual is gone.
     await expect(page.getByRole("button", { name: /Committed/ })).toBeVisible();
@@ -136,17 +136,17 @@ test.describe("UC-10 pass-to-actual & undo", () => {
 
     await page.getByRole("button", { name: /Comprometidas/ }).click();
 
-    page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Pasar a gasto real", exact: true }).click();
+    await page.getByTestId("confirm-sheet-accept").click();
 
     await expect(
       page.getByRole("button", { name: "Deshacer", exact: true }),
     ).toBeVisible();
 
-    page.once("dialog", (d) => d.accept());
     await page
       .getByRole("button", { name: "Deshacer", exact: true })
       .click();
+    await page.getByTestId("confirm-sheet-accept").click();
 
     await page.getByRole("button", { name: /Comprometidas/ }).click();
     await expect(page.getByRole("listitem").getByText("Hipoteca", { exact: true })).toBeVisible();

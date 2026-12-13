@@ -1,4 +1,4 @@
-import { expect, test, type BrowserContext } from "@playwright/test";
+import { expect, test, type BrowserContext, type Locator } from "@playwright/test";
 import postgres from "postgres";
 import { buildSessionCookie, ensureUser, type E2EUser } from "./_helpers/auth";
 import { uniqueId } from "./_helpers/unique";
@@ -63,7 +63,7 @@ test.describe("UC-35 sum amounts into one actual expense", () => {
     await page.getByRole("button", { name: "Edit", exact: true }).click();
     const amount = page.locator(`#edit-actual-amount-${id}`);
     await expect(amount).toHaveValue("9.99");
-    await amount.press("End");
+    await caretToEnd(amount);
     await amount.pressSequentially("+5.01");
     await page.getByRole("button", { name: "Save" }).click();
 
@@ -97,7 +97,7 @@ test.describe("UC-35 sum amounts into one actual expense", () => {
     // Edit: 10.00 -> 10.00-3 -> 7.00
     await page.getByRole("button", { name: "Edit", exact: true }).first().click();
     const edit = page.locator(`#edit-actual-amount-${id}`);
-    await edit.press("End");
+    await caretToEnd(edit);
     await edit.pressSequentially("-3");
     await page.getByRole("button", { name: "Save" }).click();
     await expect(
@@ -247,4 +247,15 @@ async function withSql<T>(fn: (sql: postgres.Sql) => Promise<T>): Promise<T> {
   } finally {
     await sql.end({ timeout: 1 });
   }
+}
+
+// Puts the caret at the end of a text field. `End` does not move the caret in
+// WebKit on macOS (mobile-safari project), and a phone keyboard has no End key.
+async function caretToEnd(field: Locator): Promise<void> {
+  await field.focus();
+  await field.evaluate((el) => {
+    const input = el as HTMLInputElement;
+    const end = input.value.length;
+    input.setSelectionRange(end, end);
+  });
 }

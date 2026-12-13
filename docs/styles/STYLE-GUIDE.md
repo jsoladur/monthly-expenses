@@ -1,7 +1,7 @@
-# Style Guide — Monthly Expenses
+# Style Guide — Monthly Expenses (v2, Liquid Glass)
 
 > **Audience:** coding agents. Apply this file to EVERY screen (all UI slices: UC-03 and up, UC-12 PWA chrome).
-> **Stack:** Tailwind CSS v4 + shadcn/ui (ADR-9) · Next.js App Router · mobile-first, adaptive to desktop (PRD §10) · installable PWA (PRD C11).
+> **Stack:** Tailwind CSS v4 + shadcn/ui (ADR-9) + Liquid Glass controls (ADR-13, §9) · Next.js App Router · mobile-first, adaptive to desktop (PRD §10) · installable PWA (PRD C11).
 > **Brand source:** the app logo — a navy/blue shield with a dollar sign, a sky→green upward arrow, and a teal coin stack. Personality: trustworthy finance (navy), growth/savings (green arrow), calm minimalism (white space).
 
 ---
@@ -33,7 +33,9 @@ Dark mode anchors: background `#0B1526` (`218 55% 10%`), card `#101E33` (`216 52
 
 ## 2. Typography (normative)
 
-The Product Owner mandates this exact stack, with `!important`:
+> **Superseded by the PO on 2026-12-13 (UC-36 iOS look).** The app font is `--font-app` in `globals.css`: San Francisco on Apple devices (`-apple-system`, `BlinkMacSystemFont`, `"SF Pro Text"`), then **Inter** (self-hosted by `next/font/google` in `src/app/layout.tsx`, variable `--font-inter`) on every other system, then the system fallbacks. San Francisco may not be shipped to non-Apple systems (Apple licence), so Inter stands in. Sizes are one step under the iOS defaults: body and rows 15px, secondary text 12px, large titles 30px; text fields and pickers stay at 16px (iOS Safari zooms into smaller fields on focus). The Pilat Wide setup below is history.
+
+The Product Owner mandated this stack until 2026-12-12, with `!important`:
 
 ```css
 font-family: "Pilat Wide Bold", "Pilat Wide Bold Fallback", -apple-system,
@@ -173,7 +175,7 @@ Tailwind v4 mapping (same file):
 - **App shell, desktop (`lg+`):** left sidebar nav (240px, navy-tinted) with **Home · Stats · Fixed · Search · Annuals · Categories · History · Workspaces · Settings** (Workspaces since UC-31) + content column `max-w-4xl mx-auto`. **Exception:** Global Stats (`/stats`) may use `max-w-6xl` so multi-year charts stay readable. The app must not look like a stretched phone: cap content width, increase whitespace, show blocks side by side.
 - **Month workspace on `lg+`:** two-column grid — summary + incomes left, reserved lines + actuals right (`lg:grid-cols-2 lg:gap-8`). On mobile they stack: summary → reminders (if any) → actuals → reserved → incomes.
 - **Touch targets ≥ 44×44px** everywhere; the add-actual button is a floating action button (bottom-right, above the bottom nav) on mobile and a regular primary button in the header on desktop.
-- **Create vs. edit (PO decision 2026-11-27):** every "create new" form opens from a single "New …" primary button — at the top of its section, aligned right — into the bottom sheet (`CreateDrawer`, built on the shared `Drawer`); no create form sits inline on a page. Edit forms stay inline in their row.
+- **Create vs. edit (PO decision 2026-11-27):** every "create new" form opens from a single "New …" primary button — at the top of its section, aligned right — into the bottom sheet (`CreateDrawer`, built on the shared `Drawer`); no create form sits inline on a page. Edit forms open in a bottom sheet too (`EditSheet`, PO decision 2026-12-13); the row stays in the list underneath. Confirmations are an iOS action sheet (`useConfirm`, message + action + Cancel), never the browser's `window.confirm`.
 - **Forms:** bottom sheet on mobile, centered dialog on `md+` (shadcn `Drawer`/`Dialog` responsive pattern). Amount field is the first field, `inputMode="decimal"`, right-aligned, `.amount` utility. **Exception (UC-16 Search):** the finder is a sticky on-page dock, not a drawer — submit is the primary Search button.
 - **Spacing:** 4pt scale (`p-4` base screen padding, `gap-3` list rows, `gap-6`/`gap-8` between sections). Generous whitespace is the minimalism — not extra borders or dividers.
 
@@ -181,7 +183,7 @@ Tailwind v4 mapping (same file):
 
 ## 5. Component recipes
 
-- **Buttons:** `primary` = navy bg + white text (11.3:1 AAA); `secondary` = sky-tint bg + navy text (10.1:1 AAA); `ghost` for row actions; `destructive` (red) ONLY for hard deletes (PRD §13 rows). Radius `var(--radius)`, no shadows on buttons.
+- **Buttons (v2):** Liquid Glass pills through the `Button` adapter (§9): `primary` = navy tinted glass + white text; `outline`/`secondary` = clear glass; `ghost` stays plain for row actions; `destructive` (red tinted glass) ONLY for hard deletes (PRD §13 rows). The glass draws its own rim and shadow; add none.
 - **Cards:** white (dark: `#101E33`), 1px `--border`, `rounded-[var(--radius)]`, shadow at most `shadow-sm`. Sections are cards; the page background is offwhite so cards read as surfaces.
 - **Line-kind badges** (verified contrast pairs — use exactly these):
   - Committed → solid navy bg, white text (11.3:1).
@@ -221,3 +223,21 @@ Contrast ratios computed for this palette: white-on-navy 11.27:1 (AAA), ink-on-w
 
 - DO: one accent color per screen; let the savings hero be the loudest element; use whitespace instead of dividers; keep the palette to the tokens above.
 - DON'T: introduce new hex values outside §1/§3 (extend tokens instead); add gradients beyond the two sanctioned spots; use shadows heavier than `shadow-sm`; use red for anything except destructive actions; add illustrations, stock photos, or emoji as decoration.
+
+---
+
+## 9. iOS look with Liquid Glass (v2, UC-36 / ADR-13, PO 2026-12-12)
+
+The app looks like an iOS 26 app. The kit lives in `src/components/liquid-glass/` and is **never edited**; screens import our adapters in `src/components/ui/*`.
+
+- **Surfaces.** Pages sit on the iOS grouped background (`bg-background`: `#F2F2F7` light, black dark). Content is in white (`#1C1C1E` dark) cards and grouped lists without borders. No background mesh, no per-screen backgrounds; the savings hero is the only gradient.
+- **Glass where iOS has it.** The phone top-bar buttons, the floating tab bar, menus (blurred, translucent) and tinted main actions. Never on cards, rows or sheets.
+- **Type.** The system font. Large title 34pt bold for every page's `h1` (automatic); rows 16–17pt; secondary lines 13pt in `text-muted-foreground`; section headers `ios-section-title` (13pt uppercase, grey).
+- **Lists.** A list of rows is `<ul className="ios-list">`: one rounded group, hairlines from the text. Money rows start with `CategoryBadge`, summary rows with `IconSquare`; a row that opens something ends with a grey `ChevronRight`.
+- **Controls.** Main action: `Button` (tinted glass in the tint colour). Secondary: `variant="outline"`/`"secondary"` (iOS gray capsule). Plain text actions: `variant="ghost"`/`"link"` (tint text). Row actions: `IconButton` (tint glyph, red when `destructive`). Choices between views: `SegmentedTrack` + `segmentClass`. Fields: the usual `border-input` input/select classes, which the iOS layer turns into filled 44pt fields.
+- **Navigation.** Pages that go back pass `back={{ href, label }}` to `AppShell`: on phones it becomes the round back button and the page's own text link is `hidden lg:flex`. The top bar shows the page title small once the large title scrolls away; nothing to do per page.
+- **Sheets.** `Drawer` is an iOS sheet: floating 8pt in, 36pt corners, grabber, centred title. "New …" forms, edit forms (`EditSheet`, Save/Cancel full-width at the bottom) and confirmations (`useConfirm`) all open in it.
+- **Controls.** On/off settings are iOS switches (`input.ios-switch`, green when on, label left and switch right); other checkboxes (multi-select lists) are round selection circles. Pickers in settings-style rows show their value on the right in tint and save on change (Settings has no Save buttons). Stats filters are a grouped list of such rows; the Stats tabs are a scrolling row of capsules.
+- **Search.** iOS search bar (magnifier inside the filled field) with a tint text button; results grouped per month under section titles.
+- **Dark mode.** Use the tokens; the glass picks its own tone. Do not add `dark:` overrides on glass.
+- **Translations.** Every word the kit would show in English is passed in from `next-intl` (`glass.*` keys).

@@ -51,7 +51,6 @@ test.describe("UC-04 profile settings (currency)", () => {
     await expect(currencyForm.locator("#currency")).toHaveValue("EUR");
 
     await currencyForm.locator("#currency").selectOption("USD");
-    await currencyForm.getByRole("button", { name: "Save" }).click();
 
     await expect(page.getByText("Currency saved.")).toBeVisible();
     await expect(currencyForm.locator("#currency")).toHaveValue("USD");

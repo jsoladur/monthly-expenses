@@ -73,7 +73,7 @@ export function AnnualsScreen({
               <h3 className="text-foreground text-sm font-semibold">
                 {getMonthName(month)}
               </h3>
-              <ul className="flex flex-col gap-2">
+              <ul className="ios-list">
                 {annuals.map((row) => (
                   <AnnualRow
                     key={row.id}

@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
+import { Bookmark, Receipt, Sigma, Wallet, type LucideIcon } from "lucide-react";
 import { formatMoney } from "@/i18n/format";
+import { IconSquare } from "@/components/ui/icon-square";
 import type { MonthSummary } from "@/server/services/summary";
 
 export interface SummaryBlockProps {
@@ -23,16 +25,16 @@ export async function SummaryBlock({ summary, currency }: SummaryBlockProps) {
       <div
         className={
           negative
-            ? "bg-destructive rounded-lg p-5"
-            : "rounded-lg p-5"
+            ? "bg-destructive rounded-[1.625rem] p-5"
+            : "rounded-[1.625rem] p-5"
         }
         style={!negative ? { background: "var(--brand-gradient)" } : undefined}
       >
-        <h2 id="summary-heading" className="text-white/80 text-sm font-medium">
+        <h2 id="summary-heading" className="text-[14px] font-medium text-white/85">
           {t("savings")}
         </h2>
         <p
-          className="amount text-4xl font-semibold text-white md:text-5xl"
+          className="amount text-[2.75rem] leading-tight font-bold tracking-tight text-white md:text-5xl"
           data-testid="summary-savings"
         >
           {formatMoney(summary.potentialSavings, currency)}
@@ -58,11 +60,14 @@ export async function SummaryBlock({ summary, currency }: SummaryBlockProps) {
           </dl>
         )}
       </div>
-      <dl className="bg-card text-card-foreground grid grid-cols-2 gap-3 rounded-lg border p-4 text-sm md:grid-cols-4">
-        <SummaryCell label={t("income")} cents={summary.incomesTotal} currency={currency} testId="summary-income" />
-        <SummaryCell label={t("actuals")} cents={summary.actualsTotal} currency={currency} testId="summary-actuals" />
-        <SummaryCell label={t("reserved")} cents={summary.reservedRemainingTotal} currency={currency} testId="summary-reserved" />
+      {/* iOS inset grouped list: one row per total, coloured icon first. */}
+      <div className="ios-list">
+        <SummaryCell icon={Wallet} color="#34C759" label={t("income")} cents={summary.incomesTotal} currency={currency} testId="summary-income" />
+        <SummaryCell icon={Receipt} color="#007AFF" label={t("actuals")} cents={summary.actualsTotal} currency={currency} testId="summary-actuals" />
+        <SummaryCell icon={Bookmark} color="#FF9500" label={t("reserved")} cents={summary.reservedRemainingTotal} currency={currency} testId="summary-reserved" />
         <SummaryCell
+          icon={Sigma}
+          color="#8E8E93"
           label={t(summary.hasSavingsRows ? "totalExpensesInclInvested" : "totalExpenses")}
           cents={summary.actualsTotal + summary.reservedRemainingTotal}
           currency={currency}
@@ -79,7 +84,7 @@ export async function SummaryBlock({ summary, currency }: SummaryBlockProps) {
             ) : undefined
           }
         />
-      </dl>
+      </div>
     </section>
   );
 }
@@ -105,7 +110,7 @@ function SavingsTerm({
       <div className="flex min-w-0 flex-col">
         <dt className="order-2 text-xs text-white/80">{label}</dt>
         <dd
-          className={`amount order-1 truncate leading-tight ${strong ? "text-lg font-semibold md:text-xl" : "text-base font-medium md:text-lg"}`}
+          className={`amount order-1 truncate leading-tight ${strong ? "text-lg font-semibold md:text-xl" : "text-[15px] font-medium md:text-lg"}`}
           data-testid={testId}
         >
           {value}
@@ -116,6 +121,8 @@ function SavingsTerm({
 }
 
 function SummaryCell({
+  icon,
+  color,
   label,
   cents,
   currency,
@@ -123,6 +130,8 @@ function SummaryCell({
   highlight,
   caption,
 }: {
+  icon: LucideIcon;
+  color: string;
   label: string;
   cents: number;
   currency: string;
@@ -130,16 +139,20 @@ function SummaryCell({
   highlight?: boolean;
   caption?: React.ReactNode;
 }) {
+  // A row of the grouped list (`.ios-row`: its hairline starts after the icon).
   return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-muted-foreground text-xs">{label}</dt>
-      <dd
-        className={`amount text-sm font-medium ${highlight ? "text-base" : ""}`}
+    <div className="ios-row flex min-h-[3.25rem] items-center gap-3 px-4 py-2">
+      <IconSquare icon={icon} color={color} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className={`truncate text-[15px] leading-tight ${highlight ? "font-semibold" : ""}`}>{label}</span>
+        {caption && <span className="text-muted-foreground text-[12px]">{caption}</span>}
+      </div>
+      <span
+        className={`amount shrink-0 text-[15px] ${highlight ? "font-semibold" : "text-muted-foreground"}`}
         data-testid={testId}
       >
         {formatMoney(cents, currency)}
-      </dd>
-      {caption && <dd className="text-muted-foreground text-xs">{caption}</dd>}
+      </span>
     </div>
   );
 }
