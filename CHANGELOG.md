@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-13
+
 ### Added
 
 - Quick filter on a month's expense tickets: type part of a name, a note or an amount (`25` finds 25.99 and 250.00) to show only the matching tickets, with how many match and their total (UC-37).
