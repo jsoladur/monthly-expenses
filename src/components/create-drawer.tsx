@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -21,6 +22,11 @@ import {
 // upcoming month). The button sits at the TOP of its section, aligned right.
 // Editing opens its own sheet (`EditSheet`, PO decision 2026-12-13).
 //
+// Compact trigger (PO decision 2026-12-14, v0.24.4): the button shows only
+// "+ Add" ("+ Añadir"); the full label ("New expense ticket") stays as the
+// sheet's title and the button's accessible name. Pass `compact={false}` for a
+// trigger whose full text is the clearer one (e.g. "Create month").
+//
 // `children` receives `close`, which the form calls after a successful save
 // (or is plain nodes when the form navigates away on success).
 // ============================================================================
@@ -32,6 +38,7 @@ export function CreateDrawer({
   testId,
   openOnHash,
   icon,
+  compact = true,
   children,
 }: {
   /** Trigger button text, e.g. "New expense". */
@@ -44,9 +51,12 @@ export function CreateDrawer({
   openOnHash?: string;
   /** Trigger icon; defaults to a plus. */
   icon?: ReactNode;
+  /** Show "+ Add" on the button instead of the full label (default true). */
+  compact?: boolean;
   /** A render function receiving `close`, or plain nodes (e.g. from an RSC) for forms that navigate away on success. */
   children: ReactNode | ((close: () => void) => ReactNode);
 }) {
+  const tc = useTranslations("common");
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   useEffect(() => {
@@ -64,10 +74,12 @@ export function CreateDrawer({
         type="button"
         onClick={() => setOpen(true)}
         data-testid={testId}
+        aria-label={compact ? label : undefined}
+        title={compact ? label : undefined}
         className="h-11 self-end"
       >
         {icon ?? <Plus className="size-4" aria-hidden />}
-        {label}
+        {compact ? tc("add") : label}
       </Button>
       <DrawerPortal>
         <DrawerBackdrop />

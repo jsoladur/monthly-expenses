@@ -90,6 +90,7 @@ export function OwnershipSection({
         <CreateDrawer
           label={t("button")}
           testId="transfer-ownership"
+          compact={false}
           icon={<Crown className="size-4" aria-hidden />}
         >
           {(close) => (

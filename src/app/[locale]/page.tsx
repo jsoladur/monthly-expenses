@@ -128,7 +128,7 @@ export default async function LocaleHome({
               </p>
             </div>
             {canCreateMonth && (
-              <CreateDrawer label={tm("create.title")} testId="new-month">
+              <CreateDrawer label={tm("create.title")} testId="new-month" compact={false}>
                 <MonthCreateForm
                   locale={locale}
                   labels={{
@@ -150,7 +150,7 @@ export default async function LocaleHome({
         ) : (
           <section aria-labelledby="month-list" className="flex flex-col gap-4">
             {canCreateMonth && (
-              <CreateDrawer label={tm("create.title")} testId="new-month">
+              <CreateDrawer label={tm("create.title")} testId="new-month" compact={false}>
                 <MonthCreateForm
                   locale={locale}
                   labels={{

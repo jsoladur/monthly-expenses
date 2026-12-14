@@ -48,7 +48,8 @@
     "yes": "Yes",
     "no": "No",
     "optional": "Optional",
-    "close": "Close"
+    "close": "Close",
+    "add": "Add"
   },
   "nav": {
     "home": "Home",

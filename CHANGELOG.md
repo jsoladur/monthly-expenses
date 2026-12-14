@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.4] - 2026-12-14
+
+### Changed
+
+- Create buttons across the app are shorter: they now read "+ Add" ("+ Añadir") instead of "New expense ticket", "New month-only line", "New fixed expense" and so on. The full text stays as the title of the sheet the button opens. "Create month" and "Transfer ownership" keep their full text (UC-36).
+
 ## [0.24.3] - 2026-12-14
 
 ### Changed
