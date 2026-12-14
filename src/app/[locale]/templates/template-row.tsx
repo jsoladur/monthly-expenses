@@ -1,6 +1,7 @@
 "use client";
 
 import { EditSheet } from "@/components/edit-sheet";
+import { TemplateKindTag } from "@/app/[locale]/templates/template-kind-tag";
 import { Button } from "@/components/ui/button";
 import { CategoryBadge } from "@/components/ui/category-badge";
 import { useState, useTransition } from "react";
@@ -186,6 +187,7 @@ export function TemplateRow({
   };
   const editForm = (
       <div className="flex flex-col gap-3">
+        <TemplateKindTag kind={template.kind} />
         <form action={handleSave} className="flex flex-col gap-2">
           <div className="flex flex-col gap-2">
             <label htmlFor={`edit-${template.id}-category`} className="sr-only">

@@ -464,6 +464,10 @@
       "committed": "Committed",
       "estimated": "Estimated"
     },
+    "kindTag": {
+      "committed": "Committed expense",
+      "estimated": "Estimated expense"
+    },
     "category": "Category",
     "name": "Name",
     "observations": "Observations",

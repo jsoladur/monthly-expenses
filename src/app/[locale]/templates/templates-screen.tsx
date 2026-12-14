@@ -14,6 +14,7 @@ import {
   CHART_TOOLTIP_PROPS,
 } from "@/components/chart-tooltip";
 import { CreateDrawer } from "@/components/create-drawer";
+import { TemplateKindTag } from "@/app/[locale]/templates/template-kind-tag";
 
 type Kind = "committed" | "estimated";
 
@@ -244,6 +245,8 @@ export function TemplatesScreen({
         ) : (
         <CreateDrawer label={t("new")} testId="new-template">
           {(close) => (
+            <div className="flex flex-col gap-3">
+            <TemplateKindTag kind={kind} />
             <AddTemplateForm
               kind={kind}
               currency={currency}
@@ -253,6 +256,7 @@ export function TemplatesScreen({
                 handleCreated(created);
               }}
             />
+            </div>
           )}
         </CreateDrawer>
         )

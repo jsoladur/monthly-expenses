@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.3] - 2026-12-14
+
+### Changed
+
+- The "New fixed expense" and edit sheets now show whether the fixed expense is committed or estimated, following the selected tab (UC-05).
+
 ## [0.24.2] - 2026-12-13
 
 ### Changed

@@ -464,6 +464,10 @@
       "committed": "Comprometida",
       "estimated": "Estimada"
     },
+    "kindTag": {
+      "committed": "Gasto comprometido",
+      "estimated": "Gasto estimado"
+    },
     "category": "Categoría",
     "name": "Nombre",
     "observations": "Observaciones",

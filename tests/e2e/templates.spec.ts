@@ -50,6 +50,8 @@ test.describe("UC-05 fixed/estimated templates", () => {
 
     // Add a committed template.
     await page.getByTestId("new-template").click();
+    // v0.24.3: the sheet names the kind of the selected tab.
+    await expect(page.getByTestId("template-kind-tag")).toHaveText("Committed expense");
     await page.locator("#new-committed-name").fill("Weekly groceries");
     await page.locator("#new-committed-amount").fill("150.00");
     await page.getByRole("button", { name: "Add" }).click();
@@ -111,6 +113,40 @@ test.describe("UC-05 fixed/estimated templates", () => {
     await page.goto(`${BASE_URL}/es/templates`);
     await expect(page.getByRole("heading", { level: 1, name: "Gastos fijos" })).toBeVisible();
     await expect(page.getByText("Aún no hay gastos fijos.")).toBeVisible();
+  });
+
+  test("new and edit sheets show the selected tab's kind (v0.24.3)", async ({
+    context,
+    page,
+  }) => {
+    const user = await ensureUser(DB_URL, AUTH_SECRET, {
+      email: `e2e-uc05-${uniqueId()}@example.com`,
+      googleSub: `e2e-uc05-sub-${uniqueId()}`,
+    });
+    await attachSessionCookie(context, user);
+    await resetUserState(DB_URL, user.id);
+    await seedActiveExpenseCategory(DB_URL, user.id, "Leisure");
+
+    await page.goto(`${BASE_URL}/es/templates`);
+    await page.getByRole("tab", { name: "Estimada" }).click();
+    await page.getByTestId("new-template").click();
+    const tag = page.getByTestId("template-kind-tag");
+    await expect(tag).toHaveText("Gasto estimado");
+    await expect(tag).toHaveAttribute("data-kind", "estimated");
+    await page.locator("#new-estimated-name").fill("Cine");
+    await page.locator("#new-estimated-amount").fill("30.00");
+    await page.getByRole("button", { name: "Añadir" }).click();
+    await expect(page.getByText("Cine", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Editar" }).click();
+    await expect(page.getByTestId("edit-sheet").getByTestId("template-kind-tag")).toHaveText(
+      "Gasto estimado",
+    );
+    await page.getByRole("button", { name: "Cancelar" }).click();
+
+    await page.getByRole("tab", { name: "Comprometida" }).click();
+    await page.getByTestId("new-template").click();
+    await expect(page.getByTestId("template-kind-tag")).toHaveText("Gasto comprometido");
   });
 
   test("month schedule + hard delete (UC-20 acceptance)", async ({ context, page }) => {
