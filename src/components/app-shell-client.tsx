@@ -289,6 +289,11 @@ export function AppShellClient({
         Floating glass tab bar (iOS 26). The nav itself is a transparent strip
         flush with the screen bottom whose padding is exactly the home
         indicator's safe area; the glass pill floats inside it.
+
+        v0.24.5: a scrim sits behind the pill — it fades into the page colour
+        and runs well past the bottom edge, so the list never shows below or
+        around the dock (iOS Safari also paints the page under its own
+        toolbar, where a bare `bottom: 0` strip leaves it uncovered).
       */}
       <nav
         className="pointer-events-none fixed inset-x-0 bottom-0 z-50 lg:hidden"
@@ -299,7 +304,12 @@ export function AppShellClient({
         }}
         data-testid="mobile-nav"
       >
-       <div className="px-3 pb-2">
+       <div
+         aria-hidden
+         data-testid="mobile-nav-scrim"
+         className="dock-scrim pointer-events-none absolute inset-x-0 -top-6 -bottom-40"
+       />
+       <div className="relative px-3 pb-2">
         <GlassCard live className="pointer-events-auto relative mx-auto flex h-[3.875rem] max-w-lg items-center gap-0.5 rounded-full px-1.5">
         {MOBILE_PRIMARY.map((item) => {
           const Icon = item.icon;

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.5] - 2026-12-20
+
+### Fixed
+
+- On iPhone the list no longer shows below and around the floating tab bar: the bar now sits on a backdrop that fades into the page colour and reaches the bottom edge of the screen (UC-36).
+
 ## [0.24.4] - 2026-12-14
 
 ### Changed

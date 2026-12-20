@@ -233,6 +233,21 @@
   }
 }
 
+/* Mobile tab bar backdrop (v0.24.5): page colour fading in above the
+   floating dock, solid from its middle down and past the screen edge. */
+.dock-scrim {
+  background: linear-gradient(
+    to bottom,
+    hsl(var(--background) / 0) 0,
+    hsl(var(--background) / 0.85) 2.75rem,
+    hsl(var(--background)) 4.5rem
+  );
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2.75rem);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 2.75rem);
+}
+
 @utility amount {
   font-variant-numeric: tabular-nums;
 }
