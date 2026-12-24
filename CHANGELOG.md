@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.6] - 2026-12-24
+
+### Fixed
+
+- Tapping a recent-name suggestion on iPhone now fills in the name when adding an expense ticket (UC-17) or an income (UC-30). Before, the tap did nothing.
+
 ## [0.24.5] - 2026-12-20
 
 ### Fixed

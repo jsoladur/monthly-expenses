@@ -153,7 +153,10 @@ export function NameAutocomplete({
                     "focus-visible:ring-ring/50 focus-visible:ring-3 focus-visible:outline-none",
                     selected ? "bg-secondary text-secondary-foreground" : "bg-card",
                   )}
-                  onPointerDown={(event) => {
+                  // Keep the focus in the input, so its blur does not close the
+                  // list before the click. Must be `mousedown`: cancelling
+                  // `pointerdown` makes iPhone drop the tap's click (v0.24.6).
+                  onMouseDown={(event) => {
                     event.preventDefault();
                   }}
                   onClick={() => pick(item)}

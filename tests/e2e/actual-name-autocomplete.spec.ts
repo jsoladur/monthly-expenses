@@ -10,6 +10,23 @@ const DB_URL =
   process.env.PLAYWRIGHT_TEST_DATABASE_URL ??
   "postgres://expenses:devpassword@localhost:5432/expenses";
 
+const users: { id: string }[] = [];
+
+test.afterAll(async () => {
+  const sql = postgres(DB_URL, { max: 1, prepare: false });
+  try {
+    for (const { id } of users) {
+      await sql`DELETE FROM month WHERE workspace_id = ${id}`;
+      await sql`DELETE FROM category WHERE workspace_id = ${id}`;
+      await sql`DELETE FROM workspace_member WHERE workspace_id = ${id}`;
+      await sql`DELETE FROM workspace WHERE id = ${id}`;
+      await sql`DELETE FROM app_user WHERE id = ${id}`;
+    }
+  } finally {
+    await sql.end({ timeout: 1 });
+  }
+});
+
 test.describe("UC-17 actual name autocomplete", () => {
   test("type ca suggests June/July names and excludes May (PRD §15 #26)", async ({
     context,
@@ -58,6 +75,29 @@ test.describe("UC-17 actual name autocomplete", () => {
     await expect(page.locator("#tabpanel-actuals").getByText("4.50 €", { exact: true })).toBeVisible();
   });
 
+  // v0.24.6: a finger tap, not a mouse click. Cancelling `pointerdown` made
+  // WebKit (iPhone) drop the tap's `click`, so nothing was picked.
+  test("tapping a suggestion on a phone fills the name (PRD §15 #28)", async ({
+    context,
+    page,
+    hasTouch,
+  }) => {
+    test.skip(!hasTouch, "touch devices only");
+    const user = await seedSignedIn(context);
+    await seedWindow(DB_URL, user.id);
+
+    await page.goto(`${BASE_URL}/en/months/2026/8`);
+    await page.getByTestId("new-actual").tap();
+    const name = page.locator("#new-actual-name");
+    await name.tap();
+    await name.pressSequentially("ca");
+    await page.getByRole("option", { name: "Café Central", exact: true }).tap();
+    await expect(name).toHaveValue("Café Central");
+    await expect(page.getByRole("listbox", { name: "Recent names" })).toHaveCount(0);
+    // The field keeps the focus, so the phone keyboard stays up.
+    await expect(name).toBeFocused();
+  });
+
   test("Spanish list label", async ({ context, page }) => {
     const user = await seedSignedIn(context, "es");
     await seedWindow(DB_URL, user.id);
@@ -77,6 +117,7 @@ async function seedSignedIn(context: BrowserContext, locale: "en" | "es" = "en")
     email: `e2e-uc17-${locale}-${stamp}@example.com`,
     googleSub: `e2e-uc17-sub-${locale}-${stamp}`,
   });
+  users.push(user);
   const cookie = await buildSessionCookie({
     secret: AUTH_SECRET,
     userId: user.id,
